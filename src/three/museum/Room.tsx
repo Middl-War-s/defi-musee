@@ -8,6 +8,7 @@ import { Block, Wall } from "./Block";
 import { Exhibit } from "./Exhibit";
 import { FocusFrame } from "./FocusFrame";
 import { GALLERY, mixHex } from "./gallery";
+import { Guide } from "./Guide";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
 import { Portal } from "./Portal";
@@ -63,6 +64,7 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
       {layout.console && (
         <QuizConsole room={room} station={layout.console} onOpenQuiz={onOpenQuiz} />
       )}
+      <Guide room={room} slot={layout.guide} />
       <Portal door={layout.door} />
     </group>
   );
