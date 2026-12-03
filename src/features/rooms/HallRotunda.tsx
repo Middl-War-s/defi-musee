@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { getRoom, getRooms } from "@/src/data";
-import RoomCard from "./RoomCard";
+import HallDoor from "./HallDoor";
 
 const rooms = getRooms();
 // La sphère reprend l'image de la Terre (salle Environnement).
@@ -10,9 +10,9 @@ const earth = getRoom("environnement");
 
 /**
  * Rotonde du hall : une grande sphère lumineuse au centre, éclairée par un
- * faisceau venu du haut, et les salles disposées autour comme des portes
- * (moitié à gauche, moitié à droite sur grand écran ; sous la sphère sur
- * téléphone). Généré à partir de getRooms(). Aucun effet animé.
+ * faisceau venu du haut, et une porte par salle autour (moitié à gauche,
+ * moitié à droite sur grand écran ; sous la sphère sur téléphone). Généré à
+ * partir de getRooms(). Les portes s'ouvrent au clic (voir HallDoor).
  */
 export default function HallRotunda({
   isDiscovered,
@@ -24,8 +24,8 @@ export default function HallRotunda({
   const right = rooms.slice(half);
 
   const door = (index: number) => (
-    <li key={rooms[index].id} className="min-w-0">
-      <RoomCard room={rooms[index]} index={index} isDiscovered={isDiscovered} />
+    <li key={rooms[index].id} className="flex min-w-0 justify-center">
+      <HallDoor room={rooms[index]} isDiscovered={isDiscovered} />
     </li>
   );
 

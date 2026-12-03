@@ -33,3 +33,8 @@ export const useGuideStore = create<GuideState>()(
     },
   ),
 );
+
+/** Vrai pendant que le guide lit (ou affiche) exactement `text`. */
+export function useIsSpeaking(text: string): boolean {
+  return useGuideStore((state) => state.subtitle === text);
+}
