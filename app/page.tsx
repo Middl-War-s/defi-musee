@@ -9,6 +9,7 @@ import {
 } from "@/src/data";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import Starfield from "@/src/features/ui/Starfield";
+import Visit3DLink from "@/src/features/viewmode/Visit3DLink";
 
 const home = getHome();
 const ambiance = getAmbiance("accueil");
@@ -79,15 +80,16 @@ export default function Home() {
             <span aria-hidden="true">→</span>
           </Link>
           {/* Visite 3D, si elle est prête (src/data/site.ts). */}
+          {/* Caché si l'appareil ne sait pas afficher la 3D. */}
           {museum3DReady && home.visit3d && (
-            <Link
+            <Visit3DLink
               href={home.visit3d.href}
-              aria-label={home.visit3d.ariaLabel}
+              ariaLabel={home.visit3d.ariaLabel}
               className="inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-accent bg-bg/60 px-7 font-display text-lg font-semibold text-accent transition-colors hover:bg-accent hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
               <span aria-hidden="true">◈</span>
               {home.visit3d.label}
-            </Link>
+            </Visit3DLink>
           )}
         </div>
 

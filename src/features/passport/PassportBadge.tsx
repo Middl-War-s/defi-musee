@@ -104,7 +104,7 @@ export default function PassportBadge() {
   return (
     <div
       ref={containerRef}
-      className="fixed top-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2"
+      className="fixed top-18 right-4 z-50 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2"
     >
       <button
         ref={buttonRef}
