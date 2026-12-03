@@ -23,7 +23,9 @@ export default function RoomGuide({ room }: { room: Room }) {
       <div className="flex flex-col gap-2">
         <p className="text-base text-text/90">
           Votre guide :{" "}
-          <span className="font-display text-lg font-semibold" style={{ color: room.color }}>
+          {/* Gras et ≥ 20 px : texte « grand », lisible pour toutes les
+              couleurs de salle (le violet n'atteint pas 4,5:1 en petit). */}
+          <span className="font-display text-xl font-bold" style={{ color: room.color }}>
             {room.guideName}
           </span>
         </p>

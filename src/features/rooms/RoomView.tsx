@@ -215,7 +215,8 @@ function RoomNavLink({
         {label}
         {align === "end" && <span aria-hidden="true"> →</span>}
       </span>
-      <span className="font-display text-xl font-semibold" style={{ color }}>
+      {/* Gras : contraste suffisant pour toutes les couleurs de salle. */}
+      <span className="font-display text-xl font-bold" style={{ color }}>
         {name}
       </span>
     </Link>

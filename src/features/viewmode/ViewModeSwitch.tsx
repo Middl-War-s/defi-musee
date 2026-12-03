@@ -42,13 +42,19 @@ export default function ViewModeSwitch() {
             type="button"
             aria-pressed={webgl && mode === "3d"}
             aria-label={webgl ? "Visite en 3D" : NO_3D}
-            disabled={!webgl}
+            // aria-disabled (et non disabled) : l'option reste atteignable au
+            // clavier, pour que le message « 3D non disponible » soit lu.
+            aria-disabled={!webgl}
             title={webgl ? undefined : NO_3D}
-            onClick={() => choose("3d")}
+            onClick={() => {
+              if (webgl) choose("3d");
+            }}
             className={`${option} ${
               mode === "3d"
                 ? "bg-accent text-bg"
-                : "text-muted hover:text-text disabled:cursor-not-allowed disabled:font-normal disabled:hover:text-muted"
+                : webgl
+                  ? "text-muted hover:text-text"
+                  : "cursor-not-allowed font-normal text-muted"
             }`}
           >
             {webgl ? "3D" : NO_3D}

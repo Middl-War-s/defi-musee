@@ -36,7 +36,11 @@ export default function ListenButton({ text, label, srDetail, className = "" }: 
     >
       <span aria-hidden="true">{speaking ? "■" : "▶"}</span>
       {speaking ? "Arrêter" : label}
-      {srDetail && <span className="sr-only">{srDetail}</span>}
+      {speaking ? (
+        <span className="sr-only"> la lecture</span>
+      ) : (
+        srDetail && <span className="sr-only">{srDetail}</span>
+      )}
     </button>
   );
 }
