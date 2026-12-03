@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ViewTransition, useState } from "react";
 import { getExhibitionsByRoom, getListe, getRoom, getRooms } from "@/src/data";
 import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
+import RoomGuide from "@/src/features/guide/RoomGuide";
 import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
@@ -86,6 +87,9 @@ export default function RoomView({ roomId }: { roomId: string }) {
           >
             {room.name}
           </h1>
+
+          {/* Le guide de la salle : il ne parle qu'au clic. */}
+          <RoomGuide room={room} />
 
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex w-full max-w-sm flex-col gap-2">
