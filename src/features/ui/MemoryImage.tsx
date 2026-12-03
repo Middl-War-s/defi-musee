@@ -75,7 +75,6 @@ export default function MemoryImage({
         </div>
       )}
       <div aria-hidden="true" className="fx-veil" />
-      <div aria-hidden="true" className="fx-grain" />
     </div>
   );
 }

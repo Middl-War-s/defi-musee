@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent } from "react";
 import type { Room } from "@/src/types";
+import Icon from "@/src/features/ui/Icon";
 import "./doors.css";
 
 /** Durée de l'ouverture avant d'entrer dans la salle (moins d'une seconde). */
@@ -67,21 +68,28 @@ export default function HallDoor({ room, isDiscovered }: Props) {
         <span className="door-leaf door-leaf-right" />
       </span>
 
-      {/* Plaque au nom de la salle. */}
+      {/* Plaque gravée au nom de la salle. */}
       <span
-        className="-mt-1 rounded-md border-2 px-4 py-1.5 font-display text-xl leading-tight font-bold text-bg shadow-md"
-        style={{ backgroundColor: room.color, borderColor: room.color }}
+        className="-mt-1 rounded-md border bg-surface px-4 py-1.5 text-center font-display text-xl leading-tight font-bold"
+        style={{
+          // Couleur de la salle légèrement éclaircie : 4,5:1 au moins, même
+          // pour le violet.
+          color: `color-mix(in oklab, ${room.color} 70%, var(--color-text))`,
+          borderColor: `color-mix(in oklab, ${room.color} 45%, transparent)`,
+        }}
       >
         {room.name}
       </span>
       <span className="sr-only">, </span>
 
-      <span className="text-base text-muted">
-        <span className="font-semibold text-text">
+      <span className="inline-flex items-center gap-1 text-base text-muted">
+        <span className="font-semibold text-text tabular-nums">
           {count}/{total}
-        </span>{" "}
+        </span>
         découvertes
-        {count === total && <span aria-hidden="true"> ✓</span>}
+        {count === total && (
+          <Icon name="check" className="size-4" style={{ color: room.color }} />
+        )}
       </span>
     </Link>
   );
