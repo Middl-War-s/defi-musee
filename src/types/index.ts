@@ -65,6 +65,8 @@ export type HomeContent = {
   story?: string; // le contexte « 2046 », affiché en second plan
   enter: { label: string; href: string };
   noThreeD: { label: string; href: string };
+  /** Bouton vers la visite 3D (affiché si la 3D est prête). */
+  visit3d?: { label: string; href: string; ariaLabel: string };
 };
 
 export type ListeContent = {
@@ -74,7 +76,8 @@ export type ListeContent = {
   start: string; // bouton quand rien n'est découvert
   continue: string; // bouton en cours de visite
   restart: string; // bouton quand tout est découvert
-  back3d: { label: string; href: string };
+  /** Lien vers la visite 3D, en haut du hall (affiché si la 3D est prête). */
+  back3d: { label: string; href: string; ariaLabel?: string };
   /** Section du hall où se trouvent la sphère et les portes des salles. */
   hall: { title: string; intro: string };
   /** Constellation des expositions, dans le hall. */
