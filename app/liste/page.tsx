@@ -83,10 +83,12 @@ export default function HallPage() {
           {isMuseum3DReady() && (
             <Link
               href={text.back3d.href}
+              aria-label={text.back3d.ariaLabel}
               className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
             >
-              <span aria-hidden="true">←</span>
+              <span aria-hidden="true">◈</span>
               {text.back3d.label}
+              <span aria-hidden="true">→</span>
             </Link>
           )}
 

@@ -1,10 +1,10 @@
 /**
  * Réglages généraux du site.
  *
- * `museum3DReady` : passer à `true` quand la visite 3D (/musee) sera prête.
- * Tant qu'il vaut `false`, l'accueil mène directement à la version sans 3D
- * (/liste) et le lien « Revenir à la visite 3D » est caché.
+ * `museum3DReady` : la visite 3D (/musee) est prête. Elle est alors proposée
+ * par le bouton « Visite 3D » de l'accueil et le lien en haut du hall.
+ * Repasser à `false` cache ces liens (le site sans 3D reste complet).
  */
 export const site = {
-  museum3DReady: false,
+  museum3DReady: true,
 };

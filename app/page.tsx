@@ -70,21 +70,23 @@ export default function Home() {
         <div
           className={`flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 motion-safe:delay-500 ${appear}`}
         >
-          {/* Tant que la 3D n'est pas prête, « Entrer » mène à la version sans
-              3D, et le lien secondaire (qui y mènerait aussi) est caché. */}
+          {/* Entrée principale : la visite sans 3D, qui marche partout. */}
           <Link
-            href={museum3DReady ? home.enter.href : home.noThreeD.href}
+            href={home.enter.href}
             className="fx-halo inline-flex min-h-14 items-center gap-3 rounded-full bg-accent px-8 font-display text-lg font-semibold text-bg transition-colors hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
             {home.enter.label}
             <span aria-hidden="true">→</span>
           </Link>
-          {museum3DReady && (
+          {/* Visite 3D, si elle est prête (src/data/site.ts). */}
+          {museum3DReady && home.visit3d && (
             <Link
-              href={home.noThreeD.href}
-              className="inline-flex min-h-11 items-center text-base text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              href={home.visit3d.href}
+              aria-label={home.visit3d.ariaLabel}
+              className="inline-flex min-h-14 items-center gap-3 rounded-full border-2 border-accent bg-bg/60 px-7 font-display text-lg font-semibold text-accent transition-colors hover:bg-accent hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              {home.noThreeD.label}
+              <span aria-hidden="true">◈</span>
+              {home.visit3d.label}
             </Link>
           )}
         </div>
