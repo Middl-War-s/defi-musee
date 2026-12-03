@@ -19,6 +19,7 @@ type Props = {
   revivingId: string | null;
   onOpenExhibition: (id: string) => void;
   onOpenQuiz: (roomId: string) => void;
+  onOpenGuide: (roomId: string) => void;
   onWebGLLost: () => void;
 };
 
@@ -44,6 +45,7 @@ export default function MuseumCanvas({
   revivingId,
   onOpenExhibition,
   onOpenQuiz,
+  onOpenGuide,
   onWebGLLost,
 }: Props) {
   const coarse = usePointerCoarse();
@@ -113,6 +115,7 @@ export default function MuseumCanvas({
                   revivingId={revivingId}
                   onOpenExhibition={onOpenExhibition}
                   onOpenQuiz={onOpenQuiz}
+                  onOpenGuide={onOpenGuide}
                 />
               ))}
               <Waypoints />

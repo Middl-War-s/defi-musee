@@ -12,6 +12,8 @@ type Current = { id: string; label: string; kind: TargetKind };
 /** Le verbe de la pastille dépend de ce qu'on vise. */
 function verbFor(current: Current, seen: string[]): string {
   switch (current.kind) {
+    case "guide":
+      return "Parler au guide";
     case "quiz":
       return "Lancer le quiz";
     case "door":
@@ -25,6 +27,8 @@ function verbFor(current: Current, seen: string[]): string {
 
 function hintFor(kind: TargetKind): string {
   switch (kind) {
+    case "guide":
+      return "Entrée, E ou clic : écouter le guide et ouvrir son menu";
     case "point":
       return "Cliquez pour vous placer ici";
     case "door":
@@ -47,6 +51,7 @@ export default function MuseumHud() {
   const fade = useTour((state) => state.fade);
   const helpVisible = useTour((state) => state.helpVisible);
   const seen = usePassport((state) => state.seen);
+  const guideHintSeen = useMuseumHud((state) => state.guideHintSeen);
   // Pendant que le guide parle, son bandeau de sous-titres occupe le bas de l'écran :
   // la pastille et les boutons remontent au-dessus.
   const guideSpeaking = useGuideStore((state) => state.subtitle !== null);
@@ -96,6 +101,9 @@ export default function MuseumHud() {
             <span className="text-muted">{verbFor(current, seen)} : </span>
             <strong className="font-semibold">{current.label}</strong>
             <span className="block text-sm text-muted">{hintFor(current.kind)}</span>
+            {current.kind === "guide" && !guideHintSeen && (
+              <span className="block text-sm text-accent">Approchez-vous du guide pour l&apos;entendre</span>
+            )}
           </p>
         ) : (
           <p className="text-sm text-muted">Flèches ou boutons pour changer de point de vue</p>

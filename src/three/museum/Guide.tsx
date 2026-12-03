@@ -4,11 +4,15 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Room } from "@/src/types";
+import { speak } from "@/src/lib/guide";
 import { useGuideStore } from "@/src/stores/guide";
-import type { GuideSlot } from "./layout";
+import { faceYaw, type GuideSlot } from "./layout";
 import { GALLERY } from "./gallery";
+import { useMuseumHud } from "./hudStore";
+import { FocusFrame } from "./FocusFrame";
 import { Plaque } from "./Plaque";
-import { useMuseumRuntime } from "./runtime";
+import { registerTarget, useMuseumRuntime } from "./runtime";
+import { entryStopId, guideTargetId } from "./views";
 
 /** En dessous de cette distance (m), le guide tourne la tête vers le visiteur. */
 const NOTICE_RADIUS = 6;
@@ -25,6 +29,8 @@ const GLOW_PULSE_SPEED = 9;
 type Props = {
   room: Room;
   slot: GuideSlot;
+  /** Ouvre le menu du guide de cette salle (voir app/musee/GuideMenu.tsx). */
+  onOpen: (roomId: string) => void;
 };
 
 /**
@@ -32,8 +38,12 @@ type Props = {
  * couleur du domaine, deux yeux lumineux et une plaque au nom du guide.
  * Il flotte doucement, n'a aucune collision (il ne bloque jamais le passage) et
  * tourne la tête vers le visiteur quand il approche. Le texte vient de src/data.
+ *
+ * C'est une cible : on le vise au clavier (Tab depuis l'entrée) ou à la souris.
+ * L'activer répète l'introduction et ouvre le menu du guide.
  */
-export function Guide({ room, slot }: Props) {
+export function Guide({ room, slot, onOpen }: Props) {
+  const root = useRef<THREE.Group>(null);
   const bob = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
   const { reduceMotion } = useMuseumRuntime();
@@ -43,6 +53,7 @@ export function Guide({ room, slot }: Props) {
   // Le guide « parle » tant qu'un sous-titre est affiché. Lu hors rendu : pas de redessin à chaque changement.
   const speaking = useRef(false);
   const band = useRef<THREE.MeshStandardMaterial>(null);
+  const targetId = guideTargetId(room.id);
 
   useEffect(() => {
     speaking.current = useGuideStore.getState().subtitle !== null;
@@ -50,6 +61,22 @@ export function Guide({ room, slot }: Props) {
       speaking.current = state.subtitle !== null;
     });
   }, []);
+
+  useEffect(
+    () =>
+      registerTarget(root.current, {
+        id: targetId,
+        label: room.guideName,
+        kind: "guide",
+        stopId: entryStopId(room.id),
+        activate: () => {
+          useMuseumHud.getState().markGuideHintSeen();
+          speak(room.guideIntro);
+          onOpen(room.id);
+        },
+      }),
+    [targetId, room.id, room.guideName, room.guideIntro, onOpen],
+  );
 
   useFrame((state, delta) => {
     const headGroup = head.current;
@@ -80,7 +107,17 @@ export function Guide({ room, slot }: Props) {
   });
 
   return (
-    <group position={[slot.pos.x, 0, slot.pos.z]}>
+    <group ref={root} position={[slot.pos.x, 0, slot.pos.z]}>
+      {/* Contour visible quand le guide est visé : il fait face au visiteur, à l'entrée. */}
+      <FocusFrame
+        id={targetId}
+        x={0}
+        y={0.95}
+        z={0}
+        yaw={faceYaw(slot.idle)}
+        width={0.72}
+        height={1.9}
+      />
       <group ref={bob}>
         <group ref={head} rotation={[0, idleYaw, 0]}>
           <mesh geometry={parts.body} material={parts.shell} position={[0, 1.15, 0]} />

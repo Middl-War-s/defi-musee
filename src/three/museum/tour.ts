@@ -96,7 +96,8 @@ function viewOf(point: Viewpoint, pitch = 0): View {
 
 function focusOf(stop: Stop): Focus {
   if (!stop.focus) return null;
-  const kind: TargetKind = stop.kind === "door" ? "door" : stop.kind === "quiz" ? "quiz" : "exhibit";
+  const kind: TargetKind =
+    stop.kind === "door" ? "door" : stop.kind === "quiz" ? "quiz" : stop.kind === "entry" ? "guide" : "exhibit";
   return { id: stop.focus, label: stop.label, kind };
 }
 

@@ -9,6 +9,11 @@ import { lookYaw, museumLayout, type RoomLayout, type Vec2 } from "./layout";
 export const HALL_ID = "hall";
 export const HALL_OVERVIEW_ID = "stop:hall";
 
+/** Identifiant de la cible « guide » d'une salle (voir Guide.tsx). */
+export const guideTargetId = (roomId: string): string => `guide:${roomId}`;
+/** Point de vue de l'entrée d'une salle : d'où le guide se voit. */
+export const entryStopId = (roomId: string): string => `stop:entry:${roomId}`;
+
 const HALL_VIEW_Z = 5; // point de vue du hall, au sud, face à la Terre
 const DOOR_VIEW_DISTANCE = 5.5; // à 5,5 m de la porte, dans le hall
 const ENTRY_DISTANCE = 2.5; // à 2,5 m de la porte, à l'entrée de la salle
@@ -24,7 +29,7 @@ export type Stop = {
   id: string;
   spaceId: string;
   kind: StopKind;
-  /** Nom de la cible visée (salle, œuvre, quiz). */
+  /** Nom de la cible visée (salle, œuvre, quiz, guide). */
   label: string;
   /** Identifiant de la cible visée (voir runtime.ts), ou null. */
   focus: string | null;
@@ -53,7 +58,7 @@ const viewAt = (point: Vec2, yaw: number): Viewpoint => ({ x: point.x, z: point.
 
 function roomSpace(layout: RoomLayout): Space {
   const { room, door, slots, console: station } = layout;
-  const entryId = `stop:entry:${room.id}`;
+  const entryId = entryStopId(room.id);
   const doorId = `stop:door:${room.id}`;
 
   const stops: Stop[] = [
@@ -61,8 +66,9 @@ function roomSpace(layout: RoomLayout): Space {
       id: entryId,
       spaceId: room.id,
       kind: "entry",
-      label: room.name,
-      focus: null,
+      // Le guide de la salle se vise depuis l'entrée : Tab, puis Entrée, l'ouvrent.
+      label: room.guideName,
+      focus: guideTargetId(room.id),
       eye: viewAt(shift(door.origin, door.dir, ENTRY_DISTANCE), lookYaw(door.dir)),
       near: null,
       link: doorId,

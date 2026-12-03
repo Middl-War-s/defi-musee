@@ -20,14 +20,15 @@ type Props = {
   revivingId: string | null;
   onOpenExhibition: (id: string) => void;
   onOpenQuiz: (roomId: string) => void;
+  onOpenGuide: (roomId: string) => void;
 };
 
 /**
  * Une salle de musée : sol de bois, tapis de la couleur du domaine, murs clairs
  * et plafond sombre, une lampe au centre, les œuvres accrochées aux murs, la
- * borne de quiz au fond et la porte.
+ * borne de quiz au fond, le guide et la porte.
  */
-export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpenQuiz }: Props) {
+export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpenQuiz, onOpenGuide }: Props) {
   const { room } = layout;
 
   return (
@@ -64,7 +65,7 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
       {layout.console && (
         <QuizConsole room={room} station={layout.console} onOpenQuiz={onOpenQuiz} />
       )}
-      <Guide room={room} slot={layout.guide} />
+      <Guide room={room} slot={layout.guide} onOpen={onOpenGuide} />
       <Portal door={layout.door} />
     </group>
   );
