@@ -16,11 +16,13 @@ type Props = {
  * Mur : le pavé, plus une fine bande lumineuse en haut (la couleur du domaine
  * dans une salle) pour que l'architecture se lise dans la pénombre.
  */
-export function Wall({ box, color, trim }: { box: Box; color: string; trim: string }) {
+export function Wall({ box, color, trim }: { box: Box; color: string; trim?: string }) {
   return (
     <>
       <Block box={box} color={color} />
-      <Block box={box} y0={WALL_H - 0.06} y1={WALL_H} color={trim} emissive={trim} emissiveIntensity={0.35} roughness={0.5} />
+      {trim && (
+        <Block box={box} y0={WALL_H - 0.06} y1={WALL_H} color={trim} emissive={trim} emissiveIntensity={0.35} roughness={0.5} />
+      )}
     </>
   );
 }

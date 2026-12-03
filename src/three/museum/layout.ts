@@ -8,8 +8,9 @@ import type { Exhibition, Room } from "@/src/types";
  *
  * - Le hall est un carré de 18 m de côté, avec la Terre au centre.
  * - Chaque salle s'ouvre sur un côté du hall (N, E, S, O) par une porte.
- * - La profondeur d'une salle dépend de son nombre d'expositions. Les socles
- *   se répartissent sur deux rangs, le long des murs latéraux.
+ * - Une salle fait 9 m de large : les œuvres sont accrochées aux deux murs
+ *   latéraux, chacune avec son cartel. La profondeur dépend du nombre
+ *   d'œuvres.
  * - Tout le contenu vient de src/data : ajouter une salle ou une exposition
  *   suffit.
  */
@@ -20,18 +21,22 @@ export const WALL_H = 4.2;
 export const DOOR_HALF = 1.6;
 export const PILLAR_HEIGHT = 3;
 export const EYE_HEIGHT = 1.6;
-export const PLINTH = { width: 1.3, depth: 0.9, height: 0.6 };
 export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
+/** Cadre en bois autour de chaque œuvre. */
+export const FRAME = { width: 0.05, depth: 0.05 };
+/** Cartel : une plaque blanche sous le cadre, lisible de près. */
+export const CARTEL = { width: 0.85, height: 0.32, y: 0.9 };
 
-const ROOM_HALF_WIDTH = 6;
+const ROOM_HALF_WIDTH = 4.5;
+const WALL_FACE = ROOM_HALF_WIDTH - WALL_T / 2; // face intérieure des murs de salle
 const MIN_ROOM_DEPTH = 14;
-const SLOT_OFFSET = 4.1; // distance latérale des socles, par rapport à l'axe
 const SLOT_START = 3.6; // distance de l'entrée au premier rang
 const SLOT_STEP = 3.4; // espacement entre deux rangs
-const PANEL_INSET = 0.3; // le panneau se tient un peu derrière le socle
-const PLAQUE_GAP = 0.01;
+const PICTURE_GAP = 0.06; // le cadre se tient à 6 cm du mur
 const CONSOLE_INSET = 1.7; // la borne de quiz est à 1,7 m du mur du fond
 const PILLAR_WIDTH = 0.16;
+const RUNNER_HALF = 0.8; // largeur du tapis central (1,6 m)
+const FLOOR_VIEW = 0.8; // le point au sol de référence est à 0,8 m du mur
 
 export type Side = "N" | "E" | "S" | "W";
 export type Vec2 = { x: number; z: number };
@@ -41,10 +46,12 @@ export type Pose = { pos: Vec2; facing: Vec2 };
 
 export type ExhibitSlot = {
   exhibition: Exhibition;
-  plinth: Box;
+  /** Point au sol devant l'œuvre (pour le halo). */
   center: Vec2;
+  /** Le cadre : position sur le mur, face tournée vers la salle. */
   panel: Pose;
-  plaque: Pose;
+  /** Le cartel : sous le cadre, même orientation. */
+  cartel: Pose;
 };
 
 export type ConsoleSlot = { box: Box; center: Vec2; screen: Pose };
@@ -64,7 +71,7 @@ export type RoomLayout = {
   room: Room;
   depth: number;
   floor: Box;
-  strip: Box;
+  runner: Box;
   walls: Box[];
   light: Vec2;
   slots: ExhibitSlot[];
@@ -131,21 +138,13 @@ export function roomDepth(exhibitionCount: number): number {
 
 function exhibitSlot(frame: Frame, exhibition: Exhibition, index: number): ExhibitSlot {
   const side = index % 2 === 0 ? -1 : 1; // -1 : mur gauche, +1 : mur droit, vus depuis l'entrée
-  const u = side * SLOT_OFFSET;
   const v = SLOT_START + Math.floor(index / 2) * SLOT_STEP;
   const inward = { x: -side * frame.lat.x, z: -side * frame.lat.z }; // vers l'allée centrale
   return {
     exhibition,
-    plinth: boxOf(
-      frame,
-      u - PLINTH.width / 2,
-      u + PLINTH.width / 2,
-      v - PLINTH.depth / 2,
-      v + PLINTH.depth / 2,
-    ),
-    center: at(frame, u, v),
-    panel: { pos: at(frame, u + side * PANEL_INSET, v), facing: inward },
-    plaque: { pos: at(frame, u - side * (PLINTH.width / 2 + PLAQUE_GAP), v), facing: inward },
+    center: at(frame, side * (WALL_FACE - FLOOR_VIEW), v),
+    panel: { pos: at(frame, side * (WALL_FACE - PICTURE_GAP), v), facing: inward },
+    cartel: { pos: at(frame, side * (WALL_FACE - 0.012), v), facing: inward },
   };
 }
 
@@ -158,8 +157,8 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
   return {
     room,
     depth,
-    floor: boxOf(frame, -ROOM_HALF_WIDTH + WALL_T / 2, ROOM_HALF_WIDTH - WALL_T / 2, 0, depth),
-    strip: boxOf(frame, -0.4, 0.4, 0, depth),
+    floor: boxOf(frame, -WALL_FACE, WALL_FACE, 0, depth),
+    runner: boxOf(frame, -RUNNER_HALF, RUNNER_HALF, 0, depth),
     walls: [
       boxOf(frame, -ROOM_HALF_WIDTH - WALL_T / 2, -ROOM_HALF_WIDTH + WALL_T / 2, 0, depth + WALL_T / 2),
       boxOf(frame, ROOM_HALF_WIDTH - WALL_T / 2, ROOM_HALF_WIDTH + WALL_T / 2, 0, depth + WALL_T / 2),

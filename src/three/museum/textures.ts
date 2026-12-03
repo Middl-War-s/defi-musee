@@ -102,6 +102,10 @@ export function makeDuotone(source: DuotoneSource): HTMLCanvasElement {
 export type PlaqueOptions = {
   kicker?: string;
   title: string;
+  /** Ligne discrète en bas (la source d'un cartel). */
+  meta?: string;
+  /** Filet coloré sur le bord gauche (plaques de salle). */
+  bar?: boolean;
   accent: string;
   ink: string;
   muted: string;
@@ -141,15 +145,18 @@ export function drawPlaque(options: PlaqueOptions): HTMLCanvasElement {
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
-  const bar = Math.round(height * 0.04);
+  const showBar = options.bar ?? true;
+  const bar = showBar ? Math.round(height * 0.04) : 0;
   const pad = Math.round(height * 0.14);
 
   ctx.globalAlpha = 0.94;
   ctx.fillStyle = options.panel;
   ctx.fillRect(0, 0, width, height);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = options.accent;
-  ctx.fillRect(0, 0, bar, height);
+  if (showBar) {
+    ctx.fillStyle = options.accent;
+    ctx.fillRect(0, 0, bar, height);
+  }
 
   const left = bar + pad;
   const maxWidth = width - left - pad;
@@ -164,7 +171,17 @@ export function drawPlaque(options: PlaqueOptions): HTMLCanvasElement {
     top += size * 1.7;
   }
 
-  const titleSpace = height - top - pad * 0.7;
+  // La source, en bas, réserve sa place : le titre ne doit pas la recouvrir.
+  let bottomReserved = 0;
+  if (options.meta) {
+    const metaSize = Math.round(height * 0.1);
+    ctx.font = `500 ${metaSize}px ${options.sansFont}`;
+    ctx.fillStyle = options.muted;
+    ctx.fillText(options.meta, left, height - pad * 0.6 - metaSize);
+    bottomReserved = metaSize * 1.8;
+  }
+
+  const titleSpace = height - top - pad * 0.7 - bottomReserved;
   const measure = (size: number) => {
     ctx.font = `600 ${size}px ${options.displayFont}`;
     return wrapWords(ctx, options.title, maxWidth);
