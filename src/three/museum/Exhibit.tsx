@@ -15,7 +15,9 @@ import { palette } from "./theme";
 import { applyCrop, coverCrop, hexToRgb, makeDuotone, mixRgb, toTexture } from "./textures";
 
 const ASPECT = PANEL.width / PANEL.height;
-const REVEAL_SECONDS = 0.9;
+const REVEAL_SECONDS = 1;
+/** Opacité de l'image effacée : un peu transparente, le mur se devine dessous. */
+const UNSEEN_OPACITY = 0.85;
 const REVIVE_MS = 1000;
 const HALO_RADIUS = 0.7;
 
@@ -156,6 +158,7 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
     [maps],
   );
 
+  const duotoneMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const colorMesh = useRef<THREE.Mesh>(null);
   const colorMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const reveal = useRef(-1);
@@ -179,6 +182,9 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
     const elapsed = performance.now() - reviveAt.current;
     const pulse = !reduceMotion && elapsed < REVIVE_MS ? Math.sin((Math.PI * elapsed) / REVIVE_MS) : 0;
 
+    const effaced = duotoneMaterial.current;
+    if (effaced) effaced.opacity = UNSEEN_OPACITY + (1 - UNSEEN_OPACITY) * eased;
+
     const material = colorMaterial.current;
     if (material) {
       material.opacity = eased;
@@ -191,7 +197,13 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
     <>
       <mesh position={[panel.pos.x, PANEL.y, panel.pos.z]} rotation={[0, yaw, 0]}>
         <planeGeometry args={[PANEL.width, PANEL.height]} />
-        <meshBasicMaterial map={maps.duotone} toneMapped={false} />
+        <meshBasicMaterial
+          ref={duotoneMaterial}
+          map={maps.duotone}
+          transparent
+          opacity={UNSEEN_OPACITY}
+          toneMapped={false}
+        />
       </mesh>
       <mesh
         ref={colorMesh}
