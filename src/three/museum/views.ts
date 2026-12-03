@@ -69,10 +69,10 @@ function roomSpace(layout: RoomLayout): Space {
     },
   ];
 
-  for (const slot of slots) {
+  const exhibitStop = (slot: RoomLayout["slots"][number]): Stop => {
     const inward = slot.panel.facing;
     const yaw = lookYaw(opposite(inward)); // on regarde le panneau, donc le mur
-    stops.push({
+    return {
       id: `stop:${slot.exhibition.id}`,
       spaceId: room.id,
       kind: "exhibit",
@@ -81,8 +81,17 @@ function roomSpace(layout: RoomLayout): Space {
       eye: viewAt(shift(slot.panel.pos, inward, EXHIBIT_FAR), yaw),
       near: viewAt(shift(slot.panel.pos, inward, EXHIBIT_NEAR), yaw),
       link: null,
-    });
-  }
+    };
+  };
+
+  // Ordre de visite : « suivant » (flèche droite) tourne toujours vers la
+  // droite. Les œuvres alternent mur gauche / mur droit (layout.ts) ; on fait
+  // donc le tour de la salle : mur gauche de l'entrée vers le fond, borne de
+  // quiz au fond, puis mur droit du fond vers l'entrée.
+  const leftWall = slots.filter((_, index) => index % 2 === 0);
+  const rightWall = slots.filter((_, index) => index % 2 === 1).reverse();
+
+  stops.push(...leftWall.map(exhibitStop));
 
   if (station) {
     stops.push({
@@ -96,6 +105,8 @@ function roomSpace(layout: RoomLayout): Space {
       link: null,
     });
   }
+
+  stops.push(...rightWall.map(exhibitStop));
 
   return { id: room.id, title: `Salle ${room.name}`, stops };
 }
