@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, SyntheticEvent } from "react";
 import { getArchiveLabel, getExhibition, getRoom } from "@/src/data";
+import { useIsSpeaking } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
+import GuideControls from "@/src/features/guide/GuideControls";
 import MemoryImage from "@/src/features/ui/MemoryImage";
 import { useAnimatedClose } from "@/src/features/ui/useAnimatedClose";
 
@@ -27,6 +29,8 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
   const titleId = useId();
   const markAsSeen = usePassport((state) => state.markAsSeen);
   const { closing, requestClose } = useAnimatedClose(onClose, exhibitionId);
+  // Résumé mis en évidence pendant que le guide le lit.
+  const summarySpoken = useIsSpeaking(exhibition?.summary ?? "");
 
   // Compte l'exposition dans le passeport à chaque ouverture. Si le souvenir
   // n'était pas encore restauré, l'image joue la restauration (effacée puis
@@ -160,7 +164,23 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
             {exhibition.title}
           </h2>
 
-          <p className="mt-5 text-base leading-relaxed">{exhibition.summary}</p>
+          {/* Le guide lit le résumé (au clic seulement). Le bandeau global de
+              sous-titres est caché par la fenêtre : contrôles sur place. */}
+          <div className="mt-5">
+            <GuideControls
+              text={exhibition.summary}
+              label="Écouter le résumé"
+              srDetail={` de « ${exhibition.title} »`}
+            />
+          </div>
+
+          <p
+            className={`mt-5 border-l-2 pl-4 text-base leading-relaxed transition-colors ${
+              summarySpoken ? "border-accent bg-accent/10 py-2" : "border-transparent"
+            }`}
+          >
+            {exhibition.summary}
+          </p>
 
           <h3 className="mt-8 text-lg font-semibold">
             Pourquoi c&apos;est important

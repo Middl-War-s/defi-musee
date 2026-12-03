@@ -55,7 +55,7 @@ export default function MuseumHud() {
         <div
           key={notice.key}
           role="status"
-          className="museum-notice absolute inset-x-0 top-28 mx-auto sm:top-20 w-[min(90vw,28rem)] rounded-2xl border border-text/15 bg-surface/95 px-5 py-4 text-center"
+          className="museum-notice absolute inset-x-0 top-[11.5rem] mx-auto sm:top-20 w-[min(90vw,28rem)] rounded-2xl border border-text/15 bg-surface/95 px-5 py-4 text-center"
         >
           <p className="font-display text-2xl font-bold">{notice.title}</p>
           <p className="mt-1 text-base text-muted">{notice.text}</p>
@@ -65,7 +65,7 @@ export default function MuseumHud() {
       {helpVisible && (
         <div
           role="note"
-          className="pointer-events-auto absolute inset-x-0 top-36 mx-auto flex w-[min(90vw,28rem)] flex-col items-center gap-2 rounded-2xl border border-text/15 bg-surface/95 p-4 text-center"
+          className="pointer-events-auto absolute inset-x-0 top-[11.5rem] mx-auto flex w-[min(90vw,28rem)] sm:top-36 flex-col items-center gap-2 rounded-2xl border border-text/15 bg-surface/95 p-4 text-center"
         >
           <p className="font-display text-lg font-semibold">Flèches pour changer de point de vue, Entrée pour ouvrir</p>
           <p className="text-sm text-muted">

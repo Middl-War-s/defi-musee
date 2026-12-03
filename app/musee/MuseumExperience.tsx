@@ -3,16 +3,24 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
 import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import { home } from "@/src/data/home";
-import { supportsWebGL } from "@/src/three/museum/support";
+import { useEffectiveViewMode } from "@/src/features/viewmode/useCapabilities";
+import { useViewMode, useViewNotice } from "@/src/stores/viewMode";
 import { tour } from "@/src/three/museum/tour";
 import MuseumHud from "./MuseumHud";
+
+const NOTICE_NO_WEBGL =
+  "La visite 3D n'est pas disponible sur cet appareil. Toutes les expositions sont ici, dans la version sans 3D.";
+const NOTICE_SIMPLE =
+  "Vous êtes en mode simple, sans 3D. Pour la visite 3D, choisissez « 3D » en haut à droite.";
+const NOTICE_LOST =
+  "La visite 3D s'est interrompue. Vous continuez dans la version sans 3D, votre progression est gardée.";
 
 // La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
 const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
@@ -25,14 +33,6 @@ const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
     </div>
   ),
 });
-
-// WebGL ne change pas pendant une visite : on le vérifie une fois et on garde le résultat.
-let webglCache: boolean | null = null;
-function webglAvailable(): boolean {
-  if (webglCache === null) webglCache = supportsWebGL();
-  return webglCache;
-}
-const noSubscribe = () => () => {};
 
 const navLink =
   "inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -47,17 +47,25 @@ export default function MuseumExperience() {
   const discovery = useDiscovery();
   const [exhibitionId, setExhibitionId] = useState<string | null>(null);
   const [quizRoomId, setQuizRoomId] = useState<string | null>(null);
-  // null côté serveur et au premier rendu : la scène n'est montée qu'une fois
-  // WebGL vérifié, sinon son absence ferait échouer le rendu au lieu de rediriger.
-  const webgl = useSyncExternalStore(noSubscribe, webglAvailable, () => null);
+  // Mode 3D / Simple (src/features/viewmode) : en mode simple ou sans WebGL,
+  // on renvoie vers la version sans 3D avec un message clair.
+  const { ready, webgl, mode } = useEffectiveViewMode();
+  const setMode = useViewMode((state) => state.setMode);
+  const setNotice = useViewNotice((state) => state.setNotice);
+  const show3D = ready && mode === "3d";
 
   useEffect(() => {
-    if (webgl === false) router.replace("/liste");
-  }, [webgl, router]);
+    if (!ready || mode === "3d") return;
+    setNotice(webgl ? NOTICE_SIMPLE : NOTICE_NO_WEBGL);
+    router.replace("/liste");
+  }, [ready, webgl, mode, router, setNotice]);
 
   const openExhibition = useCallback((id: string) => setExhibitionId(id), []);
   const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
-  const onWebGLLost = useCallback(() => router.replace("/liste"), [router]);
+  const onWebGLLost = useCallback(() => {
+    setNotice(NOTICE_LOST);
+    router.replace("/liste");
+  }, [router, setNotice]);
 
   function closeExhibition() {
     setExhibitionId(null);
@@ -68,23 +76,26 @@ export default function MuseumExperience() {
   return (
     <>
       <div className="fixed inset-0 overflow-hidden bg-bg">
-        {webgl && (
-          <MuseumCanvas
-            isDiscovered={discovery.isDiscovered}
-            revivingId={discovery.revivingId}
-            onOpenExhibition={openExhibition}
-            onOpenQuiz={openQuiz}
-            onWebGLLost={onWebGLLost}
-          />
+        {/* La scène ne démarre qu'une fois le mode 3D confirmé. */}
+        {show3D && (
+          <>
+            <MuseumCanvas
+              isDiscovered={discovery.isDiscovered}
+              revivingId={discovery.revivingId}
+              onOpenExhibition={openExhibition}
+              onOpenQuiz={openQuiz}
+              onWebGLLost={onWebGLLost}
+            />
+            <MuseumHud />
+          </>
         )}
-        <MuseumHud />
       </div>
 
-      <nav aria-label="Navigation de la visite" className="fixed top-16 left-4 z-40 flex flex-wrap gap-2 sm:top-4">
+      <nav aria-label="Navigation de la visite" className="fixed top-[7.75rem] left-4 z-40 flex flex-wrap gap-2 sm:top-4">
         <button type="button" onClick={() => tour.home()} className={navLink}>
           Retour au hall
         </button>
-        <Link href={home.noThreeD.href} className={navLink}>
+        <Link href={home.noThreeD.href} onClick={() => setMode("simple")} className={navLink}>
           {home.noThreeD.label}
         </Link>
       </nav>

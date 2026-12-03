@@ -21,6 +21,7 @@ import HallRotunda from "@/src/features/rooms/HallRotunda";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import Reveal from "@/src/features/ui/Reveal";
 import Starfield from "@/src/features/ui/Starfield";
+import Visit3DLink from "@/src/features/viewmode/Visit3DLink";
 
 const rooms = getRooms();
 const allExhibitions = getExhibitions();
@@ -80,16 +81,17 @@ export default function HallPage() {
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-28 pb-12 sm:px-8 sm:pb-16">
           {/* Caché tant que la visite 3D n'est pas prête (src/data/site.ts). */}
+          {/* Caché aussi si l'appareil ne sait pas afficher la 3D. */}
           {isMuseum3DReady() && (
-            <Link
+            <Visit3DLink
               href={text.back3d.href}
-              aria-label={text.back3d.ariaLabel}
+              ariaLabel={text.back3d.ariaLabel}
               className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
             >
               <span aria-hidden="true">◈</span>
               {text.back3d.label}
               <span aria-hidden="true">→</span>
-            </Link>
+            </Visit3DLink>
           )}
 
           <p className="font-display text-base tracking-[0.3em] text-muted uppercase">
