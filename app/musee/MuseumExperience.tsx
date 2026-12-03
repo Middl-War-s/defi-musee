@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
 import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
@@ -17,8 +17,22 @@ import MuseumHud from "./MuseumHud";
 // La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
 const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
   ssr: false,
-  loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
+  // Affiché le temps que le code de la scène arrive ; ensuite MuseumCanvas
+  // prend le relais avec la barre de progression des textures.
+  loading: () => (
+    <div role="status" className="absolute inset-0 flex items-center justify-center bg-bg">
+      <p className="font-display text-lg text-muted">Chargement du musée…</p>
+    </div>
+  ),
 });
+
+// WebGL ne change pas pendant une visite : on le vérifie une fois et on garde le résultat.
+let webglCache: boolean | null = null;
+function webglAvailable(): boolean {
+  if (webglCache === null) webglCache = supportsWebGL();
+  return webglCache;
+}
+const noSubscribe = () => () => {};
 
 const navLink =
   "inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
@@ -33,10 +47,13 @@ export default function MuseumExperience() {
   const discovery = useDiscovery();
   const [exhibitionId, setExhibitionId] = useState<string | null>(null);
   const [quizRoomId, setQuizRoomId] = useState<string | null>(null);
+  // null côté serveur et au premier rendu : la scène n'est montée qu'une fois
+  // WebGL vérifié, sinon son absence ferait échouer le rendu au lieu de rediriger.
+  const webgl = useSyncExternalStore(noSubscribe, webglAvailable, () => null);
 
   useEffect(() => {
-    if (!supportsWebGL()) router.replace("/liste");
-  }, [router]);
+    if (webgl === false) router.replace("/liste");
+  }, [webgl, router]);
 
   const openExhibition = useCallback((id: string) => setExhibitionId(id), []);
   const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
@@ -51,17 +68,19 @@ export default function MuseumExperience() {
   return (
     <>
       <div className="fixed inset-0 overflow-hidden bg-bg">
-        <MuseumCanvas
-          isDiscovered={discovery.isDiscovered}
-          revivingId={discovery.revivingId}
-          onOpenExhibition={openExhibition}
-          onOpenQuiz={openQuiz}
-          onWebGLLost={onWebGLLost}
-        />
+        {webgl && (
+          <MuseumCanvas
+            isDiscovered={discovery.isDiscovered}
+            revivingId={discovery.revivingId}
+            onOpenExhibition={openExhibition}
+            onOpenQuiz={openQuiz}
+            onWebGLLost={onWebGLLost}
+          />
+        )}
         <MuseumHud />
       </div>
 
-      <nav aria-label="Navigation de la visite" className="fixed top-4 left-4 z-40 flex flex-wrap gap-2">
+      <nav aria-label="Navigation de la visite" className="fixed top-16 left-4 z-40 flex flex-wrap gap-2 sm:top-4">
         <button type="button" onClick={() => tour.home()} className={navLink}>
           Retour au hall
         </button>

@@ -55,7 +55,7 @@ export default function MuseumHud() {
         <div
           key={notice.key}
           role="status"
-          className="museum-notice absolute inset-x-0 top-20 mx-auto w-[min(90vw,28rem)] rounded-2xl border border-text/15 bg-surface/95 px-5 py-4 text-center"
+          className="museum-notice absolute inset-x-0 top-28 mx-auto sm:top-20 w-[min(90vw,28rem)] rounded-2xl border border-text/15 bg-surface/95 px-5 py-4 text-center"
         >
           <p className="font-display text-2xl font-bold">{notice.title}</p>
           <p className="mt-1 text-base text-muted">{notice.text}</p>
@@ -81,7 +81,7 @@ export default function MuseumHud() {
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-24 mx-auto w-[min(90vw,34rem)] text-center">
+      <div className="absolute inset-x-0 bottom-36 mx-auto w-[min(90vw,34rem)] text-center sm:bottom-24">
         {current ? (
           <p className="inline-block rounded-2xl bg-surface/95 px-5 py-2 text-base text-text">
             <span className="text-muted">{verbFor(current, seen)} : </span>
@@ -95,7 +95,7 @@ export default function MuseumHud() {
 
       <nav
         aria-label="Déplacements dans le musée"
-        className="pointer-events-auto absolute inset-x-0 bottom-4 mx-auto flex w-fit gap-2"
+        className="pointer-events-auto absolute inset-x-0 bottom-20 mx-auto flex w-fit gap-2 sm:bottom-4"
       >
         <NavButton label="Point de vue précédent" onClick={() => tour.prev()}>
           ←
