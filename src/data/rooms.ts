@@ -11,6 +11,9 @@ export const rooms: Room[] = [
       "couche-ozone",
       "traite-haute-mer",
     ],
+    guideName: "Gaïa",
+    guideIntro:
+      "Bienvenue dans la salle Environnement, je suis Gaïa. Ici, nous gardons le souvenir des pays qui se sont mis d'accord pour protéger le climat, la nature et les océans. Ouvrez chaque souvenir pour l'aider à revivre.",
     image: "/images/salles/environnement.webp",
     imageAlt: "La Terre vue de l'espace, avec les Amériques et les océans",
     imageCredit: {
@@ -31,6 +34,9 @@ export const rooms: Room[] = [
       "vaccins-arnm",
       "vaccin-paludisme",
     ],
+    guideName: "Hygie",
+    guideIntro:
+      "Bonjour, je suis Hygie, votre guide dans la salle Santé. Vous allez découvrir des vaccins et des découvertes qui ont protégé des millions de vies. Prenez votre temps, chaque souvenir compte.",
     image: "/images/salles/sante.webp",
     imageAlt: "Une chercheuse pipette un liquide rouge en laboratoire",
     imageCredit: {
@@ -51,6 +57,9 @@ export const rooms: Room[] = [
       "fusion-nucleaire",
       "genome-complet",
     ],
+    guideName: "Ada",
+    guideIntro:
+      "Bienvenue dans la salle Technologie, je m'appelle Ada. Ici, les chercheurs ont percé des secrets de la matière, de nos gènes et des protéines. Approchez, ces souvenirs n'attendent que vous.",
     image: "/images/salles/technologie.webp",
     imageAlt: "Le tunnel du Grand collisionneur de hadrons (LHC) au CERN",
     imageCredit: {
@@ -72,6 +81,9 @@ export const rooms: Room[] = [
       "ingenuity",
       "james-webb",
     ],
+    guideName: "Véga",
+    guideIntro:
+      "Bonsoir, je suis Véga, votre guide dans la salle Espace. De Mars jusqu'aux galaxies lointaines, l'humanité a appris à mieux regarder le ciel. Levez les yeux et ravivez ces souvenirs avec moi.",
     image: "/images/salles/espace.webp",
     imageAlt:
       "Le premier champ profond du télescope James Webb : des milliers de galaxies lointaines",
