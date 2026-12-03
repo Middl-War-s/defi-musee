@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useGuideStore } from "@/src/stores/guide";
 import { useMuseumHud } from "./hudStore";
 import { museumTargets, useMuseumRuntime, type Target } from "./runtime";
 import { tour, type View } from "./tour";
@@ -42,10 +43,15 @@ function applyView(camera: THREE.Camera, view: View): void {
   camera.rotation.set(view.pitch, view.yaw, 0, "YXZ");
 }
 
-/** Touches : flèches, ZQSD (AZERTY) et Tab. Renvoie vrai si la touche est gérée. */
+/** Touches : flèches, ZQSD (AZERTY), Tab, M (voix du guide). Renvoie vrai si la touche est gérée. */
 function runKey(event: KeyboardEvent): boolean {
   const key = event.key.toLowerCase();
   switch (key) {
+    case "m": {
+      const guide = useGuideStore.getState();
+      guide.setMuted(!guide.muted);
+      return true;
+    }
     case "arrowright":
     case "d":
       tour.next();

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import type { Room } from "@/src/types";
+import { useGuideStore } from "@/src/stores/guide";
 import type { GuideSlot } from "./layout";
 import { GALLERY } from "./gallery";
 import { Plaque } from "./Plaque";
@@ -16,6 +17,10 @@ const BOB_HEIGHT = 0.035;
 const BOB_SPEED = 0.9;
 /** Vitesse de rotation de la tête, en tours d'échelle par seconde. */
 const TURN_SPEED = 3;
+/** Lueur de la bande : au repos, puis pendant que le guide parle (sous-titre affiché). */
+const GLOW_IDLE = 0.9;
+const GLOW_SPEAKING = 1.8;
+const GLOW_PULSE_SPEED = 9;
 
 type Props = {
   room: Room;
@@ -35,11 +40,33 @@ export function Guide({ room, slot }: Props) {
   const parts = useGuideParts(room.color);
   // Yaw de repos : la tête regarde la porte. Le visage est tourné vers +Z.
   const idleYaw = Math.atan2(slot.idle.x, slot.idle.z);
+  // Le guide « parle » tant qu'un sous-titre est affiché. Lu hors rendu : pas de redessin à chaque changement.
+  const speaking = useRef(false);
+  const band = useRef<THREE.MeshStandardMaterial>(null);
+
+  useEffect(() => {
+    speaking.current = useGuideStore.getState().subtitle !== null;
+    return useGuideStore.subscribe((state) => {
+      speaking.current = state.subtitle !== null;
+    });
+  }, []);
 
   useFrame((state, delta) => {
     const headGroup = head.current;
     const bobGroup = bob.current;
     if (!headGroup || !bobGroup) return;
+
+    const glow = band.current;
+    if (glow) {
+      if (!speaking.current) {
+        glow.emissiveIntensity = GLOW_IDLE;
+      } else if (reduceMotion) {
+        glow.emissiveIntensity = GLOW_SPEAKING;
+      } else {
+        const pulse = 0.75 + 0.25 * Math.sin(state.clock.elapsedTime * GLOW_PULSE_SPEED);
+        glow.emissiveIntensity = GLOW_SPEAKING * pulse;
+      }
+    }
 
     const dx = state.camera.position.x - slot.pos.x;
     const dz = state.camera.position.z - slot.pos.z;
@@ -57,12 +84,15 @@ export function Guide({ room, slot }: Props) {
       <group ref={bob}>
         <group ref={head} rotation={[0, idleYaw, 0]}>
           <mesh geometry={parts.body} material={parts.shell} position={[0, 1.15, 0]} />
-          <mesh
-            geometry={parts.ring}
-            material={parts.band}
-            position={[0, 1.15, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-          />
+          <mesh geometry={parts.ring} position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <meshStandardMaterial
+              ref={band}
+              color={room.color}
+              emissive={room.color}
+              emissiveIntensity={GLOW_IDLE}
+              roughness={0.3}
+            />
+          </mesh>
           <mesh geometry={parts.eye} material={parts.light} position={[-0.075, 1.2, 0.18]} />
           <mesh geometry={parts.eye} material={parts.light} position={[0.075, 1.2, 0.18]} />
           <Plaque
@@ -95,12 +125,6 @@ function useGuideParts(color: string) {
         emissive: color,
         emissiveIntensity: 0.25,
       }),
-      band: new THREE.MeshStandardMaterial({
-        color,
-        emissive: color,
-        emissiveIntensity: 0.9,
-        roughness: 0.3,
-      }),
       light: new THREE.MeshBasicMaterial({ color: "#FFFFFF", toneMapped: false }),
     }),
     [color],
@@ -112,7 +136,6 @@ function useGuideParts(color: string) {
       parts.ring.dispose();
       parts.eye.dispose();
       parts.shell.dispose();
-      parts.band.dispose();
       parts.light.dispose();
     },
     [parts],

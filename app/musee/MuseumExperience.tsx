@@ -12,6 +12,7 @@ import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import { home } from "@/src/data/home";
 import { useEffectiveViewMode } from "@/src/features/viewmode/useCapabilities";
 import { useViewMode, useViewNotice } from "@/src/stores/viewMode";
+import { speakExhibitionOnce } from "@/src/three/museum/GuideVoice";
 import { tour } from "@/src/three/museum/tour";
 import MuseumHud from "./MuseumHud";
 
@@ -55,7 +56,11 @@ export default function MuseumExperience() {
     router.replace("/liste");
   }, [ready, webgl, mode, router, setNotice]);
 
-  const openExhibition = useCallback((id: string) => setExhibitionId(id), []);
+  const openExhibition = useCallback((id: string) => {
+    // Ouvrir la fiche fait lire le résumé (une seule fois par visite).
+    speakExhibitionOnce(id);
+    setExhibitionId(id);
+  }, []);
   const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
   const onWebGLLost = useCallback(() => {
     setNotice(NOTICE_LOST);
