@@ -1,6 +1,7 @@
 import type {
   Ambiance,
   Exhibition,
+  ExhibitionKind,
   HelpContent,
   HomeContent,
   ListeContent,
@@ -40,6 +41,11 @@ export function getExhibitionsByRoom(roomId: string): Exhibition[] {
   return room.exhibitionIds
     .map((id) => getExhibition(id))
     .filter((exhibition): exhibition is Exhibition => exhibition !== undefined);
+}
+
+/** Nature d'une exposition : « fait » par défaut, « projection » si imaginée. */
+export function getExhibitionKind(exhibition: Exhibition): ExhibitionKind {
+  return exhibition.kind ?? "fait";
 }
 
 export function getQuizByRoom(roomId: string): QuizQuestion[] {

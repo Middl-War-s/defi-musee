@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ViewTransition, useState } from "react";
-import { getExhibitionsByRoom, getListe, getRoom, getRooms } from "@/src/data";
+import { getExhibitionsByRoom, getListe, getQuizByRoom, getRoom, getRooms } from "@/src/data";
 import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
 import RoomGuide from "@/src/features/guide/RoomGuide";
 import HelpButton from "@/src/features/help/HelpButton";
@@ -38,6 +38,7 @@ export default function RoomView({ roomId }: { roomId: string }) {
   const total = exhibitions.length;
   const count = exhibitions.filter((e) => isDiscovered(e.id)).length;
   const complete = total > 0 && count === total;
+  const hasQuiz = getQuizByRoom(room.id).length > 0;
 
   function closePanel() {
     setSelectedId(null);
@@ -114,6 +115,8 @@ export default function RoomView({ roomId }: { roomId: string }) {
                 />
               </div>
             </div>
+            {/* Pas de bouton tant que la salle n'a pas de questions. */}
+            {hasQuiz && (
             <button
               type="button"
               onClick={() => setQuizOpen(true)}
@@ -122,6 +125,7 @@ export default function RoomView({ roomId }: { roomId: string }) {
               Quiz de la salle<span className="sr-only"> {room.name}</span>
               <span aria-hidden="true">?</span>
             </button>
+            )}
           </div>
         </div>
       </header>

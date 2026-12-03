@@ -117,6 +117,19 @@ function RoomIcon({ roomId }: { roomId: string }) {
       </svg>
     );
   }
+  if (roomId === "societe") {
+    // Trois silhouettes : ce que le monde a vécu ensemble.
+    return (
+      <svg {...common}>
+        <circle cx="32" cy="20" r="7" />
+        <path d="M20 46c0-8 5-13 12-13s12 5 12 13" />
+        <circle cx="14" cy="27" r="5" />
+        <path d="M5 46c0-6 4-10 9-10 2 0 4 .6 5.5 1.7" />
+        <circle cx="50" cy="27" r="5" />
+        <path d="M59 46c0-6-4-10-9-10-2 0-4 .6-5.5 1.7" />
+      </svg>
+    );
+  }
   return (
     <svg {...common}>
       <circle cx="32" cy="32" r="4" />
