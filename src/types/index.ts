@@ -16,6 +16,10 @@ export type Room = {
   name: string;
   color: string;
   exhibitionIds: string[];
+  /** Nom court du guide de la salle (affiché et utilisé par la 3D). */
+  guideName: string;
+  /** Présentation de la salle lue par le guide (2 à 3 phrases). */
+  guideIntro: string;
   image?: string;
   imageAlt?: string;
   imageCredit?: ImageCredit;
