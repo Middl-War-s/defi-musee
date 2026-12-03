@@ -5,8 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { getArchiveLabel } from "@/src/data";
-import { PANEL, PLINTH, faceYaw, type ExhibitSlot, type Pose } from "./layout";
-import { Block } from "./Block";
+import { CARTEL, FRAME, PANEL, faceYaw, type ExhibitSlot, type Pose } from "./layout";
+import { GALLERY } from "./gallery";
 import { FocusFrame } from "./FocusFrame";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
@@ -17,7 +17,7 @@ import { applyCrop, coverCrop, hexToRgb, makeDuotone, mixRgb, toTexture } from "
 const ASPECT = PANEL.width / PANEL.height;
 const REVEAL_SECONDS = 0.9;
 const REVIVE_MS = 1000;
-const HALO_RADIUS = 1.02;
+const HALO_RADIUS = 0.7;
 
 type Props = {
   slot: ExhibitSlot;
@@ -53,18 +53,21 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
 
   return (
     <group ref={group}>
-      <Block box={slot.plinth} y1={PLINTH.height} color={palette().surface} roughness={0.7} />
       <Plaque
-        kicker={archive}
+        cartel
+        kicker={`${archive} · ${exhibition.year}`}
         title={exhibition.title}
+        meta={sourceHost(exhibition.source)}
         accent={color}
-        x={slot.plaque.pos.x}
-        y={PLINTH.height / 2}
-        z={slot.plaque.pos.z}
-        yaw={faceYaw(slot.plaque.facing)}
-        width={PLINTH.depth - 0.06}
-        height={0.34}
+        x={slot.cartel.pos.x}
+        y={CARTEL.y}
+        z={slot.cartel.pos.z}
+        yaw={faceYaw(slot.cartel.facing)}
+        width={CARTEL.width}
+        height={CARTEL.height}
       />
+      <SpotWash panel={slot.panel} />
+      <PictureFrame panel={slot.panel} />
       {exhibition.image ? (
         <Artwork
           src={exhibition.image}
@@ -93,8 +96,8 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
         y={PANEL.y}
         z={slot.panel.pos.z + slot.panel.facing.z * 0.03}
         yaw={faceYaw(slot.panel.facing)}
-        width={PANEL.width}
-        height={PANEL.height}
+        width={PANEL.width + 2 * FRAME.width + 0.08}
+        height={PANEL.height + 2 * FRAME.width + 0.08}
       />
     </group>
   );
@@ -210,5 +213,91 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
         />
       </mesh>
     </>
+  );
+}
+
+/** Domaine d'une source : « unfccc.int » pour « https://unfccc.int/… ». */
+function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+/** Cadre en bois : quatre baguettes autour du tableau, côté salle. */
+function PictureFrame({ panel }: { panel: Pose }) {
+  const yaw = faceYaw(panel.facing);
+  const offset = FRAME.depth / 2 - 0.005;
+  const bar = FRAME.width;
+  const horizontal = PANEL.width + 2 * bar;
+  const vertical = PANEL.height + 2 * bar;
+  return (
+    <group
+      position={[panel.pos.x + panel.facing.x * offset, PANEL.y, panel.pos.z + panel.facing.z * offset]}
+      rotation={[0, yaw, 0]}
+    >
+      <mesh position={[0, PANEL.height / 2 + bar / 2, 0]}>
+        <boxGeometry args={[horizontal, bar, FRAME.depth]} />
+        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, -(PANEL.height / 2 + bar / 2), 0]}>
+        <boxGeometry args={[horizontal, bar, FRAME.depth]} />
+        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
+      </mesh>
+      <mesh position={[-(PANEL.width / 2 + bar / 2), 0, 0]}>
+        <boxGeometry args={[bar, vertical, FRAME.depth]} />
+        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
+      </mesh>
+      <mesh position={[PANEL.width / 2 + bar / 2, 0, 0]}>
+        <boxGeometry args={[bar, vertical, FRAME.depth]} />
+        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
+      </mesh>
+    </group>
+  );
+}
+
+let washTexture: THREE.CanvasTexture | null = null;
+
+/** Tache de lumière d'un spot, dessinée une fois : un dégradé radial chaud. */
+function getWash(): THREE.CanvasTexture {
+  if (!washTexture) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+      gradient.addColorStop(0, "rgba(255, 241, 220, 1)");
+      gradient.addColorStop(1, "rgba(255, 241, 220, 0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 256, 256);
+    }
+    washTexture = toTexture(canvas);
+  }
+  return washTexture;
+}
+
+/**
+ * Éclairage d'accrochage : une tache douce sur le mur, au-dessus du tableau.
+ * Simule un spot de plafond sans ajouter de lumière dynamique.
+ */
+function SpotWash({ panel }: { panel: Pose }) {
+  const yaw = faceYaw(panel.facing);
+  return (
+    <mesh
+      position={[panel.pos.x + panel.facing.x * 0.01, 2.9, panel.pos.z + panel.facing.z * 0.01]}
+      rotation={[0, yaw, 0]}
+    >
+      <planeGeometry args={[2.2, 1.6]} />
+      <meshBasicMaterial
+        map={getWash()}
+        transparent
+        opacity={0.15}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        toneMapped={false}
+      />
+    </mesh>
   );
 }

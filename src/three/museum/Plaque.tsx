@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { GALLERY } from "./gallery";
 import { palette } from "./theme";
 import { drawPlaque, toTexture } from "./textures";
 
 type Props = {
   kicker?: string;
   title: string;
+  /** Ligne discrète en bas de la plaque (ici : la source). */
+  meta?: string;
   accent: string;
   x: number;
   y: number;
@@ -14,26 +17,30 @@ type Props = {
   yaw: number;
   width: number;
   height: number;
+  /** Cartel de musée : fond clair, texte sombre, sans filet coloré. */
+  cartel?: boolean;
 };
 
 /** Plaque de texte posée dans la scène, lisible quel que soit l'état de l'exposition. */
-export function Plaque({ kicker, title, accent, x, y, z, yaw, width, height }: Props) {
+export function Plaque({ kicker, title, meta, accent, x, y, z, yaw, width, height, cartel = false }: Props) {
   const texture = useMemo(() => {
     const colors = palette();
     return toTexture(
       drawPlaque({
         kicker,
         title,
+        meta,
         accent,
-        ink: colors.text,
-        muted: colors.muted,
-        panel: colors.surface,
+        bar: !cartel,
+        ink: cartel ? GALLERY.cartelInk : colors.text,
+        muted: cartel ? GALLERY.cartelMuted : colors.muted,
+        panel: cartel ? GALLERY.cartelPanel : colors.surface,
         displayFont: colors.fontDisplay,
         sansFont: colors.fontSans,
         aspect: width / height,
       }),
     );
-  }, [kicker, title, accent, width, height]);
+  }, [kicker, title, meta, accent, width, height, cartel]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 

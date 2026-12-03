@@ -3,15 +3,15 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { Room as RoomData } from "@/src/types";
-import { faceYaw, type ConsoleSlot, type RoomLayout } from "./layout";
+import { WALL_H, faceYaw, type ConsoleSlot, type RoomLayout } from "./layout";
 import { Block, Wall } from "./Block";
 import { Exhibit } from "./Exhibit";
 import { FocusFrame } from "./FocusFrame";
+import { GALLERY, mixHex } from "./gallery";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
 import { Portal } from "./Portal";
 import { registerTarget } from "./runtime";
-import { palette } from "./theme";
 
 type Props = {
   layout: RoomLayout;
@@ -21,30 +21,33 @@ type Props = {
   onOpenQuiz: (roomId: string) => void;
 };
 
-/** Une salle : sol, murs, expositions, borne de quiz et porte. */
+/**
+ * Une salle de musée : sol de bois, tapis de la couleur du domaine, murs clairs
+ * et plafond sombre, une lampe au centre, les œuvres accrochées aux murs, la
+ * borne de quiz au fond et la porte.
+ */
 export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpenQuiz }: Props) {
   const { room } = layout;
-  const surface = palette().surface;
 
   return (
     <group>
-      <Block box={layout.floor} y1={0.02} color={surface} roughness={0.95} />
+      <Block box={layout.floor} y1={0.02} color={GALLERY.floor} roughness={0.35} />
       <Block
-        box={layout.strip}
+        box={layout.runner}
         y0={0.02}
-        y1={0.035}
-        color={room.color}
-        emissive={room.color}
-        emissiveIntensity={0.35}
+        y1={0.03}
+        color={mixHex(room.color, GALLERY.floor, 0.6)}
+        roughness={0.95}
       />
       {layout.walls.map((box, index) => (
-        <Wall key={index} box={box} color={surface} trim={room.color} />
+        <Wall key={index} box={box} color={GALLERY.wall} />
       ))}
+      <Block box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} color={GALLERY.ceiling} roughness={0.9} />
       <pointLight
-        position={[layout.light.x, 2.9, layout.light.z]}
-        color={room.color}
-        intensity={7}
-        distance={18}
+        position={[layout.light.x, 3.4, layout.light.z]}
+        color={GALLERY.light}
+        intensity={5}
+        distance={16}
         decay={2}
       />
       {layout.slots.map((slot) => (
@@ -65,7 +68,7 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
   );
 }
 
-/** Borne de quiz, au fond de la salle. Cliquable comme une exposition. */
+/** Borne de quiz, au fond de la salle. Cliquable comme une œuvre. */
 function QuizConsole({
   room,
   station,
@@ -77,7 +80,6 @@ function QuizConsole({
 }) {
   const group = useRef<THREE.Group>(null);
   const id = `quiz:${room.id}`;
-  const surface = palette().surface;
 
   useEffect(
     () =>
@@ -93,7 +95,7 @@ function QuizConsole({
 
   return (
     <group ref={group}>
-      <Block box={station.box} y1={2} color={surface} roughness={0.6} emissive={palette().accent2} emissiveIntensity={0.12} />
+      <Block box={station.box} y1={2} color={GALLERY.frame} roughness={0.6} />
       {/* L'écran est à hauteur des yeux : on le vise sans avoir à regarder vers le bas. */}
       <Plaque
         kicker={room.name}
