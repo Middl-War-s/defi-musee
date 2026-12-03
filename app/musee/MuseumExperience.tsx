@@ -1,0 +1,78 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
+import HelpButton from "@/src/features/help/HelpButton";
+import PassportBadge from "@/src/features/passport/PassportBadge";
+import RoomQuiz from "@/src/features/quiz/RoomQuiz";
+import { useDiscovery } from "@/src/features/rooms/useDiscovery";
+import { supportsWebGL } from "@/src/three/museum/support";
+import MuseumHud from "./MuseumHud";
+import TouchControls from "./TouchControls";
+
+// La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
+const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
+  ssr: false,
+  loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
+});
+
+/**
+ * Page de la visite 3D. La scène reste dans src/three ; ici on branche les
+ * fenêtres existantes (fiche, quiz, aide, passeport) et l'interface.
+ * Sans WebGL, on renvoie vers la version sans 3D.
+ */
+export default function MuseumExperience() {
+  const router = useRouter();
+  const discovery = useDiscovery();
+  const [exhibitionId, setExhibitionId] = useState<string | null>(null);
+  const [quizRoomId, setQuizRoomId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supportsWebGL()) router.replace("/liste");
+  }, [router]);
+
+  const openExhibition = useCallback((id: string) => setExhibitionId(id), []);
+  const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
+  const onWebGLLost = useCallback(() => router.replace("/liste"), [router]);
+
+  function closeExhibition() {
+    setExhibitionId(null);
+    // Le souvenir reprend ses couleurs seulement à la fermeture de la fiche.
+    discovery.onPanelClosed();
+  }
+
+  return (
+    <>
+      <div className="fixed inset-0 overflow-hidden bg-bg">
+        <MuseumCanvas
+          isDiscovered={discovery.isDiscovered}
+          revivingId={discovery.revivingId}
+          onOpenExhibition={openExhibition}
+          onOpenQuiz={openQuiz}
+          onWebGLLost={onWebGLLost}
+        />
+        <MuseumHud />
+        <TouchControls />
+      </div>
+
+      <nav aria-label="Navigation de la visite" className="fixed top-4 left-4 z-40">
+        <Link
+          href="/liste"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span aria-hidden="true">←</span> Version sans 3D
+        </Link>
+      </nav>
+
+      <PassportBadge />
+      <HelpButton />
+      <ExhibitionPanel exhibitionId={exhibitionId} onClose={closeExhibition} />
+      {quizRoomId && (
+        <RoomQuiz key={quizRoomId} roomId={quizRoomId} onClose={() => setQuizRoomId(null)} />
+      )}
+    </>
+  );
+}

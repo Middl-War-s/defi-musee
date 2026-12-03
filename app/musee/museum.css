@@ -1,0 +1,31 @@
+/* Visite 3D : annonce d'entrée dans une salle. Sans animation si l'utilisateur
+   préfère réduire les mouvements (la notice disparaît alors après sa durée). */
+
+.museum-notice {
+  animation: museum-notice 3.2s ease-out forwards;
+}
+
+@keyframes museum-notice {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .museum-notice {
+    animation: none;
+  }
+}

@@ -1,7 +1,11 @@
-export default function MuseePage() {
-  return (
-    <main className="flex flex-1 items-center justify-center">
-      <h1 className="text-4xl font-bold">Musée</h1>
-    </main>
-  );
+import type { Metadata } from "next";
+import MuseumExperience from "./MuseumExperience";
+
+export const metadata: Metadata = {
+  title: "Visite 3D · HUMANITY 2046",
+  description: "Visite 3D du musée des réussites de l'humanité, de 2006 à 2026.",
+};
+
+export default function MuseumPage() {
+  return <MuseumExperience />;
 }
