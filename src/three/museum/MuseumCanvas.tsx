@@ -6,8 +6,9 @@ import { Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { Hall } from "./Hall";
-import { Player } from "./Player";
+import { Navigator } from "./Navigator";
 import { Room } from "./Room";
+import { Waypoints } from "./Waypoints";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
 import { usePointerCoarse } from "./support";
 import { palette } from "./theme";
@@ -76,7 +77,7 @@ export default function MuseumCanvas({
         <Canvas
           dpr={coarse ? [1, 1.25] : [1, 1.5]}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
-          camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, museumLayout.start.z] }}
+          camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
           performance={{ min: 0.6 }}
           onCreated={({ gl }) => {
             gl.domElement.style.touchAction = "none";
@@ -113,9 +114,10 @@ export default function MuseumCanvas({
                   onOpenQuiz={onOpenQuiz}
                 />
               ))}
+              <Waypoints />
               <Ready onReady={markReady} />
             </Suspense>
-            <Player />
+            <Navigator />
           </MuseumRuntimeContext.Provider>
         </Canvas>
       )}

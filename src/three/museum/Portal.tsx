@@ -1,34 +1,52 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { DoubleSide, type MeshBasicMaterial } from "three";
+import { DoubleSide, type Group, type Mesh, type MeshBasicMaterial } from "three";
 import { DOOR_HALF, PILLAR_HEIGHT, faceYaw, type DoorLayout } from "./layout";
 import { Block } from "./Block";
+import { FocusFrame } from "./FocusFrame";
 import { Plaque } from "./Plaque";
-import { useMuseumRuntime } from "./runtime";
+import { registerTarget, useMuseumRuntime } from "./runtime";
+import { tour } from "./tour";
 
 const VEIL_BASE = 0.12;
 const VEIL_SWING = 0.05;
 
 /**
- * Porte entre le hall et une salle : arche colorée au domaine, voile qui
- * respire, et deux plaques (le nom de la salle côté hall, « Retour au hall »
- * côté salle). Le passage lui-même est géré par le Player.
+ * Porte entre le hall et une salle : arche colorée, voile qui respire, et deux
+ * plaques (le nom de la salle côté hall, « Retour au hall » côté salle). Le
+ * voile se retire quand la porte s'ouvre ; le passage est géré par tour.ts.
  */
 export function Portal({ door }: { door: DoorLayout }) {
   const { room } = door;
   const { reduceMotion } = useMuseumRuntime();
-  const veil = useRef<MeshBasicMaterial>(null);
+  const root = useRef<Group>(null);
+  const veilMaterial = useRef<MeshBasicMaterial>(null);
+  const veilMesh = useRef<Mesh>(null);
+
+  useEffect(
+    () =>
+      registerTarget(root.current, {
+        id: `door:${room.id}`,
+        label: `Salle ${room.name}`,
+        kind: "door",
+        stopId: `stop:door:${room.id}`,
+        activate: () => tour.activate(),
+      }),
+    [room.id, room.name],
+  );
 
   useFrame(() => {
-    if (!veil.current) return;
+    const open = tour.doorProgress[room.id] ?? 0;
     const t = performance.now() / 1000;
-    veil.current.opacity = reduceMotion ? VEIL_BASE : VEIL_BASE + VEIL_SWING * Math.sin(t * 2.2);
+    const breath = reduceMotion ? VEIL_BASE : VEIL_BASE + VEIL_SWING * Math.sin(t * 2.2);
+    if (veilMaterial.current) veilMaterial.current.opacity = breath * (1 - open);
+    if (veilMesh.current) veilMesh.current.scale.y = Math.max(0.001, 1 - open);
   });
 
   return (
-    <group>
+    <group ref={root}>
       {door.pillars.map((box, index) => (
         <Block
           key={index}
@@ -48,10 +66,14 @@ export function Portal({ door }: { door: DoorLayout }) {
         emissive={room.color}
         emissiveIntensity={0.9}
       />
-      <mesh position={[door.veil.x, PILLAR_HEIGHT / 2, door.veil.z]} rotation={[0, faceYaw(door.dir), 0]}>
+      <mesh
+        ref={veilMesh}
+        position={[door.veil.x, PILLAR_HEIGHT / 2, door.veil.z]}
+        rotation={[0, faceYaw(door.dir), 0]}
+      >
         <planeGeometry args={[DOOR_HALF * 2, PILLAR_HEIGHT]} />
         <meshBasicMaterial
-          ref={veil}
+          ref={veilMaterial}
           color={room.color}
           transparent
           opacity={VEIL_BASE}
@@ -60,6 +82,15 @@ export function Portal({ door }: { door: DoorLayout }) {
           toneMapped={false}
         />
       </mesh>
+      <FocusFrame
+        id={`door:${room.id}`}
+        x={door.origin.x}
+        y={PILLAR_HEIGHT / 2}
+        z={door.origin.z}
+        yaw={faceYaw(door.dir)}
+        width={DOOR_HALF * 2}
+        height={PILLAR_HEIGHT}
+      />
       <Plaque
         kicker="Salle"
         title={room.name}
