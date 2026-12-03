@@ -1,0 +1,732 @@
+/* Feuille globale (préfixe fx-) : la config Turbopack du projet ne gère pas
+ * les modules CSS.
+ *
+ * Effets visuels partagés de HUMANITY 2046 (fond étoilé, apparition au
+ * défilement, « image mémoire »). Couleurs : uniquement les tokens du thème
+ * (var(--color-*)) et la couleur du domaine passée en variable (--domain).
+ * Toutes les animations sont coupées si l'utilisateur préfère réduire les
+ * animations.
+ */
+
+/* ─── Fond étoilé ─────────────────────────────────────────────────────── */
+
+.fx-starfield {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 15% -10%,
+      color-mix(in oklab, var(--color-accent2) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 100% 110%,
+      color-mix(in oklab, var(--color-accent) 12%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg);
+}
+
+/* Deux couches d'étoiles, tuiles de 320 px qui dérivent lentement vers le haut. */
+.fx-stars,
+.fx-starsFar {
+  position: absolute;
+  inset: 0 0 -320px 0;
+  background-repeat: repeat;
+  background-size: 320px 320px;
+}
+
+.fx-stars {
+  opacity: 0.7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 24px 40px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1px 1px at 120px 90px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 210px 20px, var(--star, var(--color-accent)) 50%, transparent 52%),
+    radial-gradient(1px 1px at 290px 150px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1px 1px at 60px 230px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(2px 2px at 170px 260px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1px 1px at 250px 300px, var(--star, var(--color-accent2)) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 90px 140px, var(--star, var(--color-text)) 50%, transparent 52%),
+    radial-gradient(1px 1px at 300px 60px, var(--star, var(--color-text)) 50%, transparent 52%);
+}
+
+.fx-starsFar {
+  opacity: 0.35;
+  background-size: 200px 200px;
+  background-image:
+    radial-gradient(1px 1px at 30px 160px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1px 1px at 100px 30px, var(--star, var(--color-muted)) 50%, transparent 52%),
+    radial-gradient(1px 1px at 150px 110px, var(--color-text) 50%, transparent 52%),
+    radial-gradient(1px 1px at 180px 190px, var(--star, var(--color-muted)) 50%, transparent 52%);
+}
+
+/* Lueur qui respire doucement. */
+.fx-nebula {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(
+    ellipse 40% 30% at 70% 30%,
+    color-mix(in oklab, var(--star, var(--color-accent)) 9%, transparent),
+    transparent 70%
+  );
+}
+
+/* Teinte de la salle : grande lueur de sa couleur, en haut de la page. */
+.fx-room-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 90% 55% at 50% -5%,
+      color-mix(in oklab, var(--star) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 90% 100%,
+      color-mix(in oklab, var(--star) 10%, transparent),
+      transparent 70%
+    );
+}
+
+/* Fond immobile : aucune animation (plus léger pour la carte graphique). */
+
+@keyframes drift {
+  to {
+    transform: translateY(-320px);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes breathe {
+  from {
+    transform: translate(-4%, -2%) scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: translate(4%, 3%) scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* ─── Apparition au défilement (CSS seul) ─────────────────────────────── */
+/* Navigateurs sans « animation-timeline » : le contenu s'affiche simplement. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* ─── Image mémoire ───────────────────────────────────────────────────── */
+/*
+ * Empilement (du bas vers le haut) :
+ *   1. .colorImg  : la vraie image, en couleurs
+ *   2. .fx-duotone   : la même image en duotone bleu nuit + couleur du domaine,
+ *                   floue ; disparaît en fondu quand l'exposition est découverte
+ *   3. .veil      : voile bleu nuit + dégradé vers le bas (lisibilité du texte)
+ *   4. .grain     : léger grain fixe
+ */
+
+.fx-memory {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-bg);
+}
+
+.fx-colorImg {
+  object-fit: cover;
+}
+
+.fx-duotone {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  /* Les lumières de l'image prennent la couleur du domaine… */
+  background: var(--domain);
+  opacity: 1;
+}
+
+.fx-duotoneImg {
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+}
+
+/* …et les ombres deviennent bleu nuit. */
+.fx-duotone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--color-bg) 88%, var(--domain));
+  mix-blend-mode: lighten;
+}
+
+/* Voile pâle : le souvenir s'efface. */
+.fx-duotone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in oklab, var(--color-bg) 35%, transparent);
+}
+
+.fx-discovered .fx-duotone {
+  opacity: 0;
+}
+
+.fx-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-bg) 30%, transparent) 0%,
+      transparent 30%,
+      transparent 45%,
+      color-mix(in oklab, var(--color-bg) 92%, transparent) 100%
+    ),
+    color-mix(in oklab, var(--color-bg) 12%, transparent);
+}
+
+.fx-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Visuel en code quand il n'y a pas d'image : dégradé + pictogramme. */
+.fx-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--domain);
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in oklab, var(--domain) 45%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--domain) 30%, var(--color-bg)),
+      var(--color-bg)
+    );
+  filter: grayscale(0.85);
+  opacity: 0.75;
+}
+
+.fx-fallback svg {
+  width: 38%;
+  max-width: 160px;
+  height: auto;
+}
+
+.fx-discovered .fx-fallback {
+  filter: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-duotone,
+  .fx-fallback {
+    transition:
+      opacity 0.8s ease,
+      filter 0.8s ease;
+  }
+
+  /* « Reprise de vie » : bref éclat à la couleur du domaine. */
+  .fx-revive {
+    animation: revive 1s ease-out;
+  }
+}
+
+@keyframes revive {
+  0% {
+    filter: brightness(1) saturate(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    filter: brightness(1.35) saturate(1.3);
+    box-shadow: 0 0 48px 6px color-mix(in oklab, var(--domain) 55%, transparent);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ─── Accueil ─────────────────────────────────────────────────────────── */
+
+/* Image d'ambiance qui se rapproche très lentement (effet « Ken Burns »). */
+.fx-kenburns {
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Titre en contour (« 2046 »). */
+.fx-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-text);
+}
+
+/* Halo cyan qui pulse autour du bouton principal. */
+.fx-halo {
+  position: relative;
+  box-shadow: 0 0 32px color-mix(in oklab, var(--color-accent) 55%, transparent);
+}
+
+.fx-halo::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 60%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.12) translateY(2%);
+  }
+  to {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes halo {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.35);
+  }
+}
+
+/* ─── Cartes : élévation et halo cyan au survol ───────────────────────── */
+
+.fx-lift {
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.fx-lift:hover,
+.fx-lift:focus-within {
+  border-color: color-mix(in oklab, var(--color-accent) 70%, transparent);
+  box-shadow:
+    0 18px 40px -12px color-mix(in oklab, var(--color-bg) 80%, transparent),
+    0 0 28px -4px color-mix(in oklab, var(--color-accent) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-lift {
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.4s ease,
+      border-color 0.4s ease;
+  }
+  .fx-lift:hover,
+  .fx-lift:focus-within {
+    transform: translateY(-6px);
+  }
+}
+
+/* Halo de « reprise de vie » autour de toute la carte (couleur du domaine). */
+@media (prefers-reduced-motion: no-preference) {
+  .fx-revive-card {
+    animation: revive-card 1s ease-out;
+  }
+}
+
+@keyframes revive-card {
+  30% {
+    box-shadow:
+      0 0 0 2px color-mix(in oklab, var(--domain) 80%, transparent),
+      0 0 64px 10px color-mix(in oklab, var(--domain) 50%, transparent);
+  }
+}
+
+/* ─── Ouverture / fermeture des fenêtres ──────────────────────────────── */
+/*
+ * .fx-sheet : panneau latéral (fiche) qui glisse depuis la droite
+ *             (depuis le bas sur téléphone).
+ * .fx-modal : fenêtre centrée (quiz, aide) qui apparaît en fondu + zoom.
+ * .fx-closing : ajoutée juste avant la fermeture pour jouer la sortie.
+ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-sheet,
+  .fx-modal {
+    transition:
+      translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.3s ease;
+  }
+
+  .fx-sheet::backdrop,
+  .fx-modal::backdrop {
+    transition: opacity 0.3s ease;
+  }
+
+  @starting-style {
+    .fx-sheet[open] {
+      translate: 0 32px;
+      opacity: 0;
+    }
+    .fx-modal[open] {
+      scale: 0.94;
+      opacity: 0;
+    }
+    .fx-sheet[open]::backdrop,
+    .fx-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .fx-sheet.fx-closing {
+    translate: 0 32px;
+    opacity: 0;
+  }
+
+  .fx-modal.fx-closing {
+    scale: 0.96;
+    opacity: 0;
+  }
+
+  .fx-closing::backdrop {
+    opacity: 0;
+  }
+
+  @media (min-width: 640px) {
+    @starting-style {
+      .fx-sheet[open] {
+        translate: 48px 0;
+      }
+    }
+    .fx-sheet.fx-closing {
+      translate: 48px 0;
+    }
+  }
+
+  /* Compteur du passeport : petit « pop » quand il augmente. */
+  .fx-pop {
+    display: inline-block;
+    animation: pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes pop {
+  0% {
+    scale: 1;
+    color: inherit;
+  }
+  35% {
+    scale: 1.45;
+    color: var(--color-accent);
+    text-shadow: 0 0 12px var(--color-accent);
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* ─── Tutoriel : changement d'étape ───────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-step {
+    transition:
+      opacity 0.35s ease,
+      translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @starting-style {
+    .fx-step {
+      opacity: 0;
+      translate: 20px 0;
+    }
+  }
+
+  .fx-step-back {
+    transition:
+      opacity 0.35s ease,
+      translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @starting-style {
+    .fx-step-back {
+      opacity: 0;
+      translate: -20px 0;
+    }
+  }
+}
+
+/* ─── Entrée dans une salle (View Transitions + animations d'arrivée) ──── */
+
+/* La carte de la salle se transforme en en-tête de la page (et inversement). */
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+
+/* Les clics passent à la page pendant la transition. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Le contenu n'est jamais caché par une animation : seul le fond s'anime. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Teinte du fond qui s'installe en entrant dans la salle. */
+  .fx-tint {
+    animation: fx-tint-in 0.6s ease-out both;
+  }
+}
+
+@keyframes fx-tint-in {
+  from {
+    opacity: 0;
+  }
+}
+
+
+/* ─── Hall : sphère centrale, faisceau de lumière et portes ───────────── */
+/* Tout est statique (aucune animation en boucle, aucun flou) pour rester
+   léger pour la carte graphique. */
+
+/* Faisceau qui descend du haut jusqu'à la sphère. */
+.fx-beam {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(520px, 90%);
+  height: 62%;
+  translate: -50% 0;
+  pointer-events: none;
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-accent) 30%, transparent),
+    color-mix(in oklab, var(--color-accent) 8%, transparent) 70%,
+    transparent
+  );
+}
+
+/* Halo derrière la sphère. */
+.fx-sphere-halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-accent) 28%, transparent) 0%,
+    color-mix(in oklab, var(--color-accent2) 14%, transparent) 40%,
+    transparent 70%
+  );
+}
+
+/* La sphère : relief (lumière en haut à gauche, ombre en bas à droite). */
+.fx-sphere {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 40px color-mix(in oklab, var(--color-accent) 35%, transparent),
+    inset 0 0 0 1px color-mix(in oklab, var(--color-text) 20%, transparent);
+}
+
+.fx-sphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      color-mix(in oklab, var(--color-text) 22%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 70% 75%,
+      transparent 40%,
+      color-mix(in oklab, var(--color-bg) 75%, transparent) 75%
+    );
+}
+
+/* Porte en arche. */
+.fx-door {
+  border-radius: 999px 999px 1.5rem 1.5rem;
+}
+
+/* ─── Constellation des expositions (hall) ────────────────────────────── */
+
+.fx-star {
+  cursor: pointer;
+  outline: none;
+}
+
+/* Étoile éteinte : pâle (le flou vient d'un filtre SVG léger). */
+.fx-star-off .fx-star-core {
+  opacity: 0.35;
+}
+
+.fx-star-glow {
+  opacity: 0;
+}
+
+.fx-star-on .fx-star-glow {
+  opacity: 0.35;
+}
+
+/* Focus clavier et survol : anneau cyan. */
+.fx-star-focus {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.fx-star:hover .fx-star-focus,
+.fx-star:focus-visible .fx-star-focus {
+  opacity: 1;
+}
+
+/* Allumage : un anneau de la couleur de la salle s'étend puis disparaît. */
+.fx-star-ring {
+  fill: none;
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-star-igniting .fx-star-ring {
+    animation: fx-star-ignite 0.9s ease-out;
+  }
+}
+
+@keyframes fx-star-ignite {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* ─── Restauration d'un souvenir (ouverture d'une fiche non restaurée) ─── */
+/* L'image commence effacée (duotone) puis retrouve ses couleurs en ~1,2 s,
+   pendant qu'un balayage de lumière la traverse. Rien si animations réduites. */
+
+.fx-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in oklab, var(--color-text) 40%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-restoring .fx-duotone {
+    animation: fx-restore 1.2s ease-in-out both;
+  }
+  .fx-restoring .fx-sweep {
+    animation: fx-sweep 1.2s ease-in-out;
+  }
+}
+
+@keyframes fx-restore {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Allumage d'une étoile : sa lueur s'embrase brièvement (en plus de l'anneau). */
+.fx-star-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-star-igniting .fx-star-glow {
+    animation: fx-star-flare 0.9s ease-out;
+  }
+}
+
+@keyframes fx-star-flare {
+  0% {
+    opacity: 0.9;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+}
