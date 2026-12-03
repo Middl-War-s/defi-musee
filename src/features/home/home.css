@@ -1,0 +1,65 @@
+/* Accueil : constellation qui s'allume étoile par étoile autour de la Terre. */
+
+.home-star-core {
+  fill: var(--star);
+}
+
+.home-star-glow {
+  fill: var(--star);
+  opacity: 0.35;
+  filter: blur(6px);
+}
+
+.home-link {
+  stroke: var(--star);
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Étoile éteinte au départ, puis allumée l'une après l'autre (délai par étoile). */
+  .home-star {
+    opacity: 0.12;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: home-star-on 450ms ease-out both;
+  }
+
+  .home-link {
+    opacity: 0;
+    animation: home-link-on 500ms ease-out both;
+  }
+
+  /* Le texte arrive quand la constellation est presque complète. */
+  .home-appear {
+    animation: home-appear 800ms ease-out both;
+  }
+}
+
+@keyframes home-star-on {
+  0% {
+    opacity: 0.12;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.5;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes home-link-on {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes home-appear {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
