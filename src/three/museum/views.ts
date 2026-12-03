@@ -87,7 +87,8 @@ function roomSpace(layout: RoomLayout): Space {
   // Ordre de visite : « suivant » (flèche droite) tourne toujours vers la
   // droite. Les œuvres alternent mur gauche / mur droit (layout.ts) ; on fait
   // donc le tour de la salle : mur gauche de l'entrée vers le fond, borne de
-  // quiz au fond, puis mur droit du fond vers l'entrée.
+  // quiz au fond, puis mur droit du fond vers l'entrée. L'entrée reste hors
+  // de cette boucle (voir tour.step).
   const leftWall = slots.filter((_, index) => index % 2 === 0);
   const rightWall = slots.filter((_, index) => index % 2 === 1).reverse();
 
