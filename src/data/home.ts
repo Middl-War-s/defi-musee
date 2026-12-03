@@ -4,8 +4,7 @@ export const home: HomeContent = {
   eyebrow: "Musée virtuel · Mémoire de 2006 à 2026",
   title: "HUMANITY 2046",
   // Une seule phrase d'appel, bien visible.
-  tagline:
-    "Entrez et faites revivre les réussites de l'humanité avant qu'elles ne s'effacent.",
+  tagline: "2046. Vos souvenirs s'effacent. Sauvez-les.",
   // Le contexte, en second plan.
   story:
     "Nous sommes en 2046. Ce musée garde la mémoire des grandes réussites de 2006 à 2026, mais ces souvenirs pâlissent peu à peu. Chaque exposition que vous ouvrez retrouve ses couleurs.",
