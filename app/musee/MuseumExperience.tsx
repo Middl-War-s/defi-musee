@@ -9,6 +9,7 @@ import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
+import { home } from "@/src/data/home";
 import { useEffectiveViewMode } from "@/src/features/viewmode/useCapabilities";
 import { useViewMode, useViewNotice } from "@/src/stores/viewMode";
 import { tour } from "@/src/three/museum/tour";
@@ -89,8 +90,8 @@ export default function MuseumExperience() {
         <button type="button" onClick={() => tour.home()} className={navLink}>
           Retour au hall
         </button>
-        <Link href="/liste" onClick={() => setMode("simple")} className={navLink}>
-          Quitter la 3D
+        <Link href={home.noThreeD.href} onClick={() => setMode("simple")} className={navLink}>
+          {home.noThreeD.label}
         </Link>
       </nav>
 
