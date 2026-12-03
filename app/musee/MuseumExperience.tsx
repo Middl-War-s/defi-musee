@@ -10,14 +10,17 @@ import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import { supportsWebGL } from "@/src/three/museum/support";
+import { tour } from "@/src/three/museum/tour";
 import MuseumHud from "./MuseumHud";
-import TouchControls from "./TouchControls";
 
 // La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
 const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
   ssr: false,
   loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
 });
+
+const navLink =
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /**
  * Page de la visite 3D. La scène reste dans src/three ; ici on branche les
@@ -55,15 +58,14 @@ export default function MuseumExperience() {
           onWebGLLost={onWebGLLost}
         />
         <MuseumHud />
-        <TouchControls />
       </div>
 
-      <nav aria-label="Navigation de la visite" className="fixed top-4 left-4 z-40">
-        <Link
-          href="/liste"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <span aria-hidden="true">←</span> Version sans 3D
+      <nav aria-label="Navigation de la visite" className="fixed top-4 left-4 z-40 flex flex-wrap gap-2">
+        <button type="button" onClick={() => tour.home()} className={navLink}>
+          Retour au hall
+        </button>
+        <Link href="/liste" className={navLink}>
+          Quitter la 3D
         </Link>
       </nav>
 

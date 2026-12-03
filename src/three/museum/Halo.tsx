@@ -5,13 +5,14 @@ import { useFrame } from "@react-three/fiber";
 import type { Group, MeshBasicMaterial } from "three";
 import { useMuseumHud } from "./hudStore";
 import { useMuseumRuntime } from "./runtime";
+import { useTour } from "./tour";
 import { palette } from "./theme";
 
 type Props = { id: string; x: number; z: number; radius: number };
 
 /**
- * Halo cyan posé au sol autour d'un élément cliquable. Il n'apparaît que pour
- * la cible visée. C'est le seul usage du cyan (accent) dans la scène.
+ * Halo cyan posé au sol autour d'un élément. Il apparaît quand le pointeur le
+ * survole ou quand le point de vue le vise.
  */
 export function Halo({ id, x, z, radius }: Props) {
   const { reduceMotion } = useMuseumRuntime();
@@ -23,7 +24,8 @@ export function Halo({ id, x, z, radius }: Props) {
 
   useFrame((state, delta) => {
     const hovered = useMuseumHud.getState().hover?.id === id;
-    const target = hovered ? 1 : 0;
+    const focused = useTour.getState().focus?.id === id;
+    const target = hovered || focused ? 1 : 0;
     strength.current = reduceMotion
       ? target
       : strength.current + (target - strength.current) * Math.min(1, delta * 12);

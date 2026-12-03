@@ -3,8 +3,8 @@ import type { Exhibition, Room } from "@/src/types";
 
 /*
  * Plan du musée, en mètres (x et z au sol, y pour la hauteur).
- * Ce fichier ne fait que du calcul, sans three : la scène, les déplacements
- * et les collisions s'appuient tous sur lui.
+ * Ce fichier ne fait que du calcul, sans three : la scène et les points de vue
+ * (views.ts) s'appuient tous sur lui.
  *
  * - Le hall est un carré de 18 m de côté, avec la Terre au centre.
  * - Chaque salle s'ouvre sur un côté du hall (N, E, S, O) par une porte.
@@ -20,7 +20,6 @@ export const WALL_H = 4.2;
 export const DOOR_HALF = 1.6;
 export const PILLAR_HEIGHT = 3;
 export const EYE_HEIGHT = 1.6;
-export const PLAYER_RADIUS = 0.3;
 export const PLINTH = { width: 1.3, depth: 0.9, height: 0.6 };
 export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
 
@@ -33,14 +32,10 @@ const PANEL_INSET = 0.3; // le panneau se tient un peu derrière le socle
 const PLAQUE_GAP = 0.01;
 const CONSOLE_INSET = 1.7; // la borne de quiz est à 1,7 m du mur du fond
 const PILLAR_WIDTH = 0.16;
-const TRIGGER_DEPTH = 0.25; // épaisseur de la zone qui déclenche le passage
-const ROOM_SPAWN = 3.2; // où l'on arrive dans une salle, depuis la porte
-const HALL_SPAWN = 2.4; // où l'on arrive dans le hall, depuis la porte
 
 export type Side = "N" | "E" | "S" | "W";
 export type Vec2 = { x: number; z: number };
 export type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
-export type Spawn = { x: number; z: number; yaw: number };
 /** Une position, et la direction vers laquelle la face avant est tournée. */
 export type Pose = { pos: Vec2; facing: Vec2 };
 
@@ -58,14 +53,11 @@ export type DoorLayout = {
   room: Room;
   origin: Vec2;
   dir: Vec2;
-  trigger: Box;
   pillars: Box[];
   beam: Box;
   veil: Vec2;
   hallLabel: Pose;
   roomLabel: Pose;
-  roomSpawn: Spawn;
-  hallSpawn: Spawn;
 };
 
 export type RoomLayout = {
@@ -81,13 +73,11 @@ export type RoomLayout = {
 };
 
 export type MuseumLayout = {
-  start: Spawn;
   hallFloor: Box;
   hallWalls: Box[];
   hallPedestal: Box;
   rooms: RoomLayout[];
   doors: DoorLayout[];
-  colliders: Box[];
 };
 
 /** Repère d'un côté du hall : origine sur le mur, `dir` vers la salle, `lat` le long du mur. */
@@ -194,7 +184,6 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
       room,
       origin: frame.origin,
       dir: frame.dir,
-      trigger: boxOf(frame, -DOOR_HALF + 0.2, DOOR_HALF - 0.2, -TRIGGER_DEPTH, TRIGGER_DEPTH),
       pillars: [
         boxOf(frame, DOOR_HALF - PILLAR_WIDTH, DOOR_HALF, -WALL_T / 2, WALL_T / 2),
         boxOf(frame, -DOOR_HALF, -DOOR_HALF + PILLAR_WIDTH, -WALL_T / 2, WALL_T / 2),
@@ -203,8 +192,6 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
       veil: at(frame, 0, 0),
       hallLabel: { pos: at(frame, 0, -0.3), facing: opposite(frame.dir) },
       roomLabel: { pos: at(frame, 0, 0.3), facing: frame.dir },
-      roomSpawn: { ...at(frame, 0, ROOM_SPAWN), yaw: lookYaw(frame.dir) },
-      hallSpawn: { ...at(frame, 0, -HALL_SPAWN), yaw: lookYaw(opposite(frame.dir)) },
     },
   };
 }
@@ -234,20 +221,12 @@ function buildLayout(): MuseumLayout {
     roomLayouts.push(buildRoom(room, frame));
   });
 
-  const colliders: Box[] = [...hallWalls, hallPedestal];
-  for (const layout of roomLayouts) {
-    colliders.push(...layout.walls, ...layout.door.pillars, ...layout.slots.map((s) => s.plinth));
-    if (layout.console) colliders.push(layout.console.box);
-  }
-
   return {
-    start: { x: 0, z: HALL_HALF - 3.5, yaw: lookYaw({ x: 0, z: -1 }) },
     hallFloor: { minX: -HALL_HALF, maxX: HALL_HALF, minZ: -HALL_HALF, maxZ: HALL_HALF },
     hallWalls,
     hallPedestal,
     rooms: roomLayouts,
     doors: roomLayouts.map((layout) => layout.door),
-    colliders,
   };
 }
 

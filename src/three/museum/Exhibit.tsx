@@ -7,9 +7,10 @@ import * as THREE from "three";
 import { getArchiveLabel } from "@/src/data";
 import { PANEL, PLINTH, faceYaw, type ExhibitSlot, type Pose } from "./layout";
 import { Block } from "./Block";
+import { FocusFrame } from "./FocusFrame";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
-import { museumTargets, useMuseumRuntime, type Target } from "./runtime";
+import { registerTarget, useMuseumRuntime } from "./runtime";
 import { palette } from "./theme";
 import { applyCrop, coverCrop, hexToRgb, makeDuotone, mixRgb, toTexture } from "./textures";
 
@@ -38,20 +39,17 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
   const { exhibition } = slot;
   const archive = getArchiveLabel(exhibition.id);
 
-  useEffect(() => {
-    const object = group.current;
-    if (!object) return;
-    const target: Target = {
-      id: exhibition.id,
-      label: exhibition.title,
-      kind: "exhibit",
-      activate: () => onOpen(exhibition.id),
-    };
-    museumTargets.set(object, target);
-    return () => {
-      museumTargets.delete(object);
-    };
-  }, [exhibition.id, exhibition.title, onOpen]);
+  useEffect(
+    () =>
+      registerTarget(group.current, {
+        id: exhibition.id,
+        label: exhibition.title,
+        kind: "exhibit",
+        stopId: `stop:${exhibition.id}`,
+        activate: () => onOpen(exhibition.id),
+      }),
+    [exhibition.id, exhibition.title, onOpen],
+  );
 
   return (
     <group ref={group}>
@@ -89,6 +87,15 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
         />
       )}
       <Halo id={exhibition.id} x={slot.center.x} z={slot.center.z} radius={HALO_RADIUS} />
+      <FocusFrame
+        id={exhibition.id}
+        x={slot.panel.pos.x + slot.panel.facing.x * 0.03}
+        y={PANEL.y}
+        z={slot.panel.pos.z + slot.panel.facing.z * 0.03}
+        yaw={faceYaw(slot.panel.facing)}
+        width={PANEL.width}
+        height={PANEL.height}
+      />
     </group>
   );
 });

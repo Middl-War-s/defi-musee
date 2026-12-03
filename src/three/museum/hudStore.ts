@@ -1,12 +1,13 @@
 import { create } from "zustand";
+import type { TargetKind } from "./runtime";
 
 /*
- * État affiché par l'interface au-dessus de la scène (réticule, annonces).
+ * État affiché par l'interface au-dessus de la scène (cible survolée, annonces).
  * Il vit hors de React Three Fiber pour que la scène ne se redessine pas à
- * chaque changement de visée.
+ * chaque mouvement de souris.
  */
 
-export type HoverInfo = { id: string; label: string; kind: "exhibit" | "quiz" };
+export type HoverInfo = { id: string; label: string; kind: TargetKind };
 export type Notice = { key: number; title: string; text: string };
 
 type MuseumHudState = {

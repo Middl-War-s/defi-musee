@@ -6,10 +6,11 @@ import type { Room as RoomData } from "@/src/types";
 import { faceYaw, type ConsoleSlot, type RoomLayout } from "./layout";
 import { Block, Wall } from "./Block";
 import { Exhibit } from "./Exhibit";
+import { FocusFrame } from "./FocusFrame";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
 import { Portal } from "./Portal";
-import { museumTargets, type Target } from "./runtime";
+import { registerTarget } from "./runtime";
 import { palette } from "./theme";
 
 type Props = {
@@ -78,20 +79,17 @@ function QuizConsole({
   const id = `quiz:${room.id}`;
   const surface = palette().surface;
 
-  useEffect(() => {
-    const object = group.current;
-    if (!object) return;
-    const target: Target = {
-      id,
-      label: `Quiz · ${room.name}`,
-      kind: "quiz",
-      activate: () => onOpenQuiz(room.id),
-    };
-    museumTargets.set(object, target);
-    return () => {
-      museumTargets.delete(object);
-    };
-  }, [id, room.id, room.name, onOpenQuiz]);
+  useEffect(
+    () =>
+      registerTarget(group.current, {
+        id,
+        label: `Quiz · ${room.name}`,
+        kind: "quiz",
+        stopId: `stop:quiz:${room.id}`,
+        activate: () => onOpenQuiz(room.id),
+      }),
+    [id, room.id, room.name, onOpenQuiz],
+  );
 
   return (
     <group ref={group}>
@@ -101,6 +99,15 @@ function QuizConsole({
         kicker={room.name}
         title="Quiz"
         accent={room.color}
+        x={station.screen.pos.x}
+        y={1.5}
+        z={station.screen.pos.z}
+        yaw={faceYaw(station.screen.facing)}
+        width={0.8}
+        height={0.5}
+      />
+      <FocusFrame
+        id={id}
         x={station.screen.pos.x}
         y={1.5}
         z={station.screen.pos.z}
