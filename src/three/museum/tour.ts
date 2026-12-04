@@ -86,7 +86,19 @@ function lerpAngle(a: number, b: number, k: number): number {
   return a + delta * k;
 }
 
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+/**
+ * Écart d'angle de `a` vers `b` dans un sens imposé. Le lacet augmente quand
+ * la caméra tourne vers la gauche : tourner à droite (1) donne un écart
+ * négatif ou nul, tourner à gauche (-1) un écart positif ou nul.
+ */
+function turnDelta(a: number, b: number, turn: 1 | -1): number {
+  let delta = (((b - a) % TAU) + TAU) % TAU; // entre 0 et 2π
+  if (delta < 1e-6 || TAU - delta < 1e-6) return 0;
+  if (turn === 1) delta -= TAU;
+  return delta;
+}
+
+const easeInOut =(t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -257,11 +269,26 @@ class Tour {
 
   // ── Mouvements ───────────────────────────────────────────────────
 
+  /**
+   * Flèche droite / gauche : la caméra tourne toujours du côté de la flèche.
+   * Les points de vue forment une boucle (views.ts : mur gauche vers le fond,
+   * quiz, mur droit vers l'entrée). L'entrée d'une salle est hors de la
+   * boucle : on y regarde le fond, donc → mène à la première œuvre du mur
+   * droit et ← à celle du mur gauche. ↓ ramène toujours à l'entrée.
+   */
   private step(direction: 1 | -1): void {
     if (this.busy) return;
-    const stops = this.space().stops;
-    const target = stops[(this.index + direction + stops.length) % stops.length];
-    if (target) this.glideTo(target, false);
+    const current = this.stop;
+    const ring = this.space().stops.filter((stop) => stop.kind !== "entry");
+    if (ring.length === 0) return;
+    let target: Stop | undefined;
+    if (current.kind === "entry") {
+      target = direction === 1 ? ring[ring.length - 1] : ring[0];
+    } else {
+      const at = ring.indexOf(current);
+      target = ring[(at + direction + ring.length) % ring.length];
+    }
+    if (target && target !== current) this.glideTo(target, false, null, direction);
   }
 
   /** Après un déplacement vers une cible cliquée : l'ouvrir si c'est bien elle. */
@@ -283,12 +310,23 @@ class Tour {
     this.publish();
   }
 
-  private glideTo(stop: Stop, close: boolean, then: Next = null): void {
+  /**
+   * `turn` : sens de rotation imposé (1 = vers la droite, -1 = vers la gauche),
+   * pour que la caméra tourne du côté de la flèche, même pour un demi-tour.
+   * Sans `turn`, elle tourne par le plus court chemin.
+   */
+  private glideTo(stop: Stop, close: boolean, then: Next = null, turn: 1 | -1 | 0 = 0): void {
     this.look = { yaw: 0, pitch: 0 };
     const target = viewOf(close && stop.near ? stop.near : stop.eye);
+    const from = { ...this.pose };
+    // L'écart est fixé ici ; tickGlide l'interpole tel quel.
+    target.yaw =
+      turn === 0
+        ? lerpAngle(from.yaw, target.yaw, 1)
+        : from.yaw + turnDelta(from.yaw, target.yaw, turn);
     this.anim = {
       kind: "glide",
-      from: { ...this.pose },
+      from,
       to: target,
       stop,
       close,
@@ -331,7 +369,7 @@ class Tour {
       x: lerp(from.x, to.x, e),
       y: EYE_HEIGHT,
       z: lerp(from.z, to.z, e),
-      yaw: lerpAngle(from.yaw, to.yaw, e),
+      yaw: lerp(from.yaw, to.yaw, e),
       pitch: lerp(from.pitch, to.pitch, e),
     };
     if (k < 1) return;
