@@ -13,3 +13,11 @@ Trois jeux de textures PBR, en 1024 × 1024, licence CC0 (domaine public) :
 - `*-rugosite.jpg` : rugosité, en niveaux de gris.
 
 Les textures ont été recompressées en JPEG (qualité 80 à 84) pour rester légères.
+
+## Éclairage
+
+| Fichier | Source | Auteur |
+|---|---|---|
+| `interieur-musee.hdr` | [Museum of Ethnography](https://polyhaven.com/a/museum_of_ethnography) (HDRI 1K) | Poly Haven |
+
+Carte d'environnement (CC0) : elle éclaire les matières par réflexion, sans être affichée en arrière-plan.

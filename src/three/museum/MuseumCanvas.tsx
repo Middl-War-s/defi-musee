@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Stars, useProgress } from "@react-three/drei";
+import { Environment, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { GuideVoice } from "./GuideVoice";
@@ -25,7 +25,8 @@ type Props = {
 
 const RENDER_OPTIONS = {
   powerPreference: "high-performance",
-  toneMapping: THREE.NoToneMapping,
+  toneMapping: THREE.ACESFilmicToneMapping,
+  toneMappingExposure: 1,
 } as const;
 
 /** Signale la fin du premier rendu, une fois les textures chargées (Suspense résolu). */
@@ -81,6 +82,7 @@ export default function MuseumCanvas({
           dpr={coarse ? [1, 1.25] : [1, 1.5]}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
+          shadows="percentage"
           performance={{ min: 0.6 }}
           onCreated={({ gl }) => {
             gl.domElement.style.touchAction = "none";
@@ -93,9 +95,8 @@ export default function MuseumCanvas({
           <MuseumRuntimeContext.Provider value={runtime}>
             <color attach="background" args={[colors.bg]} />
             <fog attach="fog" args={[colors.bg, 22, 62]} />
-            <ambientLight intensity={0.9} />
-            <hemisphereLight args={[colors.muted, colors.bg, 1.1]} />
-            <directionalLight position={[6, 14, 8]} intensity={0.9} />
+            <ambientLight intensity={0.3} />
+            <hemisphereLight args={[colors.muted, colors.bg, 0.5]} />
             <Stars
               radius={80}
               depth={40}
@@ -106,6 +107,8 @@ export default function MuseumCanvas({
               speed={runtime.reduceMotion ? 0 : 0.4}
             />
             <Suspense fallback={null}>
+              {/* Carte d'environnement (HDRI d'un musée, CC0) : elle éclaire les matières par réflexion. */}
+              <Environment files="/textures/hall/interieur-musee.hdr" background={false} environmentIntensity={0.4} />
               <Hall />
               {museumLayout.rooms.map((layout) => (
                 <Room

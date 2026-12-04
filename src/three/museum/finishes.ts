@@ -3,21 +3,26 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 
 /*
- * Matières du hall : marbre (sol, socle, colonnes, encadrements de porte),
- * plâtre (murs, plafond, corniche) et chêne (bancs, plan du comptoir).
+ * Matières du hall : marbre (socle, colonnes, encadrements de porte), sol en
+ * marbre poli (plus lisse, un peu réfléchissant), plâtre (murs, plafond,
+ * corniche) et chêne (bancs, plan du comptoir).
  * Textures CC0 (voir public/textures/hall/CREDITS.md). Les UV sont calculés
  * en mètres (voir Surface.tsx), donc la taille de la matière reste la même
  * sur chaque face.
  */
 
-export type Finish = "marbre" | "platre" | "chene";
+export type Finish = "marbre" | "sol" | "platre" | "chene";
 export type Finishes = Record<Finish, THREE.MeshStandardMaterial>;
 
 /** Taille d'une tuile de texture, en mètres. */
-export const TILE: Record<Finish, number> = { marbre: 3, platre: 4, chene: 1.5 };
+export const TILE: Record<Finish, number> = { marbre: 3, sol: 3, platre: 4, chene: 1.5 };
 
 /** Teinte multipliée sur la couleur de la texture. */
-const TINT: Record<Finish, string> = { marbre: "#ffffff", platre: "#ffffff", chene: "#ffffff" };
+// Le plâtre reçoit une légère teinte froide : sous la lumière chaude, il ne vire plus au brun.
+const TINT: Record<Finish, string> = { marbre: "#ffffff", sol: "#ffffff", platre: "#ecf1f6", chene: "#ffffff" };
+
+/** Rugosité multipliée sur la carte de rugosité : le sol est plus lisse que le marbre des colonnes. */
+const ROUGHNESS: Record<Finish, number> = { marbre: 1, sol: 0.55, platre: 1, chene: 1 };
 
 // Ordre : couleur, normale, rugosité, pour marbre, plâtre, puis chêne.
 const PATHS = [
@@ -51,12 +56,17 @@ function buildFinishes(textures: THREE.Texture[]): Finishes {
       normalMap: textures[first + 1],
       roughnessMap: textures[first + 2],
       color: TINT[finish],
-      roughness: 1,
+      roughness: ROUGHNESS[finish],
     });
-  return { marbre: make(0, "marbre"), platre: make(3, "platre"), chene: make(6, "chene") };
+  return {
+    marbre: make(0, "marbre"),
+    sol: make(0, "sol"), // même marbre, surface plus lisse
+    platre: make(3, "platre"),
+    chene: make(6, "chene"),
+  };
 }
 
-/** Les trois matières du hall. Les textures sont chargées avec Suspense (voir MuseumCanvas). */
+/** Les matières du hall. Les textures sont chargées avec Suspense (voir MuseumCanvas). */
 export function useFinishes(): Finishes {
   const textures = useTexture(PATHS, configure);
   return useMemo(() => buildFinishes(textures), [textures]);
