@@ -51,7 +51,12 @@ export type DecorKind =
   | "planter"
   | "plant"
   | "bench"
-  | "infoPanel";
+  | "infoPanel"
+  | "seats"
+  | "trophyCase"
+  | "cinemaScreen"
+  | "bleachers"
+  | "stageLight";
 
 export type RoomTheme = {
   floor: SurfaceSpec;
@@ -167,8 +172,27 @@ const environnement: ThemeBuilder = (room) => ({
   decor: ["planter", "planter", "bench", "bench", "plant", "plant", "plant", "plant", "infoPanel", "infoPanel"],
 });
 
+/**
+ * Culture et société : un mélange sobre de cinéma, de tribune et
+ * d'hémicycle. Rideaux de velours, parquet sombre, écran, fauteuils, gradins,
+ * vitrine de trophées et projecteurs. Aucun logo ni aucune marque.
+ */
+const societe: ThemeBuilder = (room) => ({
+  floor: { color: "#5A4334", roughness: 0.45, pattern: "woodPlanks" },
+  walls: { color: "#5B2234", roughness: 0.95, pattern: "curtain" },
+  ceiling: { color: "#17131A", roughness: 1 },
+  runner: { color: mixHex(room.color, "#2A1A22", 0.7), halfWidth: 0.8, roughness: 0.95 },
+  skirting: "#2A1A22",
+  ceilingPanels: false,
+  starVault: false,
+  cableTrays: false,
+  glassRoof: false,
+  lighting: { color: "#FFE9CF", count: 2, intensity: 3.6, distance: 13, height: 3.6 },
+  decor: ["cinemaScreen", "bleachers", "bleachers", "trophyCase", "seats", "seats", "stageLight", "stageLight"],
+});
+
 /** Thèmes connus, par id de salle. Les autres salles gardent l'aspect galerie. */
-const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace, technologie, environnement };
+const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace, technologie, environnement, societe };
 
 export function roomTheme(room: Room): RoomTheme {
   return (THEMES[room.id] ?? gallery)(room);

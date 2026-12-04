@@ -8,6 +8,7 @@ import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
 import { RingedPlanet, Rocket, Satellite, Telescope } from "./space";
 import { ServerRack, Workstation } from "./tech";
 import { Bench, InfoPanel, Plant, Planter } from "./nature";
+import { Bleachers, CinemaScreen, Seats, StageLight, TrophyCase } from "./stage";
 
 /** Emprise de chaque objet de décor (voir placement.ts). */
 const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
@@ -26,6 +27,11 @@ const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
   plant: { zone: "wall", width: 0.6, depth: 0.6 },
   bench: { zone: "wall", width: 1.5, depth: 0.5 },
   infoPanel: { zone: "wall", width: 0.8, depth: 0.08 },
+  cinemaScreen: { zone: "backTop", width: 2.5, depth: 0.06 },
+  bleachers: { zone: "back", width: 1.8, depth: 0.9 },
+  trophyCase: { zone: "wall", width: 1.0, depth: 0.45 },
+  seats: { zone: "wall", width: 1.3, depth: 0.6 },
+  stageLight: { zone: "wall", width: 0.5, depth: 0.5 },
 };
 
 function DecorItem({
@@ -70,6 +76,16 @@ function DecorItem({
       return <Bench placement={placement} />;
     case "infoPanel":
       return <InfoPanel placement={placement} />;
+    case "cinemaScreen":
+      return <CinemaScreen placement={placement} accent={accent} />;
+    case "bleachers":
+      return <Bleachers placement={placement} />;
+    case "trophyCase":
+      return <TrophyCase placement={placement} />;
+    case "seats":
+      return <Seats placement={placement} />;
+    case "stageLight":
+      return <StageLight placement={placement} />;
   }
 }
 
