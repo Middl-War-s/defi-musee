@@ -28,7 +28,8 @@ export const PILLAR_HEIGHT = 3;
 export const COLUMN_R = 0.35;
 export const BENCH_H = 0.45;
 export const COUNTER_H = 1.05;
-export const EYE_HEIGHT = 1.6;
+/** Hauteur des yeux du visiteur : 1,65 m, une taille d'adulte moyenne. */
+export const EYE_HEIGHT = 1.65;
 export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
 /** Cadre en bois autour de chaque œuvre. */
 export const FRAME = { width: 0.05, depth: 0.05 };
