@@ -5,11 +5,27 @@
  * sombre de l'interface.
  */
 export const GALLERY = {
-  wall: "#E7E3DA",
-  ceiling: "#2B2E33",
+  /** Teintes multipliées aux textures (plâtre, parquet, marbre). */
+  wall: "#F2EEE6",
+  hallWall: "#D9DCDF",
+  ceiling: "#F7F5F0",
+  parquetTint: "#E8DDD0",
+  marbleTint: "#E6E4E0",
   floor: "#4A3A2E",
   frame: "#2A1F18",
+  /** Plinthes et moulures. */
+  plinth: "#3B3732",
+  molding: "#F4F1EA",
+  /** Passe-partout d'un tirage, et celui, sombre, d'une projection. */
+  mat: "#F3EFE6",
+  projectionMat: "#17142A",
+  /** Métal des rails, des spots et des pieds de banc. */
+  metal: "#2B2C30",
+  bench: "#6B4A32",
+  glass: "#DDEBF2",
+  /** Lumière des spots, et celle, plus froide, des projections. */
   light: "#FFF1DC",
+  projectionLight: "#D6E4FF",
   cartelPanel: "#F4F1EA",
   cartelInk: "#1A1A1A",
   cartelMuted: "#55524C",

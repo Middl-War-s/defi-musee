@@ -17,6 +17,7 @@ import { startGuidedTour } from "@/src/three/museum/guidedTour";
 import { tour } from "@/src/three/museum/tour";
 import GuideMenu from "./GuideMenu";
 import MuseumHud from "./MuseumHud";
+import MuseumMenu from "./MuseumMenu";
 
 const NOTICE_NO_WEBGL =
   "La visite 3D n'est pas disponible sur cet appareil. Toutes les expositions sont ici, dans la version sans 3D.";
@@ -31,8 +32,11 @@ const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
   loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
 });
 
+/** Sortie de la 3D, vers la version sans 3D. */
+const EXIT_3D = { label: "Quitter la 3D", href: home.noThreeD.href };
+
 const navLink =
-  "inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-3 text-sm sm:px-4 sm:text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /**
  * Page de la visite 3D. La scène reste dans src/three ; ici on branche les
@@ -95,19 +99,32 @@ export default function MuseumExperience() {
               onOpenGuide={openGuide}
               onWebGLLost={onWebGLLost}
             />
-            <MuseumHud />
+            <MuseumMenu exit={EXIT_3D} onExit={() => setMode("simple")} />
           </>
         )}
       </div>
 
       <nav aria-label="Navigation de la visite" className="fixed top-4 left-4 z-40 flex flex-wrap gap-2">
-        <button type="button" onClick={() => tour.home()} className={navLink}>
-          Retour au hall
+        <button
+          type="button"
+          onClick={() => {
+            tour.home();
+            tour.focusScene();
+          }}
+          aria-label="Retour au hall"
+          className={navLink}
+        >
+          {/* Libellé court sur téléphone, pour ne pas passer sous le sélecteur 3D / Simple. */}
+          <span className="sm:hidden">Hall</span>
+          <span className="hidden sm:inline">Retour au hall</span>
         </button>
-        <Link href={home.noThreeD.href} onClick={() => setMode("simple")} className={navLink}>
-          {home.noThreeD.label}
+        <Link href={EXIT_3D.href} onClick={() => setMode("simple")} className={navLink}>
+          {EXIT_3D.label}
         </Link>
       </nav>
+
+      {/* Après la navigation : Tab sort de la scène d'abord vers « Retour au hall ». */}
+      {show3D && <MuseumHud />}
 
       <PassportBadge />
       <HelpButton />
