@@ -52,11 +52,14 @@ function Shadows({ enabled }: { enabled: boolean }) {
     const { gl, scene, camera } = store.getState();
     gl.shadowMap.type = THREE.PCFShadowMap;
     if (!enabled) return;
+    // Décor fixe : l'ombre est recalculée une fois à l'allumage, puis non à chaque image.
+    gl.shadowMap.autoUpdate = false;
     gl.shadowMap.enabled = true;
     gl.compile(scene, camera);
     gl.shadowMap.enabled = false;
     const timer = window.setTimeout(() => {
       gl.shadowMap.enabled = true;
+      gl.shadowMap.needsUpdate = true;
     }, SHADOW_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [enabled, store]);
