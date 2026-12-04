@@ -25,11 +25,24 @@ export const DOOR_HALF = 1.6;
 export const PILLAR_HEIGHT = 3;
 /** Hauteur des yeux du visiteur. */
 export const EYE_HEIGHT = 1.65;
-export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
-/** Cadre en bois autour de chaque œuvre. */
-export const FRAME = { width: 0.05, depth: 0.05 };
-/** Cartel : une plaque blanche sous le cadre, lisible de près. */
-export const CARTEL = { width: 0.85, height: 0.32, y: 0.9 };
+/** L'image d'une œuvre. Encadrée, l'œuvre mesure 1,56 × 1,11 m, centrée à 1,5 m du sol. */
+export const PANEL = { width: 1.2, height: 0.75, y: 1.5 };
+/** Passe-partout : marge autour de l'image. */
+export const MAT = 0.12;
+/** Cadre autour du passe-partout. */
+export const FRAME = { width: 0.06, depth: 0.06 };
+/** Largeur et hauteur hors tout d'une œuvre encadrée. */
+export const FRAMED = {
+  width: PANEL.width + 2 * (MAT + FRAME.width),
+  height: PANEL.height + 2 * (MAT + FRAME.width),
+};
+/** Cartel : une petite plaque claire à droite du cadre, à hauteur de lecture. */
+export const CARTEL = { width: 0.4, height: 0.26, y: 1.3, gap: 0.16 };
+/** Spots de plafond : sur un rail à 1,4 m du mur, sous le plafond. */
+export const SPOT_FROM_WALL = 1.4;
+export const SPOT_HEIGHT = WALL_H - 0.2;
+/** Ouverture carrée (demi-côté) au plafond du hall, au-dessus de la Terre. */
+export const OCULUS_HALF = 3;
 
 const ROOM_HALF_WIDTH = 4.5;
 const WALL_FACE = ROOM_HALF_WIDTH - WALL_T / 2; // face intérieure des murs de salle
@@ -39,7 +52,7 @@ const SLOT_STEP = 3.4; // espacement entre deux rangs
 const PICTURE_GAP = 0.06; // le cadre se tient à 6 cm du mur
 const CONSOLE_INSET = 1.7; // la borne de quiz est à 1,7 m du mur du fond
 const PILLAR_WIDTH = 0.16;
-const RUNNER_HALF = 0.8; // largeur du tapis central (1,6 m)
+const VITRINE_U = 2.6; // la vitrine est à 2,6 m de l'axe, à gauche de la borne
 const FLOOR_VIEW = 0.8; // le point au sol de référence est à 0,8 m du mur
 const ROOM_PITCH = 2 * ROOM_HALF_WIDTH + WALL_T + 1.2; // deux portes voisines sont à 10,6 m
 
@@ -54,9 +67,12 @@ export type ExhibitSlot = {
   center: Vec2;
   /** Le cadre : position sur le mur, face tournée vers la salle. */
   panel: Pose;
-  /** Le cartel : sous le cadre, même orientation. */
+  /** Le cartel : à droite du cadre (pour qui le regarde), même orientation. */
   cartel: Pose;
 };
+
+/** Une vitrine : `box` au sol, `facing` vers l'allée centrale. */
+export type VitrineSlot = { box: Box; center: Vec2; facing: Vec2 };
 
 export type ConsoleSlot = { box: Box; center: Vec2; screen: Pose };
 
@@ -78,8 +94,12 @@ export type RoomLayout = {
   room: Room;
   depth: number;
   floor: Box;
-  runner: Box;
   walls: Box[];
+  /** Bancs au milieu de la salle, entre deux rangs d'œuvres. */
+  benches: Box[];
+  vitrine: VitrineSlot;
+  /** Rails des spots, au plafond. */
+  rails: Box[];
   light: Vec2;
   slots: ExhibitSlot[];
   console: ConsoleSlot | null;
@@ -91,6 +111,7 @@ export type MuseumLayout = {
   hallFloor: Box;
   hallWalls: Box[];
   hallPedestal: Box;
+  hallBenches: Box[];
   rooms: RoomLayout[];
   doors: DoorLayout[];
   /** Volumes que le visiteur ne traverse pas (murs, piliers, socles, bornes). */
@@ -141,11 +162,14 @@ function exhibitSlot(frame: Frame, exhibition: Exhibition, index: number): Exhib
   const side = index % 2 === 0 ? -1 : 1; // -1 : mur gauche, +1 : mur droit, vus depuis l'entrée
   const v = SLOT_START + Math.floor(index / 2) * SLOT_STEP;
   const inward = { x: -side * frame.lat.x, z: -side * frame.lat.z }; // vers l'allée centrale
+  // La droite de qui regarde le mur : le long du mur, vers le fond ou vers l'entrée.
+  const right = { x: inward.z, z: -inward.x };
+  const toRight = (right.x * frame.dir.x + right.z * frame.dir.z) * (FRAMED.width / 2 + CARTEL.gap + CARTEL.width / 2);
   return {
     exhibition,
     center: at(frame, side * (WALL_FACE - FLOOR_VIEW), v),
     panel: { pos: at(frame, side * (WALL_FACE - PICTURE_GAP), v), facing: inward },
-    cartel: { pos: at(frame, side * (WALL_FACE - 0.012), v), facing: inward },
+    cartel: { pos: at(frame, side * (WALL_FACE - 0.012), v + toRight), facing: inward },
   };
 }
 
@@ -154,12 +178,21 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
   const depth = roomDepth(exhibitions.length);
   const consoleV = depth - CONSOLE_INSET;
   const hasQuiz = getQuizByRoom(room.id).length > 0;
+  const rows = Math.ceil(exhibitions.length / 2);
+  // Un banc tous les trois rangs, entre deux rangs, dans l'axe de la salle.
+  const benches: Box[] = [];
+  for (let row = 1; row + 1 < rows; row += 3) {
+    const v = SLOT_START + (row + 0.5) * SLOT_STEP;
+    benches.push(boxOf(frame, -BENCH.halfWidth, BENCH.halfWidth, v - BENCH.halfLength, v + BENCH.halfLength));
+  }
+  const railU = WALL_FACE - PICTURE_GAP - SPOT_FROM_WALL;
+  const quizRailV = consoleV - 0.32 - SPOT_FROM_WALL;
+  const vitrineV = depth - CONSOLE_INSET;
 
   return {
     room,
     depth,
     floor: boxOf(frame, -WALL_FACE, WALL_FACE, 0, depth),
-    runner: boxOf(frame, -RUNNER_HALF, RUNNER_HALF, 0, depth),
     walls: [
       boxOf(frame, -ROOM_HALF_WIDTH - WALL_T / 2, -ROOM_HALF_WIDTH + WALL_T / 2, 0, depth + WALL_T / 2),
       boxOf(frame, ROOM_HALF_WIDTH - WALL_T / 2, ROOM_HALF_WIDTH + WALL_T / 2, 0, depth + WALL_T / 2),
@@ -170,6 +203,17 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
         depth - WALL_T / 2,
         depth + WALL_T / 2,
       ),
+    ],
+    benches,
+    vitrine: {
+      box: boxOf(frame, -VITRINE_U - VITRINE.halfWidth, -VITRINE_U + VITRINE.halfWidth, vitrineV - VITRINE.halfDepth, vitrineV + VITRINE.halfDepth),
+      center: at(frame, -VITRINE_U, vitrineV),
+      facing: frame.lat,
+    },
+    rails: [
+      boxOf(frame, -railU - RAIL / 2, -railU + RAIL / 2, 0.6, depth - 0.6),
+      boxOf(frame, railU - RAIL / 2, railU + RAIL / 2, 0.6, depth - 0.6),
+      boxOf(frame, -railU, railU, quizRailV - RAIL / 2, quizRailV + RAIL / 2),
     ],
     light: at(frame, 0, depth / 2),
     slots: exhibitions.map((exhibition, index) => exhibitSlot(frame, exhibition, index)),
@@ -194,11 +238,19 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
       ],
       beam: boxOf(frame, -DOOR_HALF, DOOR_HALF, -WALL_T / 2, WALL_T / 2),
       veil: at(frame, 0, 0),
-      hallLabel: { pos: at(frame, 0, -0.3), facing: opposite(frame.dir) },
-      roomLabel: { pos: at(frame, 0, 0.3), facing: frame.dir },
+      // Plaques posées sur le linteau, de part et d'autre.
+      hallLabel: { pos: at(frame, 0, -WALL_T / 2 - 0.015), facing: opposite(frame.dir) },
+      roomLabel: { pos: at(frame, 0, WALL_T / 2 + 0.015), facing: frame.dir },
     },
   };
 }
+
+/** Banc : 1,6 m de long, 0,5 m de large. */
+export const BENCH = { halfLength: 0.8, halfWidth: 0.25, seat: 0.46 };
+/** Vitrine : socle de 0,9 × 0,6 m, haut de 0,95 m, et sa cloche de verre. */
+export const VITRINE = { halfWidth: 0.45, halfDepth: 0.3, base: 0.95, glass: 0.42 };
+/** Largeur d'un rail de spots. */
+const RAIL = 0.05;
 
 /** Positions des portes le long d'un mur du hall, centrées sur x = 0. */
 function doorOffsets(count: number): number[] {
@@ -238,6 +290,13 @@ function buildLayout(): MuseumLayout {
   });
 
   const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };
+  // Deux bancs de part et d'autre de la Terre, dans l'axe est-ouest.
+  const hallBenches: Box[] = [-7, 7].map((x) => ({
+    minX: x - BENCH.halfLength,
+    maxX: x + BENCH.halfLength,
+    minZ: -BENCH.halfWidth,
+    maxZ: BENCH.halfWidth,
+  }));
   const hallWalls: Box[] = [
     ...wallWithDoors(-HALL_HALF, halfX, north),
     ...wallWithDoors(HALL_HALF, halfX, south),
@@ -248,8 +307,11 @@ function buildLayout(): MuseumLayout {
   const colliders: Box[] = [
     ...hallWalls,
     hallPedestal,
+    ...hallBenches,
     ...roomLayouts.flatMap((layout) => [
       ...layout.walls,
+      ...layout.benches,
+      layout.vitrine.box,
       ...layout.door.pillars,
       ...(layout.console ? [layout.console.box] : []),
       // Le guide se tient debout dans la salle : on ne le traverse pas.
@@ -266,6 +328,7 @@ function buildLayout(): MuseumLayout {
     hallFloor: { minX: -halfX, maxX: halfX, minZ: -HALL_HALF, maxZ: HALL_HALF },
     hallWalls,
     hallPedestal,
+    hallBenches,
     rooms: roomLayouts,
     doors: roomLayouts.map((layout) => layout.door),
     colliders,

@@ -1,29 +1,28 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { DoubleSide, type Group, type Mesh, type MeshBasicMaterial } from "three";
-import { DOOR_HALF, PILLAR_HEIGHT, faceYaw, type DoorLayout } from "./layout";
-import { Block } from "./Block";
+import type { Group } from "three";
+import { DOOR_HALF, PILLAR_HEIGHT, WALL_H, faceYaw, type DoorLayout } from "./layout";
+import { Block, grow } from "./Block";
 import { FocusFrame } from "./FocusFrame";
+import { GALLERY } from "./gallery";
 import { Plaque } from "./Plaque";
-import { registerTarget, useMuseumRuntime } from "./runtime";
+import { registerTarget } from "./runtime";
+import { SurfaceBlock } from "./surfaces";
 import { tour } from "./tour";
 
-const VEIL_BASE = 0.12;
-const VEIL_SWING = 0.05;
+const BEAM_HEIGHT = 0.22;
+const CASING = 0.03; // le chambranle dépasse de 3 cm de chaque face du mur
 
 /**
- * Porte entre le hall et une salle : arche colorée, voile qui respire, et deux
- * plaques (le nom de la salle côté hall, « Retour au hall » côté salle). Le
- * voile se retire quand le visiteur approche ; on la franchit en marchant.
+ * Porte entre le hall et une salle : un chambranle de bois, un linteau de
+ * plâtre au-dessus, et un filet lumineux à la couleur du domaine sous le
+ * linteau (la seule touche de couleur de la porte). Deux plaques : le nom de
+ * la salle côté hall, « Retour au hall » côté salle. On la franchit en marchant.
  */
 export function Portal({ door }: { door: DoorLayout }) {
   const { room } = door;
-  const { reduceMotion } = useMuseumRuntime();
   const root = useRef<Group>(null);
-  const veilMaterial = useRef<MeshBasicMaterial>(null);
-  const veilMesh = useRef<Mesh>(null);
 
   useEffect(
     () =>
@@ -37,51 +36,25 @@ export function Portal({ door }: { door: DoorLayout }) {
     [room.id, room.name],
   );
 
-  useFrame(() => {
-    const open = tour.doorProgress[room.id] ?? 0;
-    const t = performance.now() / 1000;
-    const breath = reduceMotion ? VEIL_BASE : VEIL_BASE + VEIL_SWING * Math.sin(t * 2.2);
-    if (veilMaterial.current) veilMaterial.current.opacity = breath * (1 - open);
-    if (veilMesh.current) veilMesh.current.scale.y = Math.max(0.001, 1 - open);
-  });
-
+  const top = PILLAR_HEIGHT + BEAM_HEIGHT;
   return (
     <group ref={root}>
       {door.pillars.map((box, index) => (
-        <Block
-          key={index}
-          box={box}
-          y1={PILLAR_HEIGHT}
-          color={room.color}
-          roughness={0.4}
-          emissive={room.color}
-          emissiveIntensity={0.6}
-        />
+        <Block key={index} box={grow(box, CASING)} y1={top} color={GALLERY.frame} roughness={0.5} castShadow />
       ))}
+      <Block box={grow(door.beam, CASING)} y0={PILLAR_HEIGHT} y1={top} color={GALLERY.frame} roughness={0.5} />
       <Block
-        box={door.beam}
-        y0={PILLAR_HEIGHT}
-        y1={PILLAR_HEIGHT + 0.22}
+        box={grow(door.beam, CASING + 0.004)}
+        y0={PILLAR_HEIGHT - 0.035}
+        y1={PILLAR_HEIGHT}
         color={room.color}
         emissive={room.color}
-        emissiveIntensity={0.9}
+        emissiveIntensity={1.1}
+        roughness={0.5}
       />
-      <mesh
-        ref={veilMesh}
-        position={[door.veil.x, PILLAR_HEIGHT / 2, door.veil.z]}
-        rotation={[0, faceYaw(door.dir), 0]}
-      >
-        <planeGeometry args={[DOOR_HALF * 2, PILLAR_HEIGHT]} />
-        <meshBasicMaterial
-          ref={veilMaterial}
-          color={room.color}
-          transparent
-          opacity={VEIL_BASE}
-          depthWrite={false}
-          side={DoubleSide}
-          toneMapped={false}
-        />
-      </mesh>
+      {/* Linteau : le mur continue au-dessus de la porte, corniche comprise. */}
+      <SurfaceBlock box={door.beam} y0={top} y1={WALL_H} surface="hallWall" />
+      <Block box={grow(door.beam, 0.05)} y0={WALL_H - 0.16} y1={WALL_H} color={GALLERY.molding} roughness={0.7} />
       <FocusFrame
         id={`door:${room.id}`}
         x={door.origin.x}
@@ -96,22 +69,22 @@ export function Portal({ door }: { door: DoorLayout }) {
         title={room.name}
         accent={room.color}
         x={door.hallLabel.pos.x}
-        y={3.65}
+        y={3.75}
         z={door.hallLabel.pos.z}
         yaw={faceYaw(door.hallLabel.facing)}
-        width={2.2}
-        height={0.5}
+        width={1.8}
+        height={0.42}
       />
       <Plaque
         kicker="Sortie"
         title="Retour au hall"
         accent={room.color}
         x={door.roomLabel.pos.x}
-        y={3.65}
+        y={3.75}
         z={door.roomLabel.pos.z}
         yaw={faceYaw(door.roomLabel.facing)}
-        width={2.2}
-        height={0.5}
+        width={1.8}
+        height={0.42}
       />
     </group>
   );

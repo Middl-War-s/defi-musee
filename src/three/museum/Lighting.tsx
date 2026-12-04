@@ -4,8 +4,9 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { PANEL, WALL_H, museumLayout, type RoomLayout } from "./layout";
+import { museumLayout, type RoomLayout } from "./layout";
 import { GALLERY } from "./gallery";
+import { aimsOf, type Aim } from "./spots";
 import { tour } from "./tour";
 import { HALL_ID } from "./views";
 
@@ -21,12 +22,10 @@ import { HALL_ID } from "./views";
  * œuvres les plus proches du visiteur, dans la salle où il se trouve (ou celle
  * dont il approche la porte), et s'allument en fondu quand ils changent de
  * place. Seuls les premiers portent une ombre, recalculée seulement quand ils
- * bougent.
+ * bougent. Une projection (avenir imaginé) reçoit une lumière plus froide.
  */
 
 const SPOT_INTENSITY = 18;
-const SPOT_HEIGHT = WALL_H - 0.2; // sur le rail du plafond
-const SPOT_FROM_WALL = 1.4; // le rail est à 1,4 m du mur
 const SPOT_ANGLE = 0.42;
 const SPOT_PENUMBRA = 0.8; // bord très doux
 const SPOT_DISTANCE = 9;
@@ -35,29 +34,6 @@ const REASSIGN_SECONDS = 0.25;
 const SHADOW_SIZE = 512;
 const HALL_LIGHT_Y = 6.5; // au-dessus de la Terre, au centre du hall
 const FILL_HEIGHT = 2.4; // à mi-hauteur : pas de tache brûlée au plafond
-
-type Aim = { id: string; from: THREE.Vector3; to: THREE.Vector3 };
-
-/** Les spots possibles d'une salle : un par œuvre, un pour la borne de quiz. */
-function aimsOf(layout: RoomLayout): Aim[] {
-  const aims: Aim[] = layout.slots.map((slot) => {
-    const { pos, facing } = slot.panel;
-    return {
-      id: slot.exhibition.id,
-      from: new THREE.Vector3(pos.x + facing.x * SPOT_FROM_WALL, SPOT_HEIGHT, pos.z + facing.z * SPOT_FROM_WALL),
-      to: new THREE.Vector3(pos.x, PANEL.y, pos.z),
-    };
-  });
-  if (layout.console) {
-    const { pos, facing } = layout.console.screen;
-    aims.push({
-      id: `quiz:${layout.room.id}`,
-      from: new THREE.Vector3(pos.x + facing.x * SPOT_FROM_WALL, SPOT_HEIGHT, pos.z + facing.z * SPOT_FROM_WALL),
-      to: new THREE.Vector3(pos.x, 1.3, pos.z),
-    });
-  }
-  return aims;
-}
 
 const AIMS = new Map(museumLayout.rooms.map((layout) => [layout.room.id, aimsOf(layout)]));
 
@@ -161,6 +137,7 @@ export function MuseumLighting({ spots, shadows }: Props) {
         const light = lights.current[i];
         if (light && aim) {
           light.position.copy(aim.from);
+          light.color.set(aim.color);
           targets[i].position.copy(aim.to);
           targets[i].updateMatrixWorld();
         }

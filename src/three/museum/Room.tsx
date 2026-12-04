@@ -4,10 +4,13 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import type { Room as RoomData } from "@/src/types";
 import { WALL_H, faceYaw, type ConsoleSlot, type RoomLayout } from "./layout";
-import { Block, Wall } from "./Block";
+import { Bench, Block, Wall, grow } from "./Block";
+import { SpotRails } from "./Fixtures";
+import { SurfaceBlock } from "./surfaces";
+import { Vitrine } from "./Vitrine";
 import { Exhibit } from "./Exhibit";
 import { FocusFrame } from "./FocusFrame";
-import { GALLERY, mixHex } from "./gallery";
+import { GALLERY } from "./gallery";
 import { Guide } from "./Guide";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
@@ -24,28 +27,37 @@ type Props = {
 };
 
 /**
- * Une salle de musée : sol de bois, tapis de la couleur du domaine, murs clairs
- * et plafond sombre, une lampe au centre, les œuvres accrochées aux murs, la
- * borne de quiz au fond, le guide et la porte.
+ * Une salle de musée : parquet, murs de plâtre avec plinthes et corniche,
+ * plafond clair et rails de spots, bancs et vitrine, les œuvres accrochées aux
+ * murs, la borne de quiz au fond, le guide et la porte. La couleur du domaine
+ * n'est qu'une touche : un filet lumineux au mur du fond (et au linteau de la
+ * porte, voir Portal).
  */
 export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpenQuiz, onOpenGuide }: Props) {
   const { room } = layout;
 
   return (
     <group>
-      {/* Parquet vitrifié : lisse, il reflète doucement les lumières. */}
-      <Block box={layout.floor} y1={0.02} color={GALLERY.floor} roughness={0.2} envMapIntensity={1.6} />
-      <Block
-        box={layout.runner}
-        y0={0.02}
-        y1={0.03}
-        color={mixHex(room.color, GALLERY.floor, 0.6)}
-        roughness={0.95}
-      />
+      <SurfaceBlock box={layout.floor} y1={0.02} surface="parquet" />
       {layout.walls.map((box, index) => (
-        <Wall key={index} box={box} color={GALLERY.wall} />
+        <Wall key={index} box={box} />
       ))}
-      <Block box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} color={GALLERY.ceiling} roughness={0.9} />
+      <SurfaceBlock box={layout.floor} y0={WALL_H} y1={WALL_H + 0.1} surface="ceiling" />
+      {/* Filet à la couleur du domaine, sous la corniche du mur du fond. */}
+      <Block
+        box={grow(layout.walls[2], 0.03)}
+        y0={WALL_H - 0.34}
+        y1={WALL_H - 0.3}
+        color={room.color}
+        emissive={room.color}
+        emissiveIntensity={0.9}
+        roughness={0.5}
+      />
+      <SpotRails layout={layout} />
+      {layout.benches.map((box, index) => (
+        <Bench key={index} box={box} />
+      ))}
+      <Vitrine room={room} slot={layout.vitrine} />
       {layout.slots.map((slot) => (
         <Exhibit
           key={slot.exhibition.id}

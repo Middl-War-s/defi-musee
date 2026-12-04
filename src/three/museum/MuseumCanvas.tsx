@@ -11,6 +11,7 @@ import { MuseumLighting } from "./Lighting";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
+import { SurfacesProvider } from "./surfaces";
 import { usePointerCoarse } from "./support";
 import { palette } from "./theme";
 
@@ -114,18 +115,20 @@ export default function MuseumCanvas({
               speed={runtime.reduceMotion ? 0 : 0.4}
             />
             <Suspense fallback={null}>
-              <Hall />
-              {museumLayout.rooms.map((layout) => (
-                <Room
-                  key={layout.room.id}
-                  layout={layout}
-                  isDiscovered={isDiscovered}
-                  revivingId={revivingId}
-                  onOpenExhibition={onOpenExhibition}
-                  onOpenQuiz={onOpenQuiz}
-                  onOpenGuide={onOpenGuide}
-                />
-              ))}
+              <SurfacesProvider>
+                <Hall />
+                {museumLayout.rooms.map((layout) => (
+                  <Room
+                    key={layout.room.id}
+                    layout={layout}
+                    isDiscovered={isDiscovered}
+                    revivingId={revivingId}
+                    onOpenExhibition={onOpenExhibition}
+                    onOpenQuiz={onOpenQuiz}
+                    onOpenGuide={onOpenGuide}
+                  />
+                ))}
+              </SurfacesProvider>
               <Ready onReady={markReady} />
             </Suspense>
             <Navigator />
