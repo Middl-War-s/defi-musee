@@ -7,7 +7,9 @@ import type { Group } from "three";
 import { hallText } from "@/src/data/hall";
 import { BENCH_H, COLUMN_R, COUNTER_H, HALL_H, museumLayout, type Box, type Vec2 } from "./layout";
 import { Block } from "./Block";
+import { useFinishes, TILE, type Finishes } from "./finishes";
 import { Plaque } from "./Plaque";
+import { Surface } from "./Surface";
 import { useMuseumRuntime } from "./runtime";
 import { palette } from "./theme";
 
@@ -21,20 +23,30 @@ const grow = (box: Box, d: number): Box => ({
   maxZ: box.maxZ + d,
 });
 
+/** Fût de colonne : une tuile de marbre tous les TILE.marbre mètres, autour comme en hauteur. */
+function columnShaftGeometry(): THREE.CylinderGeometry {
+  const radius = COLUMN_R * 1.04; // rayon moyen du fût (plus large en bas)
+  const geometry = new THREE.CylinderGeometry(COLUMN_R, COLUMN_R * 1.08, HALL_H, 28);
+  const uv = geometry.attributes.uv;
+  const around = (2 * Math.PI * radius) / TILE.marbre;
+  const along = HALL_H / TILE.marbre;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * around, uv.getY(i) * along);
+  uv.needsUpdate = true;
+  return geometry;
+}
+
 /**
- * Le hall : sol, plafond, murs percés de baies, plinthe et corniche, colonnes,
- * bancs, comptoir d'accueil, plan des salles, et au centre une sphère suspendue
- * au-dessus d'un socle (la Terre, avec la plaque « 2006 — 2046 »).
+ * Le hall : sol de marbre, plafond et murs de plâtre percés de baies, plinthe et
+ * corniche, colonnes de marbre, bancs et plan du comptoir en chêne, plan des
+ * salles, et au centre une sphère suspendue au-dessus d'un socle de marbre.
  */
 export function Hall() {
   const { reduceMotion } = useMuseumRuntime();
   const colors = palette();
+  const finishes = useFinishes();
   const globe = useRef<Group>(null);
 
-  const columnShaft = useMemo(
-    () => new THREE.CylinderGeometry(COLUMN_R, COLUMN_R * 1.08, HALL_H, 28),
-    [],
-  );
+  const columnShaft = useMemo(() => columnShaftGeometry(), []);
   useEffect(() => () => columnShaft.dispose(), [columnShaft]);
 
   useFrame((_, delta) => {
@@ -43,14 +55,14 @@ export function Hall() {
 
   return (
     <group>
-      <Block box={museumLayout.hallFloor} y1={0.02} color={colors.surface} roughness={0.95} />
-      <Block box={museumLayout.hallFloor} y0={HALL_H} y1={HALL_H + 0.05} color={colors.bg} roughness={0.9} />
+      <Surface box={museumLayout.hallFloor} y1={0.02} finish="marbre" materials={finishes} />
+      <Surface box={museumLayout.hallFloor} y0={HALL_H} y1={HALL_H + 0.05} finish="platre" materials={finishes} />
 
       {museumLayout.hallWalls.map((box, index) => (
         <group key={index}>
-          <Block box={box} y1={HALL_H} color={colors.surface} roughness={0.9} />
-          <Block box={grow(box, 0.06)} y1={0.16} color={colors.muted} roughness={0.8} />
-          <Block box={grow(box, 0.08)} y0={HALL_H - 0.35} y1={HALL_H} color={colors.muted} roughness={0.6} />
+          <Surface box={box} y1={HALL_H} finish="platre" materials={finishes} />
+          <Surface box={grow(box, 0.06)} y1={0.16} finish="marbre" materials={finishes} />
+          <Surface box={grow(box, 0.08)} y0={HALL_H - 0.35} y1={HALL_H} finish="platre" materials={finishes} />
         </group>
       ))}
 
@@ -69,10 +81,10 @@ export function Hall() {
       />
 
       {museumLayout.hallColumns.map((at, index) => (
-        <Column key={index} at={at} shaft={columnShaft} color={colors.muted} />
+        <Column key={index} at={at} shaft={columnShaft} materials={finishes} />
       ))}
 
-      <Block box={museumLayout.hallPedestal} y1={0.6} color={colors.surface} roughness={0.7} />
+      <Surface box={museumLayout.hallPedestal} y1={0.6} finish="marbre" materials={finishes} />
       <Plaque
         kicker={hallText.centre.kicker}
         title={hallText.centre.title}
@@ -104,34 +116,32 @@ export function Hall() {
         const wallSide = box.minX < 0 ? box.minX : box.maxX - BENCH_BACK;
         return (
           <group key={index}>
-            <Block box={box} y0={BENCH_H - 0.08} y1={BENCH_H} color={colors.muted} roughness={0.6} />
-            <Block
+            <Surface box={box} y0={BENCH_H - 0.08} y1={BENCH_H} finish="chene" materials={finishes} />
+            <Surface
               box={{ ...box, minX: wallSide, maxX: wallSide + BENCH_BACK }}
               y0={BENCH_H}
               y1={BENCH_H + 0.45}
-              color={colors.muted}
-              roughness={0.6}
+              finish="chene"
+              materials={finishes}
             />
           </group>
         );
       })}
 
-      <Block box={museumLayout.hallCounter} y1={COUNTER_H - 0.04} color={colors.surface} roughness={0.5} />
-      <Block box={museumLayout.hallCounter} y0={COUNTER_H - 0.04} y1={COUNTER_H} color={colors.muted} roughness={0.4} />
+      <Surface box={museumLayout.hallCounter} y1={COUNTER_H - 0.04} finish="platre" materials={finishes} />
+      <Surface box={museumLayout.hallCounter} y0={COUNTER_H - 0.04} y1={COUNTER_H} finish="chene" materials={finishes} />
     </group>
   );
 }
 
-/** Colonne : pied carré, fût, chapiteau carré. Le fût est partagé entre les colonnes. */
-function Column({ at, shaft, color }: { at: Vec2; shaft: THREE.CylinderGeometry; color: string }) {
+/** Colonne : pied carré, fût de marbre, chapiteau carré. Le fût est partagé entre les colonnes. */
+function Column({ at, shaft, materials }: { at: Vec2; shaft: THREE.CylinderGeometry; materials: Finishes }) {
   const foot: Box = { minX: at.x - 0.5, maxX: at.x + 0.5, minZ: at.z - 0.5, maxZ: at.z + 0.5 };
   return (
     <group>
-      <Block box={foot} y1={0.25} color={color} roughness={0.7} />
-      <mesh geometry={shaft} position={[at.x, HALL_H / 2, at.z]}>
-        <meshStandardMaterial color={color} roughness={0.6} />
-      </mesh>
-      <Block box={foot} y0={HALL_H - 0.3} y1={HALL_H} color={color} roughness={0.7} />
+      <Surface box={foot} y1={0.25} finish="marbre" materials={materials} />
+      <mesh geometry={shaft} material={materials.marbre} position={[at.x, HALL_H / 2, at.z]} />
+      <Surface box={foot} y0={HALL_H - 0.3} y1={HALL_H} finish="marbre" materials={materials} />
     </group>
   );
 }
