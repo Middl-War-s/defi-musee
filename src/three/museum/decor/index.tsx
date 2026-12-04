@@ -6,6 +6,7 @@ import { museumLayout, type RoomLayout } from "../layout";
 import { placeDecor, type DecorFootprint, type DecorPlacement } from "./placement";
 import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
 import { RingedPlanet, Rocket, Satellite, Telescope } from "./space";
+import { ServerRack, Workstation } from "./tech";
 
 /** Emprise de chaque objet de décor (voir placement.ts). */
 const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
@@ -18,6 +19,8 @@ const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
   telescope: { zone: "back", width: 0.7, depth: 0.7 },
   satellite: { zone: "wall", width: 1.4, depth: 0.6 },
   ringedPlanet: { zone: "aerial", width: 0, depth: 0 },
+  serverRack: { zone: "wall", width: 0.7, depth: 0.72 },
+  workstation: { zone: "back", width: 1.6, depth: 0.9 },
 };
 
 function DecorItem({
@@ -50,6 +53,10 @@ function DecorItem({
       return <Satellite placement={placement} />;
     case "ringedPlanet":
       return <RingedPlanet placement={placement} />;
+    case "serverRack":
+      return <ServerRack placement={placement} accent={accent} />;
+    case "workstation":
+      return <Workstation placement={placement} variant={index} />;
   }
 }
 

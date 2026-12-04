@@ -10,7 +10,7 @@ import { GALLERY, mixHex } from "./gallery";
  */
 
 /** Motif dessiné en code (textures légères, sans fichier à charger). */
-export type SurfacePattern = "plain" | "vinyl" | "ceilingTiles";
+export type SurfacePattern = "plain" | "vinyl" | "ceilingTiles" | "techTiles";
 
 export type SurfaceSpec = {
   color: string;
@@ -38,7 +38,9 @@ export type DecorKind =
   | "rocket"
   | "satellite"
   | "telescope"
-  | "ringedPlanet";
+  | "ringedPlanet"
+  | "serverRack"
+  | "workstation";
 
 export type RoomTheme = {
   floor: SurfaceSpec;
@@ -52,6 +54,8 @@ export type RoomTheme = {
   ceilingPanels: boolean;
   /** Voûte étoilée de planétarium à la place du plafond plat. */
   starVault: boolean;
+  /** Chemins de câbles suspendus sous le plafond, liseré lumineux à la couleur de la salle. */
+  cableTrays: boolean;
   lighting: RoomLighting;
   decor: DecorKind[];
 };
@@ -67,6 +71,7 @@ const gallery: ThemeBuilder = (room) => ({
   skirting: null,
   ceilingPanels: false,
   starVault: false,
+  cableTrays: false,
   lighting: { color: GALLERY.light, count: 1, intensity: 5, distance: 16, height: 3.4 },
   decor: [],
 });
@@ -84,6 +89,7 @@ const sante: ThemeBuilder = (room) => ({
   skirting: "#8FA6A1",
   ceilingPanels: true,
   starVault: false,
+  cableTrays: false,
   lighting: { color: "#EAF3FF", count: 3, intensity: 3.2, distance: 11, height: 3.6 },
   decor: ["medicalSign", "sink", "vitrine", "lightbox", "lightbox", "vitrine", "ivStand", "ivStand"],
 });
@@ -101,12 +107,32 @@ const espace: ThemeBuilder = (room) => ({
   skirting: mixHex(room.color, "#1E2331", 0.55),
   ceilingPanels: false,
   starVault: true,
+  cableTrays: false,
   lighting: { color: "#C9D4FF", count: 1, intensity: 3, distance: 14, height: 3.8 },
   decor: ["rocket", "telescope", "satellite", "satellite", "ringedPlanet"],
 });
 
+/**
+ * Technologie : une salle de serveurs. Murs gris sombre, faux plancher
+ * technique, chemins de câbles au plafond, baies aux LED discrètes et postes
+ * de travail. Lumière blanche froide, lueur violette sobre (fixe, sans
+ * clignotement).
+ */
+const technologie: ThemeBuilder = (room) => ({
+  floor: { color: "#9EA3AB", roughness: 0.5, metalness: 0.1, pattern: "techTiles" },
+  walls: { color: "#2C3037", roughness: 0.85 },
+  ceiling: { color: "#1B1E23", roughness: 0.95 },
+  runner: { color: room.color, halfWidth: 0.03, roughness: 0.4 },
+  skirting: "#1A1C21",
+  ceilingPanels: false,
+  starVault: false,
+  cableTrays: true,
+  lighting: { color: "#DDE3FF", count: 2, intensity: 3.5, distance: 14, height: 3.5 },
+  decor: ["workstation", "workstation", "serverRack", "serverRack", "serverRack", "serverRack"],
+});
+
 /** Thèmes connus, par id de salle. Les autres salles gardent l'aspect galerie. */
-const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace };
+const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace, technologie };
 
 export function roomTheme(room: Room): RoomTheme {
   return (THEMES[room.id] ?? gallery)(room);
