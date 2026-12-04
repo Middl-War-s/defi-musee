@@ -29,7 +29,16 @@ export type RoomLighting = {
 };
 
 /** Objets de décor connus (voir decor/index.tsx). */
-export type DecorKind = "lightbox" | "vitrine" | "sink" | "ivStand" | "medicalSign";
+export type DecorKind =
+  | "lightbox"
+  | "vitrine"
+  | "sink"
+  | "ivStand"
+  | "medicalSign"
+  | "rocket"
+  | "satellite"
+  | "telescope"
+  | "ringedPlanet";
 
 export type RoomTheme = {
   floor: SurfaceSpec;
@@ -41,6 +50,8 @@ export type RoomTheme = {
   skirting: string | null;
   /** Dalles lumineuses au plafond. */
   ceilingPanels: boolean;
+  /** Voûte étoilée de planétarium à la place du plafond plat. */
+  starVault: boolean;
   lighting: RoomLighting;
   decor: DecorKind[];
 };
@@ -55,6 +66,7 @@ const gallery: ThemeBuilder = (room) => ({
   runner: { color: mixHex(room.color, GALLERY.floor, 0.6), halfWidth: 0.8, roughness: 0.95 },
   skirting: null,
   ceilingPanels: false,
+  starVault: false,
   lighting: { color: GALLERY.light, count: 1, intensity: 5, distance: 16, height: 3.4 },
   decor: [],
 });
@@ -71,12 +83,30 @@ const sante: ThemeBuilder = (room) => ({
   runner: { color: room.color, halfWidth: 0.05, roughness: 0.4 },
   skirting: "#8FA6A1",
   ceilingPanels: true,
+  starVault: false,
   lighting: { color: "#EAF3FF", count: 3, intensity: 3.2, distance: 11, height: 3.6 },
   decor: ["medicalSign", "sink", "vitrine", "lightbox", "lightbox", "vitrine", "ivStand", "ivStand"],
 });
 
+/**
+ * Espace : un planétarium. Salle sombre, voûte étoilée, sol sombre et lustré,
+ * moquette d'allée, maquettes de fusée et de satellite sous des spots, planète
+ * à anneaux suspendue. Lumière douce et peu nombreuse.
+ */
+const espace: ThemeBuilder = (room) => ({
+  floor: { color: "#1A1D27", roughness: 0.22, metalness: 0.25 },
+  walls: { color: "#1E2331", roughness: 0.92 },
+  ceiling: { color: "#0B0E16", roughness: 1 },
+  runner: { color: mixHex(room.color, "#151824", 0.82), halfWidth: 0.8, roughness: 0.95 },
+  skirting: mixHex(room.color, "#1E2331", 0.55),
+  ceilingPanels: false,
+  starVault: true,
+  lighting: { color: "#C9D4FF", count: 1, intensity: 3, distance: 14, height: 3.8 },
+  decor: ["rocket", "telescope", "satellite", "satellite", "ringedPlanet"],
+});
+
 /** Thèmes connus, par id de salle. Les autres salles gardent l'aspect galerie. */
-const THEMES: Partial<Record<string, ThemeBuilder>> = { sante };
+const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace };
 
 export function roomTheme(room: Room): RoomTheme {
   return (THEMES[room.id] ?? gallery)(room);

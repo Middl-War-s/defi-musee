@@ -5,6 +5,7 @@ import type { DecorKind } from "../roomTheme";
 import type { RoomLayout } from "../layout";
 import { placeDecor, type DecorFootprint, type DecorPlacement } from "./placement";
 import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
+import { RingedPlanet, Rocket, Satellite, Telescope } from "./space";
 
 /** Emprise de chaque objet de décor (voir placement.ts). */
 const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
@@ -13,6 +14,10 @@ const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
   ivStand: { zone: "wall", width: 0.5, depth: 0.5 },
   sink: { zone: "back", width: 1.8, depth: 0.62 },
   medicalSign: { zone: "backTop", width: 0.7, depth: 0.06 },
+  rocket: { zone: "back", width: 0.9, depth: 0.9 },
+  telescope: { zone: "back", width: 0.7, depth: 0.7 },
+  satellite: { zone: "wall", width: 1.4, depth: 0.6 },
+  ringedPlanet: { zone: "aerial", width: 0, depth: 0 },
 };
 
 function DecorItem({
@@ -37,6 +42,14 @@ function DecorItem({
       return <Sink placement={placement} />;
     case "medicalSign":
       return <MedicalSign placement={placement} />;
+    case "rocket":
+      return <Rocket placement={placement} accent={accent} />;
+    case "telescope":
+      return <Telescope placement={placement} />;
+    case "satellite":
+      return <Satellite placement={placement} />;
+    case "ringedPlanet":
+      return <RingedPlanet placement={placement} />;
   }
 }
 
