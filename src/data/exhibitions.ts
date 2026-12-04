@@ -354,7 +354,9 @@ export const exhibitions: Exhibition[] = [
     summary:
       "Le 8 juin 2006, l'Agence américaine du médicament (FDA) autorise le Gardasil, premier vaccin conçu pour prévenir le cancer du col de l'utérus, causé par certains papillomavirus humains (HPV).",
     impact:
-      "Pour la première fois, un vaccin protège contre un cancer. Ces vaccins protègent à plus de 95 % contre l'infection par les deux types de papillomavirus les plus dangereux.",
+      // Corrigé : le vaccin contre l'hépatite B prévenait déjà le cancer du
+      // foie ; le Gardasil est le premier conçu spécialement contre un cancer.
+      "C'est le premier vaccin conçu spécialement pour prévenir un cancer. Dans les essais, il protège presque totalement contre l'infection durable par les deux types de papillomavirus les plus dangereux.",
     source:
       "https://web.archive.org/web/2006/http://www.fda.gov/bbs/topics/NEWS/2006/NEW01385.html",
     image: "/images/expositions/vaccin-hpv.webp",
@@ -406,5 +408,537 @@ export const exhibitions: Exhibition[] = [
       source:
         "https://commons.wikimedia.org/wiki/File:Kepler_mission_Delta_II_liftoff.jpg",
     },
+  },
+
+  // ── Ajouts : faits vérifiés 2006-2026 ───────────────────────────
+  // Environnement
+  {
+    id: "amendement-kigali",
+    roomId: "environnement",
+    kind: "fait",
+    title: "L'amendement de Kigali",
+    year: 2016,
+    summary:
+      "Le 15 octobre 2016, à Kigali (Rwanda), les pays du Protocole de Montréal décident de réduire les HFC, des gaz utilisés dans les climatiseurs et les réfrigérateurs. Ces gaz épargnent la couche d'ozone, mais réchauffent fortement le climat. L'accord entre en vigueur le 1er janvier 2019.",
+    impact:
+      "Appliqué pleinement, il pourrait éviter jusqu'à 0,4 °C de réchauffement d'ici la fin du siècle.",
+    source:
+      "https://www.unep.org/news-and-stories/press-release/world-takes-stand-against-powerful-greenhouse-gases-implementation",
+    image: "/images/expositions/amendement-kigali.webp",
+    imageAlt:
+      "Climatiseurs accrochés sous les fenêtres d'un immeuble de Hong Kong, entre du linge qui sèche",
+    imageCredit: {
+      author: "Wilfredo Rodríguez (Wilfredor)",
+      license: "CC0 1.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Building_Facade_in_Hong_Kong.jpg",
+    },
+  },
+  {
+    id: "droit-environnement-sain",
+    roomId: "environnement",
+    kind: "fait",
+    title: "Un droit humain à un environnement sain",
+    year: 2022,
+    summary:
+      "Le 28 juillet 2022, l'Assemblée générale des Nations unies reconnaît pour la première fois le droit à un environnement propre, sain et durable comme un droit humain. La résolution est adoptée par 161 voix pour, aucune contre et 8 abstentions.",
+    impact:
+      "Ce texte n'oblige pas les États, mais il leur donne une référence commune pour protéger ce droit dans leurs lois.",
+    source: "https://digitallibrary.un.org/record/3983329",
+    image: "/images/expositions/droit-environnement-sain.webp",
+    imageAlt:
+      "La salle de l'Assemblée générale des Nations unies à New York, vue en grand angle",
+    imageCredit: {
+      author: "Basil D Soufi",
+      license: "CC BY-SA 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_Hall_(2).jpg",
+    },
+  },
+  {
+    id: "renouvelables-charbon",
+    roomId: "environnement",
+    kind: "fait",
+    title: "Les renouvelables dépassent le charbon",
+    year: 2025,
+    summary:
+      "Au premier semestre 2025, les énergies renouvelables produisent pour la première fois plus d'électricité dans le monde que le charbon : 34,3 % contre 33,1 %, selon le centre d'analyse Ember. Le solaire progresse à lui seul de 31 % en un an.",
+    impact:
+      "Le charbon, la façon la plus polluante de produire de l'électricité, n'est plus la première source d'électricité de la planète.",
+    source:
+      "https://ember-energy.org/latest-insights/global-electricity-mid-year-insights-2025/",
+    image: "/images/expositions/renouvelables-charbon.webp",
+    imageAlt:
+      "Une rangée de panneaux solaires au milieu des champs, vue d'en haut",
+    imageCredit: {
+      author: "Département de l'Agriculture des États-Unis (USDA)",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Photovoltaic_Panels_Reap_Solar_Energy_on_Farms_(20240809-USDA-RD-DCK-0329).jpg",
+    },
+  },
+
+  // Santé
+  {
+    id: "hepatite-c",
+    roomId: "sante",
+    kind: "fait",
+    title: "Guérir l'hépatite C en quelques semaines",
+    year: 2013,
+    summary:
+      "Le 6 décembre 2013, l'Agence américaine du médicament (FDA) autorise le sofosbuvir, un antiviral en comprimés contre l'hépatite C. Pour certains malades, c'est le premier traitement efficace sans injections d'interféron, aux lourds effets secondaires.",
+    impact:
+      "Selon l'OMS, ces nouveaux antiviraux guérissent aujourd'hui plus de 95 % des personnes infectées par l'hépatite C.",
+    source: "https://www.hiv.gov/blog/fda-approves-sovaldi-for-chronic-hepatitis-c",
+    image: "/images/expositions/hepatite-c.webp",
+    imageAlt:
+      "Un virus de l'hépatite C vu au microscope électronique, en fausses couleurs",
+    imageCredit: {
+      author: "NIAID et The Rockefeller University (M. T. Catanese, C. M. Rice)",
+      license: "CC BY 2.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:HepatitisC.jpg",
+    },
+  },
+  {
+    id: "vaccin-ebola",
+    roomId: "sante",
+    kind: "fait",
+    title: "Un vaccin contre Ebola",
+    year: 2019,
+    summary:
+      "Le 12 novembre 2019, l'OMS valide (« préqualifie ») le premier vaccin contre la maladie à virus Ebola. Les agences de l'ONU peuvent désormais l'acheter pour protéger les pays les plus exposés.",
+    impact:
+      "Une maladie très souvent mortelle dispose enfin d'un vaccin reconnu pour protéger les soignants et les proches des malades.",
+    source:
+      "https://www.who.int/news/item/12-11-2019-who-prequalifies-ebola-vaccine-paving-the-way-for-its-use-in-high-risk-countries",
+    image: "/images/expositions/vaccin-ebola.webp",
+    imageAlt:
+      "Le virus Ebola, long filament bleu enroulé, vu au microscope électronique",
+    imageCredit: {
+      author: "CDC/Cynthia Goldsmith",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Ebola_virus_virion.jpg",
+    },
+  },
+  {
+    id: "lenacapavir",
+    roomId: "sante",
+    kind: "fait",
+    title: "Une injection deux fois par an contre le VIH",
+    year: 2025,
+    summary:
+      "Le 14 juillet 2025, l'OMS recommande le lénacapavir, une injection à faire seulement deux fois par an pour se protéger du VIH. Elle s'ajoute aux autres moyens de prévention, comme le comprimé quotidien ou le préservatif.",
+    impact:
+      "Moins de prises, c'est une protection plus simple à suivre pour les personnes les plus exposées au virus.",
+    source:
+      "https://www.who.int/news/item/14-07-2025-who-recommends-injectable-lenacapavir-for-hiv-prevention",
+    image: "/images/expositions/lenacapavir.webp",
+    imageAlt:
+      "Des particules du VIH (en vert) à la surface d'un globule blanc, au microscope électronique",
+    imageCredit: {
+      author: "CDC/C. Goldsmith, P. Feorino, E. L. Palmer, W. R. McManus",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:HIV-budding-Color.jpg",
+    },
+  },
+
+  // Technologie (dont l'intelligence artificielle)
+  {
+    id: "alphago",
+    roomId: "technologie",
+    kind: "fait",
+    title: "Une IA bat un champion de go",
+    year: 2016,
+    summary:
+      "En mars 2016, à Séoul, le programme d'intelligence artificielle AlphaGo bat le champion sud-coréen Lee Sedol 4 parties à 1 au jeu de go. Ce jeu, aux possibilités innombrables, passait pour bien trop difficile pour les machines.",
+    impact:
+      "Une démonstration marquante de l'apprentissage automatique, que la même équipe appliquera ensuite à la biologie avec AlphaFold.",
+    source: "https://www.nature.com/articles/nature.2016.19575",
+    image: "/images/expositions/alphago.webp",
+    imageAlt:
+      "Des pierres noires et blanches posées sur un plateau de go en bois",
+    imageCredit: {
+      author: "Dietmar Rabich",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Go_--_2021_--_6732.jpg",
+    },
+  },
+  {
+    id: "internet-moitie",
+    roomId: "technologie",
+    kind: "fait",
+    title: "La moitié de l'humanité en ligne",
+    year: 2018,
+    summary:
+      "Fin 2018, selon l'Union internationale des télécommunications (UIT), agence de l'ONU, 51,2 % de la population mondiale utilise Internet, soit 3,9 milliards de personnes. Pour la première fois, plus de la moitié de l'humanité est connectée.",
+    impact:
+      "Internet devient l'outil de la majorité, mais les écarts restent forts : en Afrique, environ une personne sur quatre est alors en ligne.",
+    source: "https://www.itu.int/en/mediacentre/Pages/2018-PR40.aspx",
+    image: "/images/expositions/internet-moitie.webp",
+    imageAlt:
+      "Un câble à fibre optique enroulé, dont l'extrémité brille d'une lumière rouge",
+    imageCredit: {
+      author: "Hustvedt",
+      license: "CC BY-SA 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Fiber_optic_illuminated.jpg",
+    },
+  },
+  {
+    id: "reglement-ia",
+    roomId: "technologie",
+    kind: "fait",
+    title: "Une loi pour encadrer l'IA",
+    year: 2024,
+    summary:
+      "Le 1er août 2024, le règlement européen sur l'intelligence artificielle entre en vigueur. La Commission européenne le présente comme la première réglementation complète de l'IA au monde : il classe les systèmes selon leur niveau de risque et interdit certains usages.",
+    impact:
+      "Ses règles s'appliquent par étapes, la plupart à partir du 2 août 2026.",
+    source: "https://commission.europa.eu/news/ai-act-enters-force-2024-08-01_en",
+    image: "/images/expositions/reglement-ia.webp",
+    imageAlt:
+      "L'hémicycle du Parlement européen à Strasbourg, vu depuis la tribune du public",
+    imageCredit: {
+      author: "Sebastian Wallroth",
+      license: "CC BY 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Hemicycle_of_the_European_Parliament,_Strasbourg_2023_001.jpg",
+    },
+  },
+
+  // Espace
+  {
+    id: "rosetta-philae",
+    roomId: "espace",
+    kind: "fait",
+    title: "Philae se pose sur une comète",
+    year: 2014,
+    summary:
+      "Le 12 novembre 2014, le petit robot Philae, largué par la sonde européenne Rosetta, se pose sur la comète 67P/Tchourioumov-Guérassimenko. C'est le premier atterrissage sur une comète de l'histoire.",
+    impact:
+      "Rosetta et Philae étudient de près ces vestiges de la naissance du système solaire.",
+    source:
+      "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Touchdown!_Rosetta_s_Philae_probe_lands_on_comet",
+    image: "/images/expositions/rosetta-philae.webp",
+    imageAlt:
+      "La comète 67P, rocher sombre à deux lobes, photographiée par la sonde Rosetta",
+    imageCredit: {
+      author: "ESA/Rosetta/NAVCAM",
+      license: "CC BY-SA 3.0 IGO",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Comet_67P_on_19_September_2014_NavCam_mosaic.jpg",
+    },
+  },
+  {
+    id: "dart",
+    roomId: "espace",
+    kind: "fait",
+    title: "Dévier un astéroïde",
+    year: 2022,
+    summary:
+      "Le 26 septembre 2022, la sonde DART de la NASA percute volontairement le petit astéroïde Dimorphos, qui ne menaçait pas la Terre. L'impact raccourcit de 32 minutes le temps qu'il met à tourner autour d'un plus gros astéroïde.",
+    impact:
+      "Pour la première fois, l'humanité prouve qu'elle peut modifier la trajectoire d'un astéroïde, une piste pour protéger un jour la Terre.",
+    source:
+      "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+    image: "/images/expositions/dart.webp",
+    imageAlt:
+      "L'astéroïde Dimorphos, couvert de rochers, dans la dernière image complète prise par DART avant l'impact",
+    imageCredit: {
+      author: "NASA/Johns Hopkins APL",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Last_image_showing_all_of_Dimorphos_by_DART.png",
+    },
+  },
+  {
+    id: "chandrayaan-3",
+    roomId: "espace",
+    kind: "fait",
+    title: "Un atterrissage près du pôle Sud de la Lune",
+    year: 2023,
+    summary:
+      "Le 23 août 2023, le module de la mission indienne Chandrayaan-3 se pose près du pôle Sud de la Lune, une première. L'Inde devient le quatrième pays à réussir un atterrissage en douceur sur la Lune.",
+    impact:
+      "Cette région intéresse les scientifiques, car elle pourrait abriter de la glace d'eau utile aux futures missions.",
+    source:
+      "https://www.aljazeera.com/news/2023/8/23/india-lands-chandrayaan-3-craft-on-moon-asserting-its-place-in-space-tech",
+    image: "/images/expositions/chandrayaan-3.webp",
+    imageAlt:
+      "Le sol lunaire criblé de cratères autour du site d'atterrissage de Chandrayaan-3, vu par la sonde LRO",
+    imageCredit: {
+      author: "NASA/GSFC/Arizona State University",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_LRO_imagery_of_Chandrayaan-3_Landing_Site.png",
+    },
+  },
+
+  // Culture et société : sport, cinéma, politique
+  {
+    id: "record-100-metres",
+    roomId: "societe",
+    kind: "fait",
+    title: "9,58 secondes sur 100 mètres",
+    year: 2009,
+    summary:
+      "Le 16 août 2009, aux Championnats du monde d'athlétisme de Berlin, le Jamaïcain Usain Bolt court le 100 mètres en 9,58 secondes. Il bat son propre record du monde de 11 centièmes de seconde.",
+    impact:
+      "C'est la plus forte amélioration du record du 100 mètres depuis l'arrivée du chronométrage électronique.",
+    source:
+      "https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat",
+    image: "/images/expositions/record-100-metres.webp",
+    imageAlt:
+      "Le stade olympique de Berlin et sa piste bleue pendant les Championnats du monde d'athlétisme, le 16 août 2009",
+    imageCredit: {
+      author: "Tobi 87",
+      license: "CC BY 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Berliner_Olympiastadion_day.jpg",
+    },
+  },
+  {
+    id: "objectifs-developpement-durable",
+    roomId: "societe",
+    kind: "fait",
+    title: "Les 17 objectifs de développement durable",
+    year: 2015,
+    summary:
+      "Le 25 septembre 2015, les 193 États membres des Nations unies adoptent le Programme de développement durable à l'horizon 2030. Il fixe 17 objectifs, comme éliminer la pauvreté, garantir une éducation de qualité ou lutter contre le changement climatique.",
+    impact:
+      "Tous les pays partagent ainsi une même feuille de route jusqu'en 2030.",
+    source: "https://news.un.org/en/story/2015/09/509732",
+    image: "/images/expositions/objectifs-developpement-durable.webp",
+    imageAlt:
+      "Les drapeaux des États membres devant le siège des Nations unies à New York",
+    imageCredit: {
+      author: "USAID",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_(5013024600).jpg",
+    },
+  },
+  {
+    id: "parasite-oscars",
+    roomId: "societe",
+    kind: "fait",
+    title: "Un film en coréen sacré aux Oscars",
+    year: 2020,
+    summary:
+      "Le 9 février 2020, Parasite, du réalisateur sud-coréen Bong Joon-ho, devient le premier film qui n'est pas en anglais à remporter l'Oscar du meilleur film. Il avait déjà reçu la Palme d'or au Festival de Cannes en 2019.",
+    impact:
+      "Une reconnaissance historique pour un cinéma venu d'ailleurs, salué par le public du monde entier.",
+    source:
+      "https://www.festival-cannes.com/en/press/press-releases/parasite-the-2019-palme-d-or-winner-triumphs-at-the-oscars-2020/",
+    image: "/images/expositions/parasite-oscars.webp",
+    imageAlt:
+      "Le réalisateur Bong Joon-ho (au centre, micro en main) répond au public après une projection de Parasite, en 2019",
+    imageCredit: {
+      author: "Jennifer 8. Lee",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Bong_Joon-ho_at_Parasite_Q%26A_Telluride_Film_Festival_2019.jpg",
+    },
+  },
+  {
+    id: "jeux-paris-2024",
+    roomId: "societe",
+    kind: "fait",
+    title: "Des Jeux olympiques à parité",
+    year: 2024,
+    summary:
+      "Pour les Jeux olympiques de Paris, du 26 juillet au 11 août 2024, le Comité international olympique attribue pour la première fois autant de places aux femmes qu'aux hommes. À Rio, en 2016, les femmes représentaient 45,6 % des athlètes.",
+    impact:
+      "Une étape majeure vers l'égalité entre femmes et hommes dans le sport de haut niveau.",
+    source:
+      "https://olympics.com/en/news/paris-2024-first-games-to-achieve-full-gender-parity",
+    image: "/images/expositions/jeux-paris-2024.webp",
+    imageAlt:
+      "Les tribunes du Stade de France pendant les épreuves d'athlétisme des Jeux de Paris 2024",
+    imageCredit: {
+      author: "Pronoia",
+      license: "CC0 1.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Paris_2024_Summer_Olympics_-_Stade_de_France_(Preliminaries_Athletics).jpg",
+    },
+  },
+
+  // ── Projections imaginées 2027-2046 ─────────────────────────────
+  // Ce ne sont PAS des faits : l'interface les signale toujours comme
+  // « Projection imaginée, pas un fait ». Le résumé raconte l'avenir imaginé ;
+  // `impact` donne la tendance réelle sur laquelle il s'appuie, et `source`
+  // la référence de cette tendance. Illustrations : SVG dessinés pour le musée
+  // (pas de crédit externe, l'interface affiche « Illustration imaginée »).
+
+  // Environnement
+  {
+    id: "aires-protegees-2030",
+    roomId: "environnement",
+    kind: "projection",
+    title: "30 % de la planète protégée",
+    year: 2030,
+    summary:
+      "Imaginons : en 2030, les pays tiennent la promesse de Kunming-Montréal. 30 % des terres et 30 % des océans sont protégés, des forêts tropicales jusqu'à la haute mer.",
+    impact:
+      "Tendance réelle : en 2024, les aires protégées couvrent 17,6 % des terres et 8,4 % des océans, selon le rapport Protected Planet. Pour atteindre 30 % en 2030, il faut encore protéger 12,4 % des terres et 21,6 % des océans.",
+    source:
+      "https://www.unep.org/news-and-stories/press-release/world-must-act-faster-protect-30-planet-2030",
+    image: "/images/projections/aires-protegees-2030.svg",
+    imageAlt:
+      "Illustration imaginée : un globe dont près d'un tiers des terres et des mers est entouré d'un tracé protecteur",
+  },
+  {
+    id: "ozone-retabli",
+    roomId: "environnement",
+    kind: "projection",
+    title: "La couche d'ozone guérie",
+    year: 2040,
+    summary:
+      "Imaginons : en 2040, la couche d'ozone retrouve, presque partout sur la planète, son épaisseur de 1980, d'avant l'apparition du trou. Les rayons ultraviolets dangereux sont de nouveau bien filtrés.",
+    impact:
+      "Tendance réelle : selon l'évaluation scientifique de l'ONU publiée en janvier 2023, si les règles actuelles sont maintenues, l'ozone retrouvera son niveau de 1980 vers 2040 dans la plupart du monde, vers 2045 au-dessus de l'Arctique et vers 2066 au-dessus de l'Antarctique.",
+    source:
+      "https://www.unep.org/news-and-stories/press-release/ozone-layer-recovery-track-helping-avoid-global-warming-05degc",
+    image: "/images/projections/ozone-retabli.svg",
+    imageAlt:
+      "Illustration imaginée : la Terre entourée d'une couche d'ozone continue qui renvoie les rayons du Soleil",
+  },
+
+  // Santé
+  {
+    id: "fin-sida",
+    roomId: "sante",
+    kind: "projection",
+    title: "Le sida n'est plus une menace",
+    year: 2035,
+    summary:
+      "Imaginons : en 2035, grâce aux traitements et aux injections de prévention, les nouvelles infections au VIH deviennent rares. Le sida cesse d'être une menace pour la santé publique mondiale.",
+    impact:
+      "Tendance réelle : selon l'ONUSIDA, il y a encore eu environ 1,3 million de nouvelles infections au VIH en 2023, et le monde n'est pas en voie de mettre fin au sida d'ici à 2030, l'objectif fixé.",
+    source:
+      "https://www.unaids.org/en/resources/presscentre/pressreleaseandstatementarchive/2024/july/20240722_global-aids-update",
+    image: "/images/projections/fin-sida.svg",
+    imageAlt:
+      "Illustration imaginée : un ruban de solidarité dont la courbe des nouvelles infections descend jusqu'à presque zéro",
+  },
+  {
+    id: "cancer-col",
+    roomId: "sante",
+    kind: "projection",
+    title: "Le cancer du col de l'utérus recule partout",
+    year: 2042,
+    summary:
+      "Imaginons : en 2042, grâce au vaccin contre les papillomavirus et au dépistage, de nombreux pays passent sous le seuil d'élimination fixé par l'OMS : moins de 4 cas pour 100 000 femmes.",
+    impact:
+      "Tendance réelle : en 2020, l'OMS a adopté une stratégie pour éliminer ce cancer, avec trois objectifs pour 2030 : 90 % des filles vaccinées avant 15 ans, 70 % des femmes dépistées et 90 % des malades soignées.",
+    source: "https://www.who.int/initiatives/cervical-cancer-elimination-initiative",
+    image: "/images/projections/cancer-col.svg",
+    imageAlt:
+      "Illustration imaginée : trois jauges remplies à 90, 70 et 90 %, à côté d'un bouclier",
+  },
+
+  // Technologie
+  {
+    id: "humanite-connectee",
+    roomId: "technologie",
+    kind: "projection",
+    title: "Toute l'humanité en ligne",
+    year: 2033,
+    summary:
+      "Imaginons : en 2033, les dernières grandes régions sans réseau sont raccordées. Presque chaque personne sur Terre peut accéder à Internet, à l'école, au travail ou chez elle.",
+    impact:
+      "Tendance réelle : selon l'Union internationale des télécommunications, environ 6 milliards de personnes utilisent Internet en 2025, soit trois sur quatre. Environ 2,2 milliards restent hors ligne, surtout dans les pays à faible revenu.",
+    source:
+      "https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-facts-and-figures.aspx",
+    image: "/images/projections/humanite-connectee.svg",
+    imageAlt:
+      "Illustration imaginée : un réseau de points lumineux relie tous les continents d'un globe",
+  },
+  {
+    id: "iter-fusion",
+    roomId: "technologie",
+    kind: "projection",
+    title: "ITER allume la fusion",
+    year: 2039,
+    summary:
+      "Imaginons : en 2039, le réacteur international ITER, construit en France, réussit ses premières réactions de fusion avec du deutérium et du tritium, le combustible envisagé pour de futures centrales.",
+    impact:
+      "Tendance réelle : selon le calendrier présenté par ITER en 2024, la recherche sur la machine doit commencer en 2034 et les essais avec du deutérium et du tritium en 2039, quatre ans plus tard que prévu auparavant.",
+    source:
+      "https://iter.org/sites/default/files/media/2024-07/baseline_press_conference_summary_july-2024_b.pdf",
+    image: "/images/projections/iter-fusion.svg",
+    imageAlt:
+      "Illustration imaginée : un anneau de plasma brillant à l'intérieur d'un réacteur en forme de tore",
+  },
+
+  // Espace
+  {
+    id: "apophis",
+    roomId: "espace",
+    kind: "projection",
+    title: "Apophis frôle la Terre",
+    year: 2029,
+    summary:
+      "Imaginons : le 13 avril 2029, des millions de personnes lèvent les yeux pour suivre à l'œil nu l'astéroïde Apophis, qui passe plus près de la Terre que certains satellites. Une sonde l'accompagne ensuite pour l'étudier de près.",
+    impact:
+      "Tendance réelle : la NASA a calculé qu'Apophis passera sans danger le 13 avril 2029, à environ 32 000 km de la surface de la Terre. La sonde OSIRIS-APEX doit ensuite l'étudier.",
+    source: "https://science.nasa.gov/solar-system/asteroids/apophis-facts/",
+    image: "/images/projections/apophis.svg",
+    imageAlt:
+      "Illustration imaginée : un astéroïde passe à l'intérieur de l'orbite de satellites, près de la Terre",
+  },
+  {
+    id: "terre-jumelle",
+    roomId: "espace",
+    kind: "projection",
+    title: "Le portrait d'une autre Terre",
+    year: 2046,
+    summary:
+      "Imaginons : en 2046, un télescope spatial photographie pour la première fois une petite planète rocheuse qui tourne autour d'une étoile semblable au Soleil, à une distance où l'eau pourrait rester liquide.",
+    impact:
+      "Tendance réelle : la NASA prépare l'Habitable Worlds Observatory, un télescope conçu pour photographier directement environ 25 planètes potentiellement habitables. Son lancement est envisagé dans les années 2040.",
+    source:
+      "https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/",
+    image: "/images/projections/terre-jumelle.svg",
+    imageAlt:
+      "Illustration imaginée : une étoile masquée par un télescope, et un petit point bleu qui tourne autour",
+  },
+
+  // Culture et société
+  {
+    id: "jo-afrique",
+    roomId: "societe",
+    kind: "projection",
+    title: "Les Jeux olympiques en Afrique",
+    year: 2036,
+    summary:
+      "Imaginons : en 2036, une ville africaine accueille pour la première fois les Jeux olympiques d'été. Athlètes et public du monde entier se retrouvent sur le continent.",
+    impact:
+      "Tendance réelle : du 31 octobre au 13 novembre 2026, Dakar, au Sénégal, a accueilli les Jeux olympiques de la jeunesse, le premier événement olympique organisé en Afrique.",
+    source:
+      "https://www.olympics.com/ioc/news/dakar-2026-youth-olympic-games-open-in-historic-first-for-africa",
+    image: "/images/projections/jo-afrique.svg",
+    imageAlt:
+      "Illustration imaginée : une piste d'athlétisme ovale vue d'en haut, posée sur la silhouette de l'Afrique",
+  },
+  {
+    id: "ecole-pour-tous",
+    roomId: "societe",
+    kind: "projection",
+    title: "Tous les enfants à l'école",
+    year: 2045,
+    summary:
+      "Imaginons : en 2045, pour la première fois, presque tous les enfants et adolescents du monde vont à l'école.",
+    impact:
+      "Tendance réelle : selon l'UNESCO, 272 millions d'enfants et de jeunes n'étaient pas scolarisés en 2023, un chiffre en hausse. L'objectif d'une éducation pour tous en 2030 paraît hors de portée.",
+    source:
+      "https://world-education-blog.org/2025/06/09/the-out-of-school-population-is-higher-than-previously-thought-and-rising/",
+    image: "/images/projections/ecole-pour-tous.svg",
+    imageAlt:
+      "Illustration imaginée : une rangée de pupitres tous occupés, sous un tableau",
   },
 ];

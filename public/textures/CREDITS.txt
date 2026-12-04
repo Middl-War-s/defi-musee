@@ -1,0 +1,6 @@
+Textures de la visite 3D — toutes sous licence CC0 (domaine public), ambientCG.com
+Converties en WebP (couleur et normales 1024 px, rugosité 512 px ; normales du plâtre 512 px).
+
+parquet/  WoodFloor052  https://ambientcg.com/view?id=WoodFloor052
+platre/   Plaster001    https://ambientcg.com/view?id=Plaster001
+marbre/   Marble012     https://ambientcg.com/view?id=Marble012

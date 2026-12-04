@@ -19,6 +19,7 @@ import ExhibitionPanel from "@/src/features/exhibitions/ExhibitionPanel";
 import Constellation from "@/src/features/rooms/Constellation";
 import HallRotunda from "@/src/features/rooms/HallRotunda";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
+import Icon from "@/src/features/ui/Icon";
 import Reveal from "@/src/features/ui/Reveal";
 import Starfield from "@/src/features/ui/Starfield";
 import Visit3DLink from "@/src/features/viewmode/Visit3DLink";
@@ -76,7 +77,6 @@ export default function HallPage() {
           />
           <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/30 to-bg/5" />
           <div className="absolute inset-0 bg-linear-to-r from-bg/65 via-bg/15 to-transparent" />
-          <div className="fx-grain" />
         </div>
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-28 pb-12 sm:px-8 sm:pb-16">
@@ -88,15 +88,12 @@ export default function HallPage() {
               ariaLabel={text.back3d.ariaLabel}
               className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
             >
-              <span aria-hidden="true">◈</span>
+              <Icon name="cube" className="size-4" />
               {text.back3d.label}
-              <span aria-hidden="true">→</span>
+              <Icon name="arrow-right" className="size-4" />
             </Visit3DLink>
           )}
 
-          <p className="font-display text-base tracking-[0.3em] text-muted uppercase">
-            {text.eyebrow}
-          </p>
           <h1
             id="liste-titre"
             className="max-w-4xl font-display text-[clamp(2.5rem,8vw,6rem)] leading-[0.95] font-bold tracking-tight"
@@ -110,7 +107,7 @@ export default function HallPage() {
           {/* Progression du passeport. */}
           <div className="flex max-w-md flex-col gap-2">
             <p className="flex items-baseline gap-2">
-              <span className="font-display text-4xl font-bold">
+              <span className="font-display text-4xl font-bold tabular-nums">
                 {hydrated ? count : "–"}
               </span>
               <span className="text-base text-muted">
@@ -126,7 +123,7 @@ export default function HallPage() {
               className="h-2 overflow-hidden rounded-full bg-text/15"
             >
               <div
-                className="h-full rounded-full bg-linear-to-r from-accent2 to-accent motion-safe:transition-[width] motion-safe:duration-700"
+                className="h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-700"
                 style={{ width: `${(count / total) * 100}%` }}
               />
             </div>
@@ -134,10 +131,10 @@ export default function HallPage() {
 
           <Link
             href={visitHref}
-            className={`fx-halo mt-2 inline-flex min-h-14 items-center gap-3 self-start rounded-full bg-accent px-8 font-display text-lg font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
+            className={`fx-cta mt-2 inline-flex min-h-14 items-center gap-3 self-start rounded-xl bg-accent px-7 font-display text-lg font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
           >
             {label}
-            <span aria-hidden="true">→</span>
+            <Icon name="arrow-right" />
           </Link>
 
           <p className="text-sm text-muted">

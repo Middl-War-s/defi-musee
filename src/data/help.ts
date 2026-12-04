@@ -7,7 +7,7 @@ export const help: HelpContent = {
     {
       id: "bienvenue",
       title: "Bienvenue au musée",
-      text: "Les souvenirs des réussites de l'humanité, de 2006 à 2026, sont en train de s'effacer. Explorez les salles pour les faire revivre. Dans la visite 3D, avancez, reculez et tournez avec le clavier, et faites glisser la souris (ou le doigt) pour regarder autour de vous.",
+      text: "Les souvenirs de l'humanité, 2006 – 2046, sont en train de s'effacer : des réussites réelles jusqu'en 2026, puis des projections imaginées, signalées comme telles. Explorez les salles pour les faire revivre. Dans la visite 3D, avancez, reculez et tournez avec le clavier, et faites glisser la souris (ou le doigt) pour regarder autour de vous.",
       keys: ["Z", "Q", "S", "D", "↑", "←", "↓", "→"],
     },
     {

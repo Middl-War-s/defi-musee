@@ -7,9 +7,15 @@ export const rooms: Room[] = [
     color: "#34D399",
     exhibitionIds: [
       "accord-de-paris",
+      "amendement-kigali",
       "kunming-montreal",
+      "droit-environnement-sain",
       "couche-ozone",
+      "renouvelables-charbon",
       "traite-haute-mer",
+      // Projections imaginées (pas des faits)
+      "aires-protegees-2030",
+      "ozone-retabli",
     ],
     guideName: "Gaïa",
     guideIntro:
@@ -30,9 +36,15 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "vaccin-hpv",
       "crispr-cas9",
+      "hepatite-c",
+      "vaccin-ebola",
       "polio-afrique",
       "vaccins-arnm",
       "vaccin-paludisme",
+      "lenacapavir",
+      // Projections imaginées (pas des faits)
+      "fin-sida",
+      "cancer-col",
     ],
     guideName: "Hygie",
     guideIntro:
@@ -53,9 +65,15 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "cellules-ips",
       "boson-de-higgs",
+      "alphago",
+      "internet-moitie",
       "alphafold",
       "fusion-nucleaire",
       "genome-complet",
+      "reglement-ia",
+      // Projections imaginées (pas des faits)
+      "humanite-connectee",
+      "iter-fusion",
     ],
     guideName: "Ada",
     guideIntro:
@@ -76,10 +94,16 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "eau-mars",
       "kepler",
+      "rosetta-philae",
       "ondes-gravitationnelles",
       "trou-noir",
       "ingenuity",
       "james-webb",
+      "dart",
+      "chandrayaan-3",
+      // Projections imaginées (pas des faits)
+      "apophis",
+      "terre-jumelle",
     ],
     guideName: "Véga",
     guideIntro:
@@ -92,6 +116,33 @@ export const rooms: Room[] = [
       license: "Domaine public",
       source:
         "https://commons.wikimedia.org/wiki/File:Webb%27s_First_Deep_Field.jpg",
+    },
+  },
+  {
+    // Sport, cinéma et politique.
+    id: "societe",
+    name: "Culture et société",
+    color: "#F472B6",
+    exhibitionIds: [
+      "record-100-metres",
+      "objectifs-developpement-durable",
+      "parasite-oscars",
+      "jeux-paris-2024",
+      // Projections imaginées (pas des faits)
+      "jo-afrique",
+      "ecole-pour-tous",
+    ],
+    guideName: "Clio",
+    guideIntro:
+      "Bienvenue dans la salle Culture et société, je suis Clio. Ici, on se souvient des moments que le monde a partagés : de grandes compétitions, un film qui a traversé les frontières et des engagements pris ensemble. Ouvrez chaque souvenir pour le faire revivre.",
+    image: "/images/salles/societe.webp",
+    imageAlt:
+      "Le théâtre antique de Dionysos, au pied de l'Acropole d'Athènes",
+    imageCredit: {
+      author: "Jorge Láscar",
+      license: "CC BY 2.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Lascar_Theatre_of_Dionysus_(4517764326).jpg",
     },
   },
 ];

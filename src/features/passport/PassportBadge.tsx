@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getExhibitions, getRooms } from "@/src/data";
 import { usePassport } from "@/src/stores/passport";
 import { useHydrated } from "@/src/stores/useHydrated";
+import Icon from "@/src/features/ui/Icon";
 import "@/src/features/ui/effects.css";
 
 const rooms = getRooms();
@@ -114,10 +115,8 @@ export default function PassportBadge() {
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 items-center gap-2 rounded-full border border-text/15 bg-surface/95 px-4 py-2 text-base text-text transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span aria-hidden="true" className="text-accent">
-          ◆
-        </span>
-        <span>
+        <Icon name="diamond" className="size-3.5 text-accent" />
+        <span className="tabular-nums">
           {/* La clé change quand le compteur change : l'animation « pop » rejoue. */}
           <span
             key={discovered}
@@ -126,7 +125,7 @@ export default function PassportBadge() {
             {hydrated ? discovered : "–"}
           </span>
           /{total}
-          {/* Au défilement, le badge devient compact (« ◆ 3/16 ») pour ne pas
+          {/* Au défilement, le badge devient compact (« 3/16 ») pour ne pas
               recouvrir le contenu ; le texte reste lu par les lecteurs d'écran. */}
           <span className={compact && !open ? "sr-only" : undefined}>
             {" "}

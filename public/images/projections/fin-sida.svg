@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="48%" r="65%">
+      <stop offset="0" stop-color="#F87171" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#081421" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grille" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M50 0H0V50" fill="none" stroke="#9FB3C8" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <filter id="flou" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="750" fill="#081421"/>
+  <rect width="1200" height="750" fill="url(#grille)"/>
+  <rect width="1200" height="750" fill="url(#halo)"/>
+  <path d="M250 560 L370 330 C400 270 350 200 310 200 C270 200 220 270 250 330 L370 560" fill="none" stroke="#F87171" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="560" y1="180" x2="560" y2="570" stroke="#F2F6FA" stroke-opacity="0.45" stroke-width="3"/>
+  <line x1="560" y1="570" x2="1060" y2="570" stroke="#F2F6FA" stroke-opacity="0.45" stroke-width="3"/>
+  <line x1="800" y1="180" x2="800" y2="570" stroke="#F2F6FA" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="4 10"/>
+  <polyline points="570,215 640,232 720,268 800,318" fill="none" stroke="#F87171" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="800,318 880,400 950,480 1010,530 1050,548" fill="none" stroke="#F87171" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 18"/>
+  <circle cx="1050" cy="548" r="14" fill="#081421" stroke="#F87171" stroke-width="6"/>
+</svg>

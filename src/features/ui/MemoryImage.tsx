@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import "./effects.css";
 
@@ -14,6 +17,8 @@ type Props = {
   discovered: boolean;
   /** Joue l'éclat de « reprise de vie » (au moment de la découverte). */
   revive?: boolean;
+  /** Projection imaginée : effacement plus marqué tant qu'elle est effacée. */
+  projection?: boolean;
   /** Attribut `sizes` de next/image (largeur affichée selon l'écran). */
   sizes: string;
   priority?: boolean;
@@ -25,6 +30,8 @@ type Props = {
  * domaine, flou et voile pâle tant que l'exposition n'est pas découverte ;
  * vraies couleurs ensuite. Grain léger et dégradé vers le bas dans tous les
  * cas. Le parent fixe la taille (hauteur ou ratio) via `className`.
+ * Si l'image ne se charge pas, le visuel de secours (dégradé + pictogramme)
+ * prend sa place.
  */
 export default function MemoryImage({
   src,
@@ -33,14 +40,20 @@ export default function MemoryImage({
   roomId,
   discovered,
   revive = false,
+  projection = false,
   sizes,
   priority = false,
   className,
 }: Props) {
+  // Chemin de l'image qui n'a pas pu se charger (fichier absent, réseau…).
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imageSrc = src !== failedSrc ? src : undefined;
+
   const classes = [
     "fx-memory",
     discovered && "fx-discovered",
     revive && "fx-revive",
+    projection && "fx-projection",
     className,
   ]
     .filter(Boolean)
@@ -48,19 +61,20 @@ export default function MemoryImage({
 
   return (
     <div className={classes} style={{ "--domain": color } as CSSProperties}>
-      {src ? (
+      {imageSrc ? (
         <>
           <Image
-            src={src}
+            src={imageSrc}
             alt={alt}
             fill
             sizes={sizes}
             priority={priority}
+            onError={() => setFailedSrc(imageSrc)}
             className="fx-colorImg"
           />
           <div aria-hidden="true" className="fx-duotone">
             <Image
-              src={src}
+              src={imageSrc}
               alt=""
               fill
               sizes={sizes}
@@ -75,7 +89,6 @@ export default function MemoryImage({
         </div>
       )}
       <div aria-hidden="true" className="fx-veil" />
-      <div aria-hidden="true" className="fx-grain" />
     </div>
   );
 }
@@ -114,6 +127,19 @@ function RoomIcon({ roomId }: { roomId: string }) {
         <circle cx="32" cy="32" r="11" />
         <ellipse cx="32" cy="32" rx="26" ry="8" transform="rotate(-20 32 32)" />
         <path d="M50 10v6M47 13h6M12 46v4M10 48h4" />
+      </svg>
+    );
+  }
+  if (roomId === "societe") {
+    // Trois silhouettes : ce que le monde a vécu ensemble.
+    return (
+      <svg {...common}>
+        <circle cx="32" cy="20" r="7" />
+        <path d="M20 46c0-8 5-13 12-13s12 5 12 13" />
+        <circle cx="14" cy="27" r="5" />
+        <path d="M5 46c0-6 4-10 9-10 2 0 4 .6 5.5 1.7" />
+        <circle cx="50" cy="27" r="5" />
+        <path d="M59 46c0-6-4-10-9-10-2 0-4 .6-5.5 1.7" />
       </svg>
     );
   }
