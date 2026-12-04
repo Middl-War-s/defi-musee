@@ -10,6 +10,14 @@
   filter: blur(6px);
 }
 
+/* Sur mobile, 46 halos flous qui s'animent coûtent cher : halo net et plus discret. */
+@media (max-width: 767.98px) {
+  .home-star-glow {
+    filter: none;
+    opacity: 0.18;
+  }
+}
+
 .home-link {
   stroke: var(--star);
   stroke-width: 1.5;
