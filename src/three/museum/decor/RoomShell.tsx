@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { WALL_H, WALL_T, type Box, type RoomLayout } from "../layout";
 import type { RoomTheme, SurfaceSpec } from "../roomTheme";
 import { ROOM_FACE, at, boxOf, frameOf } from "./placement";
-import { patternTexture } from "./surfaces";
+import { patternTexture, starTexture, starTextureFor } from "./surfaces";
 
 /** Pavé texturé : la texture se répète selon la taille réelle de la surface. */
 function Slab({ box, y0, y1, spec }: { box: Box; y0: number; y1: number; spec: SurfaceSpec }) {
@@ -65,6 +65,66 @@ function CeilingPanels({ layout }: { layout: RoomLayout }) {
   return <instancedMesh ref={mesh} args={[panelGeometry, panelMaterial, count]} />;
 }
 
+const VAULT_HALF = 4.5; // la voûte s'appuie sur l'axe des murs latéraux
+const VAULT_RISE = 1.4; // flèche : le sommet est à WALL_H + 1,4 m
+const VAULT_R = (VAULT_HALF ** 2 + VAULT_RISE ** 2) / (2 * VAULT_RISE);
+const VAULT_CY = WALL_H + VAULT_RISE - VAULT_R; // hauteur de l'axe du cylindre
+const VAULT_HALF_ANGLE = Math.asin(VAULT_HALF / VAULT_R);
+const VAULT_ARC = 2 * VAULT_R * VAULT_HALF_ANGLE;
+
+/** Profil de la voûte (segment de cercle), pour fermer l'avant et le fond. */
+function vaultCap(): THREE.ShapeGeometry {
+  const shape = new THREE.Shape();
+  shape.moveTo(-VAULT_HALF, WALL_H);
+  shape.absarc(0, VAULT_CY, VAULT_R, Math.PI / 2 + VAULT_HALF_ANGLE, Math.PI / 2 - VAULT_HALF_ANGLE, true);
+  shape.lineTo(-VAULT_HALF, WALL_H);
+  return new THREE.ShapeGeometry(shape, 24);
+}
+
+/**
+ * Voûte de planétarium : un berceau surbaissé posé sur les murs, ciel étoilé
+ * à l'intérieur, toit sombre à l'extérieur (vu depuis le hall).
+ */
+function StarVault({ layout }: { layout: RoomLayout }) {
+  const { door, depth } = layout;
+  const yaw = Math.atan2(door.dir.x, door.dir.z);
+  const parts = useMemo(() => {
+    const shell = new THREE.CylinderGeometry(
+      VAULT_R,
+      VAULT_R,
+      depth,
+      32,
+      1,
+      true,
+      Math.PI - VAULT_HALF_ANGLE,
+      2 * VAULT_HALF_ANGLE,
+    );
+    // Axe du cylindre dans la profondeur de la salle (z local de 0 à depth).
+    shell.rotateX(Math.PI / 2);
+    shell.translate(0, VAULT_CY, depth / 2);
+    const skyMaterial = new THREE.MeshBasicMaterial({
+      map: starTextureFor(VAULT_ARC, depth),
+      side: THREE.BackSide,
+      toneMapped: false,
+    });
+    const capMap = starTexture().clone();
+    capMap.repeat.set(1 / 8, 1 / 8);
+    capMap.needsUpdate = true;
+    const capMaterial = new THREE.MeshBasicMaterial({ map: capMap, side: THREE.DoubleSide, toneMapped: false });
+    const roofMaterial = new THREE.MeshStandardMaterial({ color: "#1B2030", roughness: 0.9, side: THREE.FrontSide });
+    return { shell, cap: vaultCap(), skyMaterial, capMaterial, roofMaterial };
+  }, [depth]);
+
+  return (
+    <group position={[door.origin.x, 0, door.origin.z]} rotation={[0, yaw, 0]}>
+      <mesh geometry={parts.shell} material={parts.skyMaterial} />
+      <mesh geometry={parts.shell} material={parts.roofMaterial} />
+      <mesh geometry={parts.cap} material={parts.capMaterial} />
+      <mesh geometry={parts.cap} material={parts.capMaterial} position={[0, 0, depth]} />
+    </group>
+  );
+}
+
 /** Plinthes au pied des murs (latéraux et fond). */
 function Skirting({ layout, color }: { layout: RoomLayout; color: string }) {
   const frame = frameOf(layout);
@@ -109,7 +169,11 @@ export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTh
       {layout.walls.map((box, index) => (
         <Slab key={index} box={box} y0={0} y1={WALL_H} spec={theme.walls} />
       ))}
-      <Slab box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} spec={theme.ceiling} />
+      {theme.starVault ? (
+        <StarVault layout={layout} />
+      ) : (
+        <Slab box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} spec={theme.ceiling} />
+      )}
       {theme.skirting && <Skirting layout={layout} color={theme.skirting} />}
       {theme.ceilingPanels && <CeilingPanels layout={layout} />}
       {lamps.map((p, i) => (

@@ -14,7 +14,12 @@ import { WALL_H, WALL_T, faceYaw, type Box, type RoomLayout, type Vec2 } from ".
  * v vers le fond (0 à la porte).
  */
 
-export type DecorZone = "wall" | "back" | "backTop";
+/**
+ * wall : contre un mur latéral, entre les œuvres. back : contre le mur du fond.
+ * backTop : en hauteur, au centre du mur du fond. aerial : suspendu au-dessus
+ * de l'allée, plus haut que les murs (sous une voûte), hors de toute vue.
+ */
+export type DecorZone = "wall" | "back" | "backTop" | "aerial";
 
 export type DecorFootprint = {
   zone: DecorZone;
@@ -30,8 +35,8 @@ export type DecorPlacement = {
   z: number;
   /** Rotation Y : la face avant (+Z local) regarde la salle. */
   yaw: number;
-  /** Emprise au sol, pour les vérifications. */
-  box: Box;
+  /** Emprise au sol, pour les vérifications (null : objet suspendu). */
+  box: Box | null;
 };
 
 /** Distance de la face intérieure des murs à l'axe. */
@@ -131,6 +136,12 @@ export function placeDecor(layout: RoomLayout, items: DecorFootprint[]): (DecorP
   const order = items.map((item, index) => ({ item, index })).sort((a, b) => b.item.width - a.item.width);
 
   for (const { item, index } of order) {
+    if (item.zone === "aerial") {
+      // Au milieu de l'allée, au-dessus des murs : aucune vue ne passe par là.
+      const pos = at(frame, 0, layout.depth / 2);
+      result[index] = { x: pos.x, z: pos.z, yaw: faceYaw(frame.dir), box: null };
+      continue;
+    }
     if (item.zone === "backTop") {
       // Au-dessus de la borne de quiz, au centre du mur du fond.
       const v = backFace - item.depth / 2;
@@ -216,7 +227,7 @@ function checkClearance(layout: RoomLayout, placements: (DecorPlacement | null)[
   });
 
   for (const placement of placements) {
-    if (!placement) continue;
+    if (!placement?.box) continue;
     for (const zone of keepClear) {
       if (overlaps(placement.box, zone.box)) {
         console.warn(`Décor de la salle ${layout.room.id} : empiète sur ${zone.label}.`);

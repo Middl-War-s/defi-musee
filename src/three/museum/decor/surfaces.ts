@@ -88,6 +88,99 @@ export function patternTexture(pattern: SurfacePattern, width: number, length: n
   return texture;
 }
 
+/** Petit générateur pseudo-aléatoire déterministe (le ciel est le même à chaque visite). */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
+let stars: THREE.CanvasTexture | null = null;
+
+/**
+ * Ciel de planétarium : fond bleu nuit, voile de Voie lactée très léger et
+ * quelques centaines d'étoiles. 1024 px, répété sur la voûte (motif de 8 m).
+ */
+export function starTexture(): THREE.CanvasTexture {
+  if (stars) return stars;
+  const size = 1024;
+  const [element, ctx] = canvas(size);
+  const random = seeded(2046);
+  ctx.fillStyle = "#04060D";
+  ctx.fillRect(0, 0, size, size);
+  // Voile diffus, comme la Voie lactée vue d'un ciel sans lumière.
+  for (let i = 0; i < 5; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const r = 180 + random() * 260;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, i % 2 ? "rgba(90,110,170,0.10)" : "rgba(120,100,160,0.08)");
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, size, size);
+  }
+  for (let i = 0; i < 700; i += 1) {
+    const x = random() * size;
+    const y = random() * size;
+    const big = random() > 0.96;
+    const r = big ? 1.6 + random() * 1.2 : 0.5 + random() * 0.9;
+    const tint = random();
+    const color = tint > 0.9 ? "255,214,170" : tint > 0.8 ? "190,210,255" : "255,255,255";
+    ctx.fillStyle = `rgba(${color},${0.35 + random() * 0.65})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  stars = new THREE.CanvasTexture(element);
+  stars.colorSpace = THREE.SRGBColorSpace;
+  stars.wrapS = THREE.RepeatWrapping;
+  stars.wrapT = THREE.RepeatWrapping;
+  stars.anisotropy = 4;
+  return stars;
+}
+
+/** Clone du ciel, répété pour une surface de `width` × `height` mètres (motif de 8 m). */
+export function starTextureFor(width: number, height: number): THREE.Texture {
+  const texture = starTexture().clone();
+  texture.repeat.set(width / 8, height / 8);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+let gasGiant: THREE.CanvasTexture | null = null;
+
+/** Planète géante gazeuse : bandes ocre et crème, sans référence à une planète précise. */
+export function gasGiantTexture(): THREE.CanvasTexture {
+  if (gasGiant) return gasGiant;
+  const width = 512;
+  const height = 256;
+  const element = document.createElement("canvas");
+  element.width = width;
+  element.height = height;
+  const ctx = element.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D indisponible");
+  const random = seeded(7);
+  const palette = ["#E8D3A8", "#D9B47E", "#C9965E", "#EFE1C2", "#B98552", "#DCC08F"];
+  let y = 0;
+  while (y < height) {
+    const band = 6 + random() * 22;
+    ctx.fillStyle = palette[Math.floor(random() * palette.length)];
+    ctx.fillRect(0, y, width, band);
+    y += band;
+  }
+  ctx.globalAlpha = 0.25;
+  for (let i = 0; i < 40; i += 1) {
+    ctx.fillStyle = random() > 0.5 ? "#FFF4DC" : "#8E6238";
+    ctx.fillRect(0, random() * height, width, 1 + random() * 3);
+  }
+  ctx.globalAlpha = 1;
+  gasGiant = new THREE.CanvasTexture(element);
+  gasGiant.colorSpace = THREE.SRGBColorSpace;
+  return gasGiant;
+}
+
 /** Cliché d'imagerie médicale (radiographie du thorax ou coupe de scanner), dessiné en code. */
 const imaging = new Map<string, THREE.CanvasTexture>();
 
