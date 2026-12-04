@@ -8,12 +8,27 @@ import { ROOM_FACE, at, boxOf, frameOf } from "./placement";
 import { patternTexture, starTexture, starTextureFor } from "./surfaces";
 
 /** Pavé texturé : la texture se répète selon la taille réelle de la surface. */
-function Slab({ box, y0, y1, spec }: { box: Box; y0: number; y1: number; spec: SurfaceSpec }) {
+function Slab({
+  box,
+  y0,
+  y1,
+  spec,
+  vertical = false,
+}: {
+  box: Box;
+  y0: number;
+  y1: number;
+  spec: SurfaceSpec;
+  /** Mur : la texture suit la longueur et la hauteur (faces verticales). */
+  vertical?: boolean;
+}) {
   const width = box.maxX - box.minX;
   const length = box.maxZ - box.minZ;
+  const repeatU = vertical ? Math.max(width, length) : width;
+  const repeatV = vertical ? y1 - y0 : length;
   const map = useMemo(
-    () => (spec.pattern ? patternTexture(spec.pattern, width, length) : null),
-    [spec.pattern, width, length],
+    () => (spec.pattern ? patternTexture(spec.pattern, repeatU, repeatV) : null),
+    [spec.pattern, repeatU, repeatV],
   );
   return (
     <mesh position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}>
@@ -178,6 +193,43 @@ function CableTrays({ layout }: { layout: RoomLayout }) {
   );
 }
 
+const BEAM_STEP = 1.5;
+
+/**
+ * Verrière : le plafond devient un vitrage clair et lumineux (la lumière du
+ * jour), porté par des poutres de bois en travers et deux longerons.
+ */
+function GlassRoof({ layout }: { layout: RoomLayout }) {
+  const { door, depth } = layout;
+  const yaw = Math.atan2(door.dir.x, door.dir.z);
+  const m = useMemo(
+    () => ({
+      sky: new THREE.MeshBasicMaterial({ color: "#E4F0F4", toneMapped: false }),
+      wood: new THREE.MeshStandardMaterial({ color: "#B08A5E", roughness: 0.7 }),
+    }),
+    [],
+  );
+  const beams = Math.floor(depth / BEAM_STEP);
+  const width = 2 * ROOM_FACE;
+  return (
+    <group position={[door.origin.x, 0, door.origin.z]} rotation={[0, yaw, 0]}>
+      <mesh position={[0, WALL_H + 0.06, depth / 2]} rotation={[Math.PI / 2, 0, 0]} material={m.sky}>
+        <planeGeometry args={[width, depth]} />
+      </mesh>
+      {Array.from({ length: beams }, (_, i) => (
+        <mesh key={i} position={[0, WALL_H - 0.08, (i + 0.5) * BEAM_STEP]} material={m.wood}>
+          <boxGeometry args={[width, 0.16, 0.1]} />
+        </mesh>
+      ))}
+      {[-1.5, 1.5].map((x) => (
+        <mesh key={x} position={[x, WALL_H - 0.04, depth / 2]} material={m.wood}>
+          <boxGeometry args={[0.08, 0.08, depth]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /** Plinthes au pied des murs (latéraux et fond). */
 function Skirting({ layout, color }: { layout: RoomLayout; color: string }) {
   const frame = frameOf(layout);
@@ -220,16 +272,17 @@ export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTh
         spec={{ color: theme.runner.color, roughness: theme.runner.roughness }}
       />
       {layout.walls.map((box, index) => (
-        <Slab key={index} box={box} y0={0} y1={WALL_H} spec={theme.walls} />
+        <Slab key={index} box={box} y0={0} y1={WALL_H} spec={theme.walls} vertical />
       ))}
       {theme.starVault ? (
         <StarVault layout={layout} />
-      ) : (
+      ) : theme.glassRoof ? null : (
         <Slab box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} spec={theme.ceiling} />
       )}
       {theme.skirting && <Skirting layout={layout} color={theme.skirting} />}
       {theme.ceilingPanels && <CeilingPanels layout={layout} />}
       {theme.cableTrays && <CableTrays layout={layout} />}
+      {theme.glassRoof && <GlassRoof layout={layout} />}
       {lamps.map((p, i) => (
         <pointLight
           key={i}

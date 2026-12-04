@@ -10,7 +10,14 @@ import { GALLERY, mixHex } from "./gallery";
  */
 
 /** Motif dessiné en code (textures légères, sans fichier à charger). */
-export type SurfacePattern = "plain" | "vinyl" | "ceilingTiles" | "techTiles";
+export type SurfacePattern =
+  | "plain"
+  | "vinyl"
+  | "ceilingTiles"
+  | "techTiles"
+  | "woodPlanks"
+  | "stone"
+  | "curtain";
 
 export type SurfaceSpec = {
   color: string;
@@ -40,7 +47,11 @@ export type DecorKind =
   | "telescope"
   | "ringedPlanet"
   | "serverRack"
-  | "workstation";
+  | "workstation"
+  | "planter"
+  | "plant"
+  | "bench"
+  | "infoPanel";
 
 export type RoomTheme = {
   floor: SurfaceSpec;
@@ -56,6 +67,8 @@ export type RoomTheme = {
   starVault: boolean;
   /** Chemins de câbles suspendus sous le plafond, liseré lumineux à la couleur de la salle. */
   cableTrays: boolean;
+  /** Verrière : charpente de bois et vitrage clair qui laisse entrer le jour. */
+  glassRoof: boolean;
   lighting: RoomLighting;
   decor: DecorKind[];
 };
@@ -72,6 +85,7 @@ const gallery: ThemeBuilder = (room) => ({
   ceilingPanels: false,
   starVault: false,
   cableTrays: false,
+  glassRoof: false,
   lighting: { color: GALLERY.light, count: 1, intensity: 5, distance: 16, height: 3.4 },
   decor: [],
 });
@@ -90,6 +104,7 @@ const sante: ThemeBuilder = (room) => ({
   ceilingPanels: true,
   starVault: false,
   cableTrays: false,
+  glassRoof: false,
   lighting: { color: "#EAF3FF", count: 3, intensity: 3.2, distance: 11, height: 3.6 },
   decor: ["medicalSign", "sink", "vitrine", "lightbox", "lightbox", "vitrine", "ivStand", "ivStand"],
 });
@@ -108,6 +123,7 @@ const espace: ThemeBuilder = (room) => ({
   ceilingPanels: false,
   starVault: true,
   cableTrays: false,
+  glassRoof: false,
   lighting: { color: "#C9D4FF", count: 1, intensity: 3, distance: 14, height: 3.8 },
   decor: ["rocket", "telescope", "satellite", "satellite", "ringedPlanet"],
 });
@@ -127,12 +143,32 @@ const technologie: ThemeBuilder = (room) => ({
   ceilingPanels: false,
   starVault: false,
   cableTrays: true,
+  glassRoof: false,
   lighting: { color: "#DDE3FF", count: 2, intensity: 3.5, distance: 14, height: 3.5 },
   decor: ["workstation", "workstation", "serverRack", "serverRack", "serverRack", "serverRack"],
 });
 
+/**
+ * Environnement : une serre, ou un pavillon naturel. Bardage de bois clair,
+ * sol de pierre, verrière qui laisse entrer une lumière de jour douce,
+ * plantes en pots, arbres en bacs, bancs de bois et panneaux sobres.
+ */
+const environnement: ThemeBuilder = (room) => ({
+  floor: { color: "#B9B2A6", roughness: 0.85, pattern: "stone" },
+  walls: { color: "#D9C3A0", roughness: 0.8, pattern: "woodPlanks" },
+  ceiling: { color: "#E8EEF0", roughness: 0.9 },
+  runner: { color: mixHex(room.color, "#8E8678", 0.55), halfWidth: 0.7, roughness: 0.9 },
+  skirting: "#7A6146",
+  ceilingPanels: false,
+  starVault: false,
+  cableTrays: false,
+  glassRoof: true,
+  lighting: { color: "#FFF4DE", count: 3, intensity: 3.2, distance: 12, height: 3.6 },
+  decor: ["planter", "planter", "bench", "bench", "plant", "plant", "plant", "plant", "infoPanel", "infoPanel"],
+});
+
 /** Thèmes connus, par id de salle. Les autres salles gardent l'aspect galerie. */
-const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace, technologie };
+const THEMES: Partial<Record<string, ThemeBuilder>> = { sante, espace, technologie, environnement };
 
 export function roomTheme(room: Room): RoomTheme {
   return (THEMES[room.id] ?? gallery)(room);
