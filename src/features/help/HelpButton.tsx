@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, SyntheticEvent } from "react";
 import { getHelp } from "@/src/data";
+import Icon from "@/src/features/ui/Icon";
 import { useAnimatedClose } from "@/src/features/ui/useAnimatedClose";
 import "@/src/features/ui/effects.css";
 
@@ -104,7 +105,7 @@ function HelpTutorial({ onClose }: { onClose: () => void }) {
       onCancel={handleCancel}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className={`fx-modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-text/15 bg-surface/90 p-0 text-text backdrop:bg-bg/80 ${closing ? "fx-closing" : ""}`}
+      className={`fx-modal m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-text/15 bg-surface/90 p-0 text-text backdrop:bg-bg/80 ${closing ? "fx-closing" : ""}`}
     >
       <div className="flex flex-col gap-6 p-6 sm:p-8">
         {/* En-tête : position dans le tutoriel + « Passer ». */}
@@ -177,7 +178,7 @@ function HelpTutorial({ onClose }: { onClose: () => void }) {
             <span />
           ) : (
             <button type="button" onClick={() => goTo(index - 1)} className={ghostButton}>
-              <span aria-hidden="true">←</span> Précédent
+              <Icon name="arrow-left" className="size-4" /> Précédent
             </button>
           )}
           {isLast ? (
@@ -186,7 +187,7 @@ function HelpTutorial({ onClose }: { onClose: () => void }) {
             </button>
           ) : (
             <button type="button" onClick={() => goTo(index + 1)} ref={nextRef} className={primaryButton}>
-              Suivant <span aria-hidden="true">→</span>
+              Suivant <Icon name="arrow-right" className="size-4" />
             </button>
           )}
         </div>

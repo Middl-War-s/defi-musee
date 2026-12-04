@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { getQuizByRoom, getRoom } from "@/src/data";
+import Icon from "@/src/features/ui/Icon";
 import { useAnimatedClose } from "@/src/features/ui/useAnimatedClose";
 
 type Props = { roomId: string; onClose: () => void };
@@ -159,13 +160,13 @@ export default function RoomQuiz({ roomId, onClose }: Props) {
                 const isChosen = choiceIndex === selected;
 
                 let state = "border-text/15 hover:border-accent";
-                let mark = "";
+                let mark: "check" | "cross" | null = null;
                 if (answered && isAnswer) {
                   state = "border-accent2 bg-accent2/25 font-semibold";
-                  mark = "✓";
+                  mark = "check";
                 } else if (answered && isChosen) {
                   state = "border-muted text-muted line-through";
-                  mark = "✗";
+                  mark = "cross";
                 } else if (answered) {
                   state = "border-text/10 text-muted";
                 }
@@ -179,11 +180,7 @@ export default function RoomQuiz({ roomId, onClose }: Props) {
                       className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border bg-bg/85 px-4 py-2 text-left text-base transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default ${state}`}
                     >
                       <span>{choice}</span>
-                      {mark && (
-                        <span aria-hidden="true" className="text-lg">
-                          {mark}
-                        </span>
-                      )}
+                      {mark && <Icon name={mark} />}
                     </button>
                   </li>
                 );

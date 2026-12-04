@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { speak, stop } from "@/src/lib/guide";
 import { useGuideStore } from "@/src/stores/guide";
+import Icon from "@/src/features/ui/Icon";
 
 type Props = {
   /** Texte lu par le guide (et affiché en sous-titre). */
@@ -34,7 +35,7 @@ export default function ListenButton({ text, label, srDetail, className = "" }: 
       onClick={() => (speaking ? stop() : speak(text))}
       className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-accent bg-bg/85 px-5 text-base font-semibold text-accent transition-colors hover:bg-accent hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
     >
-      <span aria-hidden="true">{speaking ? "■" : "▶"}</span>
+      <Icon name={speaking ? "stop" : "play"} className="size-4" />
       {speaking ? "Arrêter" : label}
       {speaking ? (
         <span className="sr-only"> la lecture</span>

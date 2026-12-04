@@ -8,6 +8,7 @@ import RoomGuide from "@/src/features/guide/RoomGuide";
 import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
+import Icon from "@/src/features/ui/Icon";
 import MemoryImage from "@/src/features/ui/MemoryImage";
 import Starfield from "@/src/features/ui/Starfield";
 import ExhibitionCard from "./ExhibitionCard";
@@ -70,18 +71,19 @@ export default function RoomView({ roomId }: { roomId: string }) {
         />
 
         <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-28 pb-10 sm:px-8 sm:pb-14">
-          <Link
-            href="/liste"
-            className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
-          >
-            <span aria-hidden="true">←</span>
-            Retour au hall
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link
+              href="/liste"
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
+            >
+              <Icon name="arrow-left" className="size-4" />
+              Retour au hall
+            </Link>
+            <p className="text-base text-text/80 tabular-nums">
+              Salle {index + 1} sur {rooms.length}
+            </p>
+          </div>
 
-          <p className="font-display text-base tracking-[0.3em] text-muted uppercase">
-            Salle {String(index + 1).padStart(2, "0")} sur{" "}
-            {String(rooms.length).padStart(2, "0")}
-          </p>
           <h1
             className="font-display text-[clamp(3rem,12vw,8rem)] leading-[0.9] font-bold tracking-tight"
             style={{ color: room.color }}
@@ -94,12 +96,17 @@ export default function RoomView({ roomId }: { roomId: string }) {
 
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex w-full max-w-sm flex-col gap-2">
-              <p className="text-base">
-                <span className="font-semibold">
+              <p className="flex flex-wrap items-center gap-x-1 text-base">
+                <span className="font-semibold tabular-nums">
                   {count}/{total}
-                </span>{" "}
+                </span>
                 expositions découvertes
-                {complete && <span className="text-muted"> · salle ravivée ✓</span>}
+                {complete && (
+                  <span className="inline-flex items-center gap-1 text-muted">
+                    · salle ravivée
+                    <Icon name="check" className="size-4" style={{ color: room.color }} />
+                  </span>
+                )}
               </p>
               <div
                 role="progressbar"
@@ -120,10 +127,10 @@ export default function RoomView({ roomId }: { roomId: string }) {
             <button
               type="button"
               onClick={() => setQuizOpen(true)}
-              className={`fx-halo inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-7 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
+              className={`fx-cta inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-6 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
             >
               Quiz de la salle<span className="sr-only"> {room.name}</span>
-              <span aria-hidden="true">?</span>
+              <Icon name="arrow-right" className="size-4" />
             </button>
             )}
           </div>
@@ -178,10 +185,10 @@ export default function RoomView({ roomId }: { roomId: string }) {
           // Dernière salle : on termine la visite par l'écran récapitulatif.
           <Link
             href="/liste/bilan"
-            className={`flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent px-5 py-3 font-display text-lg font-semibold text-bg transition-colors hover:bg-accent/85 sm:justify-end ${focusRing}`}
+            className={`fx-cta flex min-h-14 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 font-display text-lg font-semibold text-bg transition-colors hover:bg-accent/85 sm:justify-end ${focusRing}`}
           >
             {getListe().finish}
-            <span aria-hidden="true">→</span>
+            <Icon name="arrow-right" />
           </Link>
         )}
       </nav>
@@ -214,10 +221,10 @@ function RoomNavLink({
         align === "end" ? "sm:items-end sm:text-right" : ""
       } ${focusRing}`}
     >
-      <span className="text-base text-muted">
-        {align === "start" && <span aria-hidden="true">← </span>}
+      <span className="inline-flex items-center gap-1.5 text-base text-muted">
+        {align === "start" && <Icon name="arrow-left" className="size-4" />}
         {label}
-        {align === "end" && <span aria-hidden="true"> →</span>}
+        {align === "end" && <Icon name="arrow-right" className="size-4" />}
       </span>
       {/* Gras : contraste suffisant pour toutes les couleurs de salle. */}
       <span className="font-display text-xl font-bold" style={{ color }}>

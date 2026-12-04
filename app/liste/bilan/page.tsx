@@ -15,6 +15,7 @@ import {
 import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
+import Icon from "@/src/features/ui/Icon";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import Starfield from "@/src/features/ui/Starfield";
 
@@ -42,7 +43,7 @@ export default function BilanPage() {
             href="/liste"
             className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-text/25 bg-bg/85 px-5 text-base text-text transition-colors hover:border-accent hover:text-accent ${focusRing}`}
           >
-            <span aria-hidden="true">←</span>
+            <Icon name="arrow-left" className="size-4" />
             Retour au hall
           </Link>
           <h1 className="font-display text-[clamp(2.5rem,8vw,4.5rem)] leading-[0.95] font-bold tracking-tight">
@@ -55,7 +56,7 @@ export default function BilanPage() {
           {/* Progression totale. */}
           <div className="flex max-w-md flex-col gap-2">
             <p className="flex items-baseline gap-2">
-              <span className="font-display text-4xl font-bold">
+              <span className="font-display text-4xl font-bold tabular-nums">
                 {hydrated ? count : "–"}
               </span>
               <span className="text-base text-muted">/ {total} souvenirs ravivés</span>
@@ -69,7 +70,7 @@ export default function BilanPage() {
               className="h-2 overflow-hidden rounded-full bg-text/15"
             >
               <div
-                className="h-full rounded-full bg-linear-to-r from-accent2 to-accent"
+                className="h-full rounded-full bg-accent"
                 style={{ width: `${(count / total) * 100}%` }}
               />
             </div>
@@ -87,7 +88,7 @@ export default function BilanPage() {
             return (
               <li
                 key={room.id}
-                className="flex flex-col gap-4 rounded-3xl border bg-surface/95 p-5 sm:p-6"
+                className="flex flex-col gap-4 rounded-2xl border bg-surface/95 p-5 sm:p-6"
                 style={{ borderColor: `color-mix(in oklab, ${room.color} 45%, transparent)` }}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -98,11 +99,11 @@ export default function BilanPage() {
                     {room.name}
                   </h2>
                   <p className="text-base">
-                    <span className="font-semibold">
+                    <span className="font-semibold tabular-nums">
                       {roomCount}/{exhibitions.length}
                     </span>{" "}
                     expositions découvertes
-                    {roomDone && <span className="text-muted"> · salle ravivée ✓</span>}
+                    {roomDone && <span className="text-muted"> · salle ravivée</span>}
                   </p>
                 </div>
 
@@ -130,9 +131,9 @@ export default function BilanPage() {
                     return (
                       <li
                         key={exhibition.id}
-                        className={`flex items-baseline gap-2 text-base ${done ? "text-text" : "text-muted"}`}
+                        className={`flex items-start gap-2 text-base ${done ? "text-text" : "text-muted"}`}
                       >
-                        <span aria-hidden="true">{done ? "✓" : "○"}</span>
+                        {done ? (<Icon name="check" className="mt-0.5 size-4" style={{ color: room.color }} />) : (<span aria-hidden="true" className="mt-1.5 ml-1 size-2 shrink-0 rounded-full border border-muted" />)}
                         <span>
                           {exhibition.title}
                           <span className="sr-only">
@@ -149,19 +150,18 @@ export default function BilanPage() {
                     <button
                       type="button"
                       onClick={() => setQuizRoomId(room.id)}
-                      className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-5 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
                     >
                       Quiz<span className="sr-only"> de la salle {room.name}</span>
-                      <span aria-hidden="true">?</span>
                     </button>
                   )}
                   <Link
                     href={nextId ? `/liste/${room.id}#expo-${nextId}` : `/liste/${room.id}`}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-accent px-5 text-base text-accent transition-colors hover:bg-accent hover:text-bg ${focusRing}`}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-accent px-4 text-base text-accent transition-colors hover:bg-accent hover:text-bg ${focusRing}`}
                   >
                     {roomDone ? "Revoir la salle" : "Continuer dans cette salle"}
                     <span className="sr-only"> {room.name}</span>
-                    <span aria-hidden="true">→</span>
+                    <Icon name="arrow-right" className="size-4" />
                   </Link>
                 </div>
               </li>

@@ -2,10 +2,11 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, SyntheticEvent } from "react";
-import { getArchiveLabel, getExhibition, getRoom } from "@/src/data";
+import { getArchiveNumber, getExhibition, getRoom } from "@/src/data";
 import { useIsSpeaking } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
 import GuideControls from "@/src/features/guide/GuideControls";
+import Icon from "@/src/features/ui/Icon";
 import MemoryImage from "@/src/features/ui/MemoryImage";
 import { useAnimatedClose } from "@/src/features/ui/useAnimatedClose";
 
@@ -78,6 +79,7 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
 
   const hasSource = exhibition.source.startsWith("http");
   const color = room?.color ?? "currentColor";
+  const archive = getArchiveNumber(exhibition.id);
 
   return (
     <dialog
@@ -156,9 +158,17 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
           <p className="sr-only">{exhibition.year}</p>
           {/* Numéro d'archive et état de conservation : ouvrir la fiche
               restaure le souvenir. */}
-          <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-base tracking-[0.2em] text-muted">
-            <span>{getArchiveLabel(exhibition.id)}</span>
-            <span className="tracking-normal text-text">✓ Souvenir restauré</span>
+          <p className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted tabular-nums">
+            <span>
+              Archive {archive.number}/{archive.total}
+            </span>
+            <span aria-hidden="true" className="text-text/30">
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1 text-text">
+              <Icon name="check" className="size-4" style={{ color }} />
+              Souvenir restauré
+            </span>
           </p>
           <h2 id={titleId} className="text-3xl leading-tight font-bold">
             {exhibition.title}
@@ -175,8 +185,8 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
           </div>
 
           <p
-            className={`mt-5 border-l-2 pl-4 text-base leading-relaxed transition-colors ${
-              summarySpoken ? "border-accent bg-accent/10 py-2" : "border-transparent"
+            className={`mt-5 -mx-3 rounded-lg px-3 py-2 text-base leading-relaxed transition-colors ${
+              summarySpoken ? "bg-accent/10" : ""
             }`}
           >
             {exhibition.summary}
@@ -198,7 +208,7 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
                 className="inline-flex min-h-11 items-center gap-2 text-base text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Source
-                <span aria-hidden="true">↗</span>
+                <Icon name="arrow-up-right" className="size-4" />
                 <span className="sr-only">(s&apos;ouvre dans un nouvel onglet)</span>
               </a>
             ) : (
