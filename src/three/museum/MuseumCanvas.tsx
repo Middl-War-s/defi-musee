@@ -11,7 +11,6 @@ import { MuseumLighting } from "./Lighting";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
-import { SurfacesProvider } from "./surfaces";
 import { usePointerCoarse } from "./support";
 import { palette } from "./theme";
 
@@ -134,20 +133,18 @@ export default function MuseumCanvas({
             <Suspense fallback={null}>
               {/* Carte d'environnement (HDRI d'un musée, CC0) : elle éclaire les matières par réflexion. */}
               <Environment files="/textures/hall/interieur-musee.hdr" background={false} environmentIntensity={0.4} />
-              <SurfacesProvider>
-                <Hall />
-                {museumLayout.rooms.map((layout) => (
-                  <Room
-                    key={layout.room.id}
-                    layout={layout}
-                    isDiscovered={isDiscovered}
-                    revivingId={revivingId}
-                    onOpenExhibition={onOpenExhibition}
-                    onOpenQuiz={onOpenQuiz}
-                    onOpenGuide={onOpenGuide}
-                  />
-                ))}
-              </SurfacesProvider>
+              <Hall />
+              {museumLayout.rooms.map((layout) => (
+                <Room
+                  key={layout.room.id}
+                  layout={layout}
+                  isDiscovered={isDiscovered}
+                  revivingId={revivingId}
+                  onOpenExhibition={onOpenExhibition}
+                  onOpenQuiz={onOpenQuiz}
+                  onOpenGuide={onOpenGuide}
+                />
+              ))}
               <Ready onReady={markReady} />
             </Suspense>
             <Navigator />
