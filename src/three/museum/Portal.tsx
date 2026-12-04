@@ -8,19 +8,22 @@ import { Block } from "./Block";
 import { FocusFrame } from "./FocusFrame";
 import { Plaque } from "./Plaque";
 import { registerTarget, useMuseumRuntime } from "./runtime";
+import { palette } from "./theme";
 import { tour } from "./tour";
 
 const VEIL_BASE = 0.12;
 const VEIL_SWING = 0.05;
 
 /**
- * Porte entre le hall et une salle : arche colorée, voile qui respire, et deux
- * plaques (le nom de la salle côté hall, « Retour au hall » côté salle). Le
+ * Porte entre le hall et une salle : encadrement de pierre dans l'épaisseur du
+ * mur, bande de couleur sous le linteau, voile qui respire, et deux plaques (le
+ * nom de la salle côté hall, « Retour au hall » côté salle). Le
  * voile se retire quand la porte s'ouvre ; le passage est géré par tour.ts.
  */
 export function Portal({ door }: { door: DoorLayout }) {
   const { room } = door;
   const { reduceMotion } = useMuseumRuntime();
+  const stone = palette().muted;
   const root = useRef<Group>(null);
   const veilMaterial = useRef<MeshBasicMaterial>(null);
   const veilMesh = useRef<Mesh>(null);
@@ -47,24 +50,19 @@ export function Portal({ door }: { door: DoorLayout }) {
 
   return (
     <group ref={root}>
+      {/* Encadrement de pierre, dans l'épaisseur du mur : la couleur reste sur la plaque. */}
       {door.pillars.map((box, index) => (
-        <Block
-          key={index}
-          box={box}
-          y1={PILLAR_HEIGHT}
-          color={room.color}
-          roughness={0.4}
-          emissive={room.color}
-          emissiveIntensity={0.6}
-        />
+        <Block key={index} box={box} y1={PILLAR_HEIGHT} color={stone} roughness={0.7} />
       ))}
+      <Block box={door.beam} y0={PILLAR_HEIGHT} y1={PILLAR_HEIGHT + 0.3} color={stone} roughness={0.7} />
+      {/* Une seule touche vive : la bande de la salle, juste sous le linteau. */}
       <Block
-        box={door.beam}
-        y0={PILLAR_HEIGHT}
-        y1={PILLAR_HEIGHT + 0.22}
+        box={door.inlay}
+        y0={PILLAR_HEIGHT - 0.06}
+        y1={PILLAR_HEIGHT}
         color={room.color}
         emissive={room.color}
-        emissiveIntensity={0.9}
+        emissiveIntensity={0.6}
       />
       <mesh
         ref={veilMesh}
