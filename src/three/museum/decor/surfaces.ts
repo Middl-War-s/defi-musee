@@ -65,11 +65,47 @@ function ceilingTiles(): PatternTexture {
   return { texture: new THREE.CanvasTexture(element), meters: 1.2 };
 }
 
+/** Faux plancher technique : dalles de 60 cm, joints sombres, perforations sur une dalle sur deux. */
+function techTiles(): PatternTexture {
+  const size = 512;
+  const [element, ctx] = canvas(size);
+  ctx.fillStyle = "#f0f0f0";
+  ctx.fillRect(0, 0, size, size);
+  speckle(ctx, size, 14, 19);
+  const step = size / 2;
+  ctx.fillStyle = "rgba(0,0,0,0.18)";
+  for (let ty = 0; ty < 2; ty += 1) {
+    for (let tx = 0; tx < 2; tx += 1) {
+      if ((tx + ty) % 2 === 0) {
+        for (let y = 24; y < step - 16; y += 14) {
+          for (let x = 24; x < step - 16; x += 14) {
+            ctx.beginPath();
+            ctx.arc(tx * step + x, ty * step + y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+  }
+  ctx.fillStyle = "rgba(20,22,26,0.7)";
+  for (let i = 0; i < 2; i += 1) {
+    ctx.fillRect(i * step, 0, 4, size);
+    ctx.fillRect(0, i * step, size, 4);
+  }
+  return { texture: new THREE.CanvasTexture(element), meters: 1.2 };
+}
+
+const MAKERS: Record<Exclude<SurfacePattern, "plain">, () => PatternTexture> = {
+  vinyl,
+  ceilingTiles,
+  techTiles,
+};
+
 function base(pattern: SurfacePattern): PatternTexture | null {
   if (pattern === "plain") return null;
   const cached = cache.get(pattern);
   if (cached) return cached;
-  const made = pattern === "vinyl" ? vinyl() : ceilingTiles();
+  const made = MAKERS[pattern]();
   made.texture.colorSpace = THREE.SRGBColorSpace;
   made.texture.wrapS = THREE.RepeatWrapping;
   made.texture.wrapT = THREE.RepeatWrapping;

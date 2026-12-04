@@ -125,6 +125,59 @@ function StarVault({ layout }: { layout: RoomLayout }) {
   );
 }
 
+const TRAY_U = 2.6;
+const TRAY_Y = WALL_H - 0.4;
+
+/**
+ * Deux chemins de câbles suspendus le long de la salle (au-dessus des points de
+ * vue, hors champ des œuvres), avec leurs câbles et un liseré lumineux dessous.
+ */
+function CableTrays({ layout }: { layout: RoomLayout }) {
+  const { door, depth } = layout;
+  const yaw = Math.atan2(door.dir.x, door.dir.z);
+  const accent = layout.room.color;
+  const m = useMemo(
+    () => ({
+      tray: new THREE.MeshStandardMaterial({ color: "#8A9099", roughness: 0.4, metalness: 0.8 }),
+      cable: new THREE.MeshStandardMaterial({ color: "#2B3140", roughness: 0.7 }),
+      cableBlue: new THREE.MeshStandardMaterial({ color: "#2F4A7A", roughness: 0.7 }),
+      glow: new THREE.MeshBasicMaterial({ color: accent, toneMapped: false }),
+    }),
+    [accent],
+  );
+  const length = depth - 0.6;
+  return (
+    <group position={[door.origin.x, 0, door.origin.z]} rotation={[0, yaw, 0]}>
+      {[-TRAY_U, TRAY_U].map((x) => (
+        <group key={x} position={[x, TRAY_Y, 0.3 + length / 2]}>
+          <mesh material={m.tray}>
+            <boxGeometry args={[0.36, 0.02, length]} />
+          </mesh>
+          {[-0.18, 0.18].map((dx) => (
+            <mesh key={dx} position={[dx, 0.05, 0]} material={m.tray}>
+              <boxGeometry args={[0.015, 0.1, length]} />
+            </mesh>
+          ))}
+          {[-0.08, 0, 0.08].map((dx, i) => (
+            <mesh key={dx} position={[dx, 0.045, 0]} rotation={[Math.PI / 2, 0, 0]} material={i === 1 ? m.cableBlue : m.cable}>
+              <cylinderGeometry args={[0.035, 0.035, length, 8]} />
+            </mesh>
+          ))}
+          <mesh position={[0, -0.015, 0]} material={m.glow}>
+            <boxGeometry args={[0.03, 0.008, length]} />
+          </mesh>
+          {/* Suspentes */}
+          {Array.from({ length: Math.floor(length / 3) + 1 }, (_, i) => (
+            <mesh key={i} position={[0, (WALL_H - TRAY_Y) / 2, -length / 2 + i * 3]} material={m.tray}>
+              <cylinderGeometry args={[0.008, 0.008, WALL_H - TRAY_Y, 6]} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 /** Plinthes au pied des murs (latéraux et fond). */
 function Skirting({ layout, color }: { layout: RoomLayout; color: string }) {
   const frame = frameOf(layout);
@@ -174,6 +227,7 @@ export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTh
       )}
       {theme.skirting && <Skirting layout={layout} color={theme.skirting} />}
       {theme.ceilingPanels && <CeilingPanels layout={layout} />}
+      {theme.cableTrays && <CableTrays layout={layout} />}
       {lamps.map((p, i) => (
         <pointLight
           key={i}
