@@ -4,11 +4,12 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Environment, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
-import { EYE_HEIGHT, museumLayout } from "./layout";
+import { EYE_HEIGHT } from "./layout";
 import { GuideVoice } from "./GuideVoice";
 import { Hall } from "./Hall";
 import { Navigator } from "./Navigator";
-import { Room } from "./Room";
+import { Rooms } from "./Rooms";
+import { SceneStart } from "./SceneStart";
 import { Waypoints } from "./Waypoints";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
 import { usePointerCoarse } from "./support";
@@ -119,17 +120,14 @@ export default function MuseumCanvas({
               {/* Carte d'environnement (HDRI d'un musée, CC0) : elle éclaire les matières par réflexion. */}
               <Environment files="/textures/hall/interieur-musee.hdr" background={false} environmentIntensity={0.4} />
               <Hall />
-              {museumLayout.rooms.map((layout) => (
-                <Room
-                  key={layout.room.id}
-                  layout={layout}
-                  isDiscovered={isDiscovered}
-                  revivingId={revivingId}
-                  onOpenExhibition={onOpenExhibition}
-                  onOpenQuiz={onOpenQuiz}
-                  onOpenGuide={onOpenGuide}
-                />
-              ))}
+              <Rooms
+                ready={sceneReady}
+                isDiscovered={isDiscovered}
+                revivingId={revivingId}
+                onOpenExhibition={onOpenExhibition}
+                onOpenQuiz={onOpenQuiz}
+                onOpenGuide={onOpenGuide}
+              />
               <Waypoints />
               <Ready onReady={markReady} />
             </Suspense>
@@ -138,28 +136,7 @@ export default function MuseumCanvas({
           </MuseumRuntimeContext.Provider>
         </Canvas>
       )}
-      {!sceneReady && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-bg"
-        >
-          <p className="font-display text-lg text-muted">Chargement du musée…</p>
-          <div
-            role="progressbar"
-            aria-label="Chargement du musée"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={shownProgress}
-            className="h-1 w-56 overflow-hidden rounded-full bg-surface"
-          >
-            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${shownProgress}%` }} />
-          </div>
-          <p aria-hidden="true" className="font-display text-sm text-muted tabular-nums">
-            {shownProgress} %
-          </p>
-        </div>
-      )}
+      {!sceneReady && <SceneStart progress={shownProgress} />}
     </div>
   );
 }

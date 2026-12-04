@@ -17,6 +17,7 @@ import { startGuidedTour } from "@/src/three/museum/guidedTour";
 import { tour } from "@/src/three/museum/tour";
 import GuideMenu from "./GuideMenu";
 import MuseumHud from "./MuseumHud";
+import { SceneStart } from "@/src/three/museum/SceneStart";
 
 const NOTICE_NO_WEBGL =
   "La visite 3D n'est pas disponible sur cet appareil. Toutes les expositions sont ici, dans la version sans 3D.";
@@ -28,7 +29,8 @@ const NOTICE_LOST =
 // La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
 const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
   ssr: false,
-  loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
+  // Écran de démarrage HTML/CSS : visible dès le premier rendu, avant le code 3D.
+  loading: () => <SceneStart />,
 });
 
 const navLink =
@@ -84,6 +86,8 @@ export default function MuseumExperience() {
   return (
     <>
       <div className="fixed inset-0 overflow-hidden bg-bg">
+        {/* Premier rendu (HTML du serveur) : l'écran de démarrage est là avant même le code 3D. */}
+        {!ready && <SceneStart />}
         {/* La scène ne démarre qu'une fois le mode 3D confirmé. */}
         {show3D && (
           <>

@@ -11,7 +11,6 @@ import { GALLERY, mixHex } from "./gallery";
 import { Guide } from "./Guide";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
-import { Portal } from "./Portal";
 import { registerTarget } from "./runtime";
 
 type Props = {
@@ -45,13 +44,6 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
         <Wall key={index} box={box} color={GALLERY.wall} />
       ))}
       <Block box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} color={GALLERY.ceiling} roughness={0.9} />
-      <pointLight
-        position={[layout.light.x, 3.4, layout.light.z]}
-        color={GALLERY.light}
-        intensity={5}
-        distance={16}
-        decay={2}
-      />
       {layout.slots.map((slot) => (
         <Exhibit
           key={slot.exhibition.id}
@@ -66,7 +58,6 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
         <QuizConsole room={room} station={layout.console} onOpenQuiz={onOpenQuiz} />
       )}
       <Guide room={room} slot={layout.guide} onOpen={onOpenGuide} />
-      <Portal door={layout.door} />
     </group>
   );
 }
