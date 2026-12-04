@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
+import { GuideVoice } from "./GuideVoice";
 import { Hall } from "./Hall";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
@@ -17,6 +18,7 @@ type Props = {
   revivingId: string | null;
   onOpenExhibition: (id: string) => void;
   onOpenQuiz: (roomId: string) => void;
+  onOpenGuide: (roomId: string) => void;
   onWebGLLost: () => void;
 };
 
@@ -42,6 +44,7 @@ export default function MuseumCanvas({
   revivingId,
   onOpenExhibition,
   onOpenQuiz,
+  onOpenGuide,
   onWebGLLost,
 }: Props) {
   const coarse = usePointerCoarse();
@@ -111,11 +114,13 @@ export default function MuseumCanvas({
                   revivingId={revivingId}
                   onOpenExhibition={onOpenExhibition}
                   onOpenQuiz={onOpenQuiz}
+                  onOpenGuide={onOpenGuide}
                 />
               ))}
               <Ready onReady={markReady} />
             </Suspense>
             <Navigator />
+            <GuideVoice />
           </MuseumRuntimeContext.Provider>
         </Canvas>
       )}

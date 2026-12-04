@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useGuideStore } from "@/src/stores/guide";
 import { useMuseumHud } from "./hudStore";
 import { actionOf, input } from "./input";
 import { museumTargets, useMuseumRuntime, type Target } from "./runtime";
@@ -236,6 +237,11 @@ export function Navigator() {
           if (event.key === "?") {
             event.preventDefault();
             tour.toggleKeys();
+          } else if (event.code === "KeyM" || event.key.toLowerCase() === "m") {
+            // M : couper ou rétablir la voix du guide (raccourci, le bouton reste à l'écran).
+            event.preventDefault();
+            const guide = useGuideStore.getState();
+            guide.setMuted(!guide.muted);
           }
       }
     };

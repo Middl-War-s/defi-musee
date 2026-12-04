@@ -6,6 +6,8 @@ import { input, type Action } from "@/src/three/museum/input";
 import { usePointerCoarse } from "@/src/three/museum/support";
 import { tour, useTour } from "@/src/three/museum/tour";
 import { HALL_ID } from "@/src/three/museum/views";
+import { guideFirstHint } from "@/src/data/guide";
+import { useGuideStore } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
 import type { TargetKind } from "@/src/three/museum/runtime";
 import Joystick, { capture } from "./Joystick";
@@ -16,6 +18,8 @@ type Current = { id: string; label: string; kind: TargetKind };
 /** Le verbe de la pastille dépend de ce qu'on vise. */
 function verbFor(current: Current, seen: string[], inHall: boolean): string {
   switch (current.kind) {
+    case "guide":
+      return "Parler au guide";
     case "quiz":
       return "Lancer le quiz";
     case "door":
@@ -39,6 +43,7 @@ const KEYS: { keys: string; text: string }[] = [
   { keys: "Entrée, Espace ou E", text: "Ouvrir ce qui est visé" },
   { keys: "Clic", text: "S'approcher, ou ouvrir si l'on est près" },
   { keys: "Échap", text: "Fermer la fiche, puis ouvrir le menu" },
+  { keys: "M", text: "Couper ou rétablir la voix du guide" },
   { keys: "H ou ?", text: "Afficher ou masquer cette aide" },
 ];
 
@@ -63,6 +68,10 @@ export default function MuseumHud() {
   const pointerLocked = useTour((state) => state.pointerLocked);
   const seen = usePassport((state) => state.seen);
   const coarse = usePointerCoarse();
+  const guideHintSeen = useMuseumHud((state) => state.guideHintSeen);
+  // Pendant que le guide parle, ses sous-titres occupent le bas de l'écran :
+  // la pastille et les boutons remontent au-dessus.
+  const guideSpeaking = useGuideStore((state) => state.subtitle !== null);
 
   const current: Current | null = hover ?? focus;
 
@@ -101,7 +110,9 @@ export default function MuseumHud() {
               : "Flèches pour marcher, glisser pour regarder, Entrée pour ouvrir"}
           </p>
           {!coarse && (
-            <p className="text-sm text-muted">Tab : œuvre suivante · Échap : menu · H : toutes les touches</p>
+            <p className="text-sm text-muted">
+              Tab : œuvre suivante · Échap : menu · M : voix du guide · H : toutes les touches
+            </p>
           )}
           <button type="button" onClick={() => backToScene(() => tour.dismissHelp())} className={primaryButton}>
             Compris
@@ -140,7 +151,9 @@ export default function MuseumHud() {
 
       {/* Sur tactile, au-dessus du joystick. */}
       <div
-        className={`absolute inset-x-0 mx-auto w-[min(90vw,34rem)] text-center ${coarse ? "bottom-60" : "bottom-24"}`}
+        className={`absolute inset-x-0 mx-auto w-[min(90vw,34rem)] text-center transition-[bottom] duration-200 motion-reduce:transition-none ${
+          guideSpeaking ? "bottom-[28rem] sm:bottom-60" : coarse ? "bottom-60" : "bottom-24"
+        }`}
         aria-live="polite"
       >
         {current ? (
@@ -148,8 +161,15 @@ export default function MuseumHud() {
             <span className="text-muted">{verbFor(current, seen, spaceId === HALL_ID)} : </span>
             <strong className="font-semibold">{current.label}</strong>
             <span className="block text-sm text-muted">
-              {coarse ? "Touchez pour ouvrir" : "Entrée, E ou clic pour ouvrir"}
+              {current.kind === "guide"
+                ? "Entrée, E ou clic : écouter le guide et ouvrir son menu"
+                : coarse
+                  ? "Touchez pour ouvrir"
+                  : "Entrée, E ou clic pour ouvrir"}
             </span>
+            {current.kind === "guide" && !guideHintSeen && (
+              <span className="block text-sm text-accent">{guideFirstHint}</span>
+            )}
           </p>
         ) : (
           <p
@@ -164,7 +184,9 @@ export default function MuseumHud() {
 
       <nav
         aria-label="Déplacements dans le musée"
-        className="pointer-events-auto absolute inset-x-0 bottom-4 mx-auto flex w-fit gap-2"
+        className={`pointer-events-auto absolute inset-x-0 mx-auto flex w-fit gap-2 transition-[bottom] duration-200 motion-reduce:transition-none ${
+          guideSpeaking ? "bottom-96 sm:bottom-44" : "bottom-4"
+        }`}
       >
         {!coarse && (
           <>

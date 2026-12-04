@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { Object3D } from "three";
 
-export type TargetKind = "exhibit" | "quiz" | "door" | "point";
+export type TargetKind = "exhibit" | "quiz" | "door" | "point" | "guide";
 
 /** Un élément de la scène qu'on peut viser, cibler au clavier ou ouvrir. */
 export type Target = {

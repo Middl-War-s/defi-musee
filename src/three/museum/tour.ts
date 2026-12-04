@@ -86,7 +86,10 @@ const HELP_KEY = "musee-aide-vue";
 /** Obstacles ronds contournés par la marche automatique (centre, rayon). */
 const DETOURS: { c: Vec2; r: number }[] = [
   { c: { x: 0, z: 0 }, r: 2.2 },
-  ...museumLayout.rooms.flatMap((room) => (room.console ? [{ c: room.console.center, r: 1.2 }] : [])),
+  ...museumLayout.rooms.flatMap((room) => [
+    { c: room.guide.pos, r: 0.8 },
+    ...(room.console ? [{ c: room.console.center, r: 1.2 }] : []),
+  ]),
 ];
 
 type Auto = {

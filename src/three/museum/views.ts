@@ -10,6 +10,14 @@ import { PANEL, lookYaw, museumLayout, type RoomLayout, type Vec2 } from "./layo
 export const HALL_ID = "hall";
 export const HALL_OVERVIEW_ID = "stop:hall";
 
+/** Identifiant de la cible « guide » d'une salle (voir Guide.tsx). */
+export const guideTargetId = (roomId: string): string => `guide:${roomId}`;
+/** Point de vue de l'entrée d'une salle : d'où le guide se voit. */
+export const entryStopId = (roomId: string): string => `stop:entry:${roomId}`;
+/** Point de vue d'une œuvre, et point de vue de la porte d'une salle (dans le hall). */
+export const exhibitStopId = (exhibitionId: string): string => `stop:${exhibitionId}`;
+export const doorStopId = (roomId: string): string => `stop:door:${roomId}`;
+
 const HALL_VIEW_Z = 5; // point de vue du hall, au sud, face à la Terre
 const DOOR_VIEW_DISTANCE = 5.5; // à 5,5 m de la porte, dans le hall
 const ENTRY_DISTANCE = 2.5; // à 2,5 m de la porte, à l'entrée de la salle
@@ -25,7 +33,7 @@ export type Stop = {
   id: string;
   spaceId: string;
   kind: StopKind;
-  /** Nom de la cible visée (salle, œuvre, quiz). */
+  /** Nom de la cible visée (salle, œuvre, quiz, guide). */
   label: string;
   /** Identifiant de la cible visée (voir runtime.ts), ou null. */
   focus: string | null;
@@ -54,7 +62,7 @@ const viewAt = (point: Vec2, yaw: number): Viewpoint => ({ x: point.x, z: point.
 
 function roomSpace(layout: RoomLayout): Space {
   const { room, door, slots, console: station } = layout;
-  const entryId = `stop:entry:${room.id}`;
+  const entryId = entryStopId(room.id);
   const doorId = `stop:door:${room.id}`;
 
   const stops: Stop[] = [
@@ -62,8 +70,9 @@ function roomSpace(layout: RoomLayout): Space {
       id: entryId,
       spaceId: room.id,
       kind: "entry",
-      label: room.name,
-      focus: null,
+      // Le guide de la salle se vise depuis l'entrée : Tab, puis Entrée, l'ouvrent.
+      label: room.guideName,
+      focus: guideTargetId(room.id),
       eye: viewAt(shift(door.origin, door.dir, ENTRY_DISTANCE), lookYaw(door.dir)),
       near: null,
       link: doorId,
@@ -128,7 +137,7 @@ function hallSpace(): Space {
   const doors = museumLayout.doors.map((door): Stop => {
     const roomId = door.room.id;
     return {
-      id: `stop:door:${roomId}`,
+      id: doorStopId(roomId),
       spaceId: HALL_ID,
       kind: "door",
       label: `Salle ${door.room.name}`,
@@ -164,7 +173,7 @@ export function spaceOf(id: string): Space | undefined {
 
 // ── Cibles ─────────────────────────────────────────────────────────
 
-export type FocusKind = "exhibit" | "quiz" | "door";
+export type FocusKind = "exhibit" | "quiz" | "door" | "guide";
 
 /** Ce qu'on peut viser dans un espace : son centre, et le point de vue d'où on le regarde. */
 export type FocusTarget = {
@@ -177,14 +186,23 @@ export type FocusTarget = {
 
 const DOOR_TARGET_Y = 1.5;
 const QUIZ_TARGET_Y = 1.5;
+const GUIDE_TARGET_Y = 1.4;
 
 function roomTargets(layout: RoomLayout): FocusTarget[] {
   const { room, door } = layout;
   const space = spaceOf(room.id);
   const targets: FocusTarget[] = [];
-  // Même ordre que les points de vue : mur gauche, borne de quiz, mur droit.
+  // Même ordre que les points de vue : guide, mur gauche, borne de quiz, mur droit.
   for (const stop of space?.stops ?? []) {
-    if (stop.kind === "exhibit" && stop.focus) {
+    if (stop.kind === "entry" && stop.focus) {
+      targets.push({
+        id: stop.focus,
+        kind: "guide",
+        label: stop.label,
+        point: { x: layout.guide.pos.x, y: GUIDE_TARGET_Y, z: layout.guide.pos.z },
+        stopId: stop.id,
+      });
+    } else if (stop.kind === "exhibit" && stop.focus) {
       const slot = layout.slots.find((item) => item.exhibition.id === stop.focus);
       if (!slot) continue;
       targets.push({
