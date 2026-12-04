@@ -410,7 +410,7 @@ export const exhibitions: Exhibition[] = [
     },
   },
 
-  // ── Ajouts : faits vérifiés 2006-2026 (images en phase 2) ───────
+  // ── Ajouts : faits vérifiés 2006-2026 ───────────────────────────
   // Environnement
   {
     id: "amendement-kigali",
@@ -424,6 +424,15 @@ export const exhibitions: Exhibition[] = [
       "Appliqué pleinement, il pourrait éviter jusqu'à 0,4 °C de réchauffement d'ici la fin du siècle.",
     source:
       "https://www.unep.org/news-and-stories/press-release/world-takes-stand-against-powerful-greenhouse-gases-implementation",
+    image: "/images/expositions/amendement-kigali.webp",
+    imageAlt:
+      "Climatiseurs accrochés sous les fenêtres d'un immeuble de Hong Kong, entre du linge qui sèche",
+    imageCredit: {
+      author: "Wilfredo Rodríguez (Wilfredor)",
+      license: "CC0 1.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Building_Facade_in_Hong_Kong.jpg",
+    },
   },
   {
     id: "droit-environnement-sain",
@@ -436,6 +445,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Ce texte n'oblige pas les États, mais il leur donne une référence commune pour protéger ce droit dans leurs lois.",
     source: "https://digitallibrary.un.org/record/3983329",
+    image: "/images/expositions/droit-environnement-sain.webp",
+    imageAlt:
+      "La salle de l'Assemblée générale des Nations unies à New York, vue en grand angle",
+    imageCredit: {
+      author: "Basil D Soufi",
+      license: "CC BY-SA 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:United_Nations_General_Assembly_Hall_(2).jpg",
+    },
   },
   {
     id: "renouvelables-charbon",
@@ -449,6 +467,15 @@ export const exhibitions: Exhibition[] = [
       "Le charbon, la façon la plus polluante de produire de l'électricité, n'est plus la première source d'électricité de la planète.",
     source:
       "https://ember-energy.org/latest-insights/global-electricity-mid-year-insights-2025/",
+    image: "/images/expositions/renouvelables-charbon.webp",
+    imageAlt:
+      "Une rangée de panneaux solaires au milieu des champs, vue d'en haut",
+    imageCredit: {
+      author: "Département de l'Agriculture des États-Unis (USDA)",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Photovoltaic_Panels_Reap_Solar_Energy_on_Farms_(20240809-USDA-RD-DCK-0329).jpg",
+    },
   },
 
   // Santé
@@ -463,6 +490,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Selon l'OMS, ces nouveaux antiviraux guérissent aujourd'hui plus de 95 % des personnes infectées par l'hépatite C.",
     source: "https://www.hiv.gov/blog/fda-approves-sovaldi-for-chronic-hepatitis-c",
+    image: "/images/expositions/hepatite-c.webp",
+    imageAlt:
+      "Un virus de l'hépatite C vu au microscope électronique, en fausses couleurs",
+    imageCredit: {
+      author: "NIAID et The Rockefeller University (M. T. Catanese, C. M. Rice)",
+      license: "CC BY 2.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:HepatitisC.jpg",
+    },
   },
   {
     id: "vaccin-ebola",
@@ -476,6 +512,15 @@ export const exhibitions: Exhibition[] = [
       "Une maladie très souvent mortelle dispose enfin d'un vaccin reconnu pour protéger les soignants et les proches des malades.",
     source:
       "https://www.who.int/news/item/12-11-2019-who-prequalifies-ebola-vaccine-paving-the-way-for-its-use-in-high-risk-countries",
+    image: "/images/expositions/vaccin-ebola.webp",
+    imageAlt:
+      "Le virus Ebola, long filament bleu enroulé, vu au microscope électronique",
+    imageCredit: {
+      author: "CDC/Cynthia Goldsmith",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Ebola_virus_virion.jpg",
+    },
   },
   {
     id: "lenacapavir",
@@ -489,6 +534,15 @@ export const exhibitions: Exhibition[] = [
       "Moins de prises, c'est une protection plus simple à suivre pour les personnes les plus exposées au virus.",
     source:
       "https://www.who.int/news/item/14-07-2025-who-recommends-injectable-lenacapavir-for-hiv-prevention",
+    image: "/images/expositions/lenacapavir.webp",
+    imageAlt:
+      "Des particules du VIH (en vert) à la surface d'un globule blanc, au microscope électronique",
+    imageCredit: {
+      author: "CDC/C. Goldsmith, P. Feorino, E. L. Palmer, W. R. McManus",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:HIV-budding-Color.jpg",
+    },
   },
 
   // Technologie (dont l'intelligence artificielle)
@@ -503,6 +557,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Une démonstration marquante de l'apprentissage automatique, que la même équipe appliquera ensuite à la biologie avec AlphaFold.",
     source: "https://www.nature.com/articles/nature.2016.19575",
+    image: "/images/expositions/alphago.webp",
+    imageAlt:
+      "Des pierres noires et blanches posées sur un plateau de go en bois",
+    imageCredit: {
+      author: "Dietmar Rabich",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Go_--_2021_--_6732.jpg",
+    },
   },
   {
     id: "internet-moitie",
@@ -515,6 +578,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Internet devient l'outil de la majorité, mais les écarts restent forts : en Afrique, environ une personne sur quatre est alors en ligne.",
     source: "https://www.itu.int/en/mediacentre/Pages/2018-PR40.aspx",
+    image: "/images/expositions/internet-moitie.webp",
+    imageAlt:
+      "Un câble à fibre optique enroulé, dont l'extrémité brille d'une lumière rouge",
+    imageCredit: {
+      author: "Hustvedt",
+      license: "CC BY-SA 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Fiber_optic_illuminated.jpg",
+    },
   },
   {
     id: "reglement-ia",
@@ -527,6 +599,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Ses règles s'appliquent par étapes, la plupart à partir du 2 août 2026.",
     source: "https://commission.europa.eu/news/ai-act-enters-force-2024-08-01_en",
+    image: "/images/expositions/reglement-ia.webp",
+    imageAlt:
+      "L'hémicycle du Parlement européen à Strasbourg, vu depuis la tribune du public",
+    imageCredit: {
+      author: "Sebastian Wallroth",
+      license: "CC BY 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Hemicycle_of_the_European_Parliament,_Strasbourg_2023_001.jpg",
+    },
   },
 
   // Espace
@@ -542,6 +623,15 @@ export const exhibitions: Exhibition[] = [
       "Rosetta et Philae étudient de près ces vestiges de la naissance du système solaire.",
     source:
       "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Touchdown!_Rosetta_s_Philae_probe_lands_on_comet",
+    image: "/images/expositions/rosetta-philae.webp",
+    imageAlt:
+      "La comète 67P, rocher sombre à deux lobes, photographiée par la sonde Rosetta",
+    imageCredit: {
+      author: "ESA/Rosetta/NAVCAM",
+      license: "CC BY-SA 3.0 IGO",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Comet_67P_on_19_September_2014_NavCam_mosaic.jpg",
+    },
   },
   {
     id: "dart",
@@ -555,6 +645,15 @@ export const exhibitions: Exhibition[] = [
       "Pour la première fois, l'humanité prouve qu'elle peut modifier la trajectoire d'un astéroïde, une piste pour protéger un jour la Terre.",
     source:
       "https://www.nasa.gov/news-release/nasa-confirms-dart-mission-impact-changed-asteroids-motion-in-space/",
+    image: "/images/expositions/dart.webp",
+    imageAlt:
+      "L'astéroïde Dimorphos, couvert de rochers, dans la dernière image complète prise par DART avant l'impact",
+    imageCredit: {
+      author: "NASA/Johns Hopkins APL",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Last_image_showing_all_of_Dimorphos_by_DART.png",
+    },
   },
   {
     id: "chandrayaan-3",
@@ -568,6 +667,15 @@ export const exhibitions: Exhibition[] = [
       "Cette région intéresse les scientifiques, car elle pourrait abriter de la glace d'eau utile aux futures missions.",
     source:
       "https://www.aljazeera.com/news/2023/8/23/india-lands-chandrayaan-3-craft-on-moon-asserting-its-place-in-space-tech",
+    image: "/images/expositions/chandrayaan-3.webp",
+    imageAlt:
+      "Le sol lunaire criblé de cratères autour du site d'atterrissage de Chandrayaan-3, vu par la sonde LRO",
+    imageCredit: {
+      author: "NASA/GSFC/Arizona State University",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_LRO_imagery_of_Chandrayaan-3_Landing_Site.png",
+    },
   },
 
   // Culture et société : sport, cinéma, politique
@@ -583,6 +691,15 @@ export const exhibitions: Exhibition[] = [
       "C'est la plus forte amélioration du record du 100 mètres depuis l'arrivée du chronométrage électronique.",
     source:
       "https://worldathletics.org/news/news/bolt-again-958-world-record-in-berlin-updat",
+    image: "/images/expositions/record-100-metres.webp",
+    imageAlt:
+      "Le stade olympique de Berlin et sa piste bleue pendant les Championnats du monde d'athlétisme, le 16 août 2009",
+    imageCredit: {
+      author: "Tobi 87",
+      license: "CC BY 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Berliner_Olympiastadion_day.jpg",
+    },
   },
   {
     id: "objectifs-developpement-durable",
@@ -595,6 +712,15 @@ export const exhibitions: Exhibition[] = [
     impact:
       "Tous les pays partagent ainsi une même feuille de route jusqu'en 2030.",
     source: "https://news.un.org/en/story/2015/09/509732",
+    image: "/images/expositions/objectifs-developpement-durable.webp",
+    imageAlt:
+      "Les drapeaux des États membres devant le siège des Nations unies à New York",
+    imageCredit: {
+      author: "USAID",
+      license: "Domaine public",
+      source:
+        "https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_(5013024600).jpg",
+    },
   },
   {
     id: "parasite-oscars",
@@ -608,6 +734,15 @@ export const exhibitions: Exhibition[] = [
       "Une reconnaissance historique pour un cinéma venu d'ailleurs, salué par le public du monde entier.",
     source:
       "https://www.festival-cannes.com/en/press/press-releases/parasite-the-2019-palme-d-or-winner-triumphs-at-the-oscars-2020/",
+    image: "/images/expositions/parasite-oscars.webp",
+    imageAlt:
+      "Le réalisateur Bong Joon-ho (au centre, micro en main) répond au public après une projection de Parasite, en 2019",
+    imageCredit: {
+      author: "Jennifer 8. Lee",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Bong_Joon-ho_at_Parasite_Q%26A_Telluride_Film_Festival_2019.jpg",
+    },
   },
   {
     id: "jeux-paris-2024",
@@ -621,5 +756,14 @@ export const exhibitions: Exhibition[] = [
       "Une étape majeure vers l'égalité entre femmes et hommes dans le sport de haut niveau.",
     source:
       "https://olympics.com/en/news/paris-2024-first-games-to-achieve-full-gender-parity",
+    image: "/images/expositions/jeux-paris-2024.webp",
+    imageAlt:
+      "Les tribunes du Stade de France pendant les épreuves d'athlétisme des Jeux de Paris 2024",
+    imageCredit: {
+      author: "Pronoia",
+      license: "CC0 1.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Paris_2024_Summer_Olympics_-_Stade_de_France_(Preliminaries_Athletics).jpg",
+    },
   },
 ];
