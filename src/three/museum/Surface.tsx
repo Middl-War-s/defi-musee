@@ -51,6 +51,8 @@ export function Surface({ box, y0 = 0, y1 = HALL_H, finish, materials }: Props) 
     <mesh
       geometry={geometry}
       material={materials[finish]}
+      castShadow
+      receiveShadow
       position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}
     />
   );
