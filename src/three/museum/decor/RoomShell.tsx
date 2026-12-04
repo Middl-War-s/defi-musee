@@ -1,0 +1,127 @@
+"use client";
+
+import { useLayoutEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { WALL_H, WALL_T, type Box, type RoomLayout } from "../layout";
+import type { RoomTheme, SurfaceSpec } from "../roomTheme";
+import { ROOM_FACE, at, boxOf, frameOf } from "./placement";
+import { patternTexture } from "./surfaces";
+
+/** Pavé texturé : la texture se répète selon la taille réelle de la surface. */
+function Slab({ box, y0, y1, spec }: { box: Box; y0: number; y1: number; spec: SurfaceSpec }) {
+  const width = box.maxX - box.minX;
+  const length = box.maxZ - box.minZ;
+  const map = useMemo(
+    () => (spec.pattern ? patternTexture(spec.pattern, width, length) : null),
+    [spec.pattern, width, length],
+  );
+  return (
+    <mesh position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}>
+      <boxGeometry args={[width, y1 - y0, length]} />
+      <meshStandardMaterial
+        color={spec.color}
+        roughness={spec.roughness}
+        metalness={spec.metalness ?? 0}
+        map={map}
+      />
+    </mesh>
+  );
+}
+
+const PANEL_STEP = 2.4;
+const PANEL_U = 1.8;
+const panelGeometry = new THREE.BoxGeometry(0.6, 0.02, 1.2);
+const panelMaterial = new THREE.MeshBasicMaterial({ color: "#F5FAFF", toneMapped: false });
+
+/** Dalles lumineuses encastrées au plafond, de part et d'autre de l'axe (une seule instance GPU). */
+function CeilingPanels({ layout }: { layout: RoomLayout }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  const rows = Math.max(1, Math.floor((layout.depth - 1) / PANEL_STEP));
+  const count = rows * 2;
+
+  useLayoutEffect(() => {
+    if (!mesh.current) return;
+    const frame = frameOf(layout);
+    const matrix = new THREE.Matrix4();
+    const rotation = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      Math.atan2(frame.dir.x, frame.dir.z),
+    );
+    const scale = new THREE.Vector3(1, 1, 1);
+    let i = 0;
+    for (let row = 0; row < rows; row += 1) {
+      const v = (layout.depth - (rows - 1) * PANEL_STEP) / 2 + row * PANEL_STEP;
+      for (const u of [-PANEL_U, PANEL_U]) {
+        const p = at(frame, u, v);
+        // Le rectangle est long dans l'axe de la salle.
+        matrix.compose(new THREE.Vector3(p.x, WALL_H - 0.005, p.z), rotation, scale);
+        mesh.current.setMatrixAt(i, matrix);
+        i += 1;
+      }
+    }
+    mesh.current.instanceMatrix.needsUpdate = true;
+  }, [layout, rows]);
+
+  return <instancedMesh ref={mesh} args={[panelGeometry, panelMaterial, count]} />;
+}
+
+/** Plinthes au pied des murs (latéraux et fond). */
+function Skirting({ layout, color }: { layout: RoomLayout; color: string }) {
+  const frame = frameOf(layout);
+  const back = layout.depth - WALL_T / 2;
+  const t = 0.02;
+  const boxes = [
+    boxOf(frame, -ROOM_FACE, -ROOM_FACE + t, 0, back),
+    boxOf(frame, ROOM_FACE - t, ROOM_FACE, 0, back),
+    boxOf(frame, -ROOM_FACE, ROOM_FACE, back - t, back),
+  ];
+  return (
+    <>
+      {boxes.map((box, i) => (
+        <Slab key={i} box={box} y0={0} y1={0.12} spec={{ color, roughness: 0.5 }} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * L'enveloppe d'une salle selon son thème : sol, bande au sol, murs, plafond,
+ * plinthes, dalles lumineuses et lampes. Les volumes sont ceux du plan
+ * (layout.ts) : la navigation ne change pas.
+ */
+export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTheme }) {
+  const frame = frameOf(layout);
+  const runner = boxOf(frame, -theme.runner.halfWidth, theme.runner.halfWidth, 0, layout.depth);
+  // Une lampe d'ambiance par salle : les spots des œuvres viennent de Lighting.tsx,
+  // et chaque lumière en plus coûte sur tout l'écran.
+  const count = 1;
+  const lamps = Array.from({ length: count }, (_, i) => at(frame, 0, (layout.depth * (i + 0.5)) / count));
+
+  return (
+    <group>
+      <Slab box={layout.floor} y0={0} y1={0.02} spec={theme.floor} />
+      <Slab
+        box={runner}
+        y0={0.02}
+        y1={0.03}
+        spec={{ color: theme.runner.color, roughness: theme.runner.roughness }}
+      />
+      {layout.walls.map((box, index) => (
+        <Slab key={index} box={box} y0={0} y1={WALL_H} spec={theme.walls} />
+      ))}
+      <Slab box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} spec={theme.ceiling} />
+      {theme.skirting && <Skirting layout={layout} color={theme.skirting} />}
+      {theme.ceilingPanels && <CeilingPanels layout={layout} />}
+      {lamps.map((p, i) => (
+        <pointLight
+          key={i}
+          position={[p.x, theme.lighting.height, p.z]}
+          color={theme.lighting.color}
+          intensity={theme.lighting.intensity}
+          distance={theme.lighting.distance}
+          decay={2}
+        />
+      ))}
+    </group>
+  );
+}
