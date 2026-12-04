@@ -6,8 +6,11 @@ import type { Exhibition, Room } from "@/src/types";
  * Ce fichier ne fait que du calcul, sans three : la scène et les points de vue
  * (views.ts) s'appuient tous sur lui.
  *
- * - Le hall est un carré de 18 m de côté, avec la Terre au centre.
- * - Chaque salle s'ouvre sur un côté du hall (N, E, S, O) par une porte.
+ * - Le hall est un rectangle de 18 m de profondeur (nord-sud), avec la Terre
+ *   au centre. Sa longueur (est-ouest) grandit avec le nombre de salles.
+ * - Les salles s'ouvrent sur les murs nord et sud du hall, chacune par une
+ *   porte : d'abord au nord, puis au sud. Toutes les salles de getRooms() ont
+ *   leur place, quel que soit leur nombre.
  * - Une salle fait 9 m de large : les œuvres sont accrochées aux deux murs
  *   latéraux, chacune avec son cartel. La profondeur dépend du nombre
  *   d'œuvres.
@@ -20,7 +23,8 @@ export const WALL_T = 0.4;
 export const WALL_H = 4.2;
 export const DOOR_HALF = 1.6;
 export const PILLAR_HEIGHT = 3;
-export const EYE_HEIGHT = 1.6;
+/** Hauteur des yeux du visiteur. */
+export const EYE_HEIGHT = 1.65;
 export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
 /** Cadre en bois autour de chaque œuvre. */
 export const FRAME = { width: 0.05, depth: 0.05 };
@@ -37,8 +41,8 @@ const CONSOLE_INSET = 1.7; // la borne de quiz est à 1,7 m du mur du fond
 const PILLAR_WIDTH = 0.16;
 const RUNNER_HALF = 0.8; // largeur du tapis central (1,6 m)
 const FLOOR_VIEW = 0.8; // le point au sol de référence est à 0,8 m du mur
+const ROOM_PITCH = 2 * ROOM_HALF_WIDTH + WALL_T + 1.2; // deux portes voisines sont à 10,6 m
 
-export type Side = "N" | "E" | "S" | "W";
 export type Vec2 = { x: number; z: number };
 export type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
 /** Une position, et la direction vers laquelle la face avant est tournée. */
@@ -85,19 +89,12 @@ export type MuseumLayout = {
   hallPedestal: Box;
   rooms: RoomLayout[];
   doors: DoorLayout[];
+  /** Volumes que le visiteur ne traverse pas (murs, piliers, socles, bornes). */
+  colliders: Box[];
 };
 
 /** Repère d'un côté du hall : origine sur le mur, `dir` vers la salle, `lat` le long du mur. */
 type Frame = { origin: Vec2; dir: Vec2; lat: Vec2 };
-
-const SIDES: readonly Side[] = ["N", "E", "S", "W"];
-
-const FRAMES: Record<Side, Frame> = {
-  N: { origin: { x: 0, z: -HALL_HALF }, dir: { x: 0, z: -1 }, lat: { x: 1, z: 0 } },
-  E: { origin: { x: HALL_HALF, z: 0 }, dir: { x: 1, z: 0 }, lat: { x: 0, z: 1 } },
-  S: { origin: { x: 0, z: HALL_HALF }, dir: { x: 0, z: 1 }, lat: { x: -1, z: 0 } },
-  W: { origin: { x: -HALL_HALF, z: 0 }, dir: { x: -1, z: 0 }, lat: { x: 0, z: -1 } },
-};
 
 /** Point de coordonnées (u le long du mur, v vers la salle) dans le repère. */
 function at(frame: Frame, u: number, v: number): Vec2 {
@@ -195,46 +192,68 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
   };
 }
 
-function buildLayout(): MuseumLayout {
-  // Le plan a une salle par côté du hall. Les salles en trop (ex. « Culture
-  // et société ») restent visibles dans la version sans 3D, en attendant une
-  // nouvelle aile.
-  const allRooms = getRooms();
-  const rooms = allRooms.slice(0, SIDES.length);
-  if (allRooms.length > rooms.length) {
-    console.warn(
-      `Le plan 3D prévoit ${SIDES.length} salles au plus : ${allRooms
-        .slice(SIDES.length)
-        .map((room) => room.id)
-        .join(", ")} non affichée(s) en 3D.`,
-    );
+/** Positions des portes le long d'un mur du hall, centrées sur x = 0. */
+function doorOffsets(count: number): number[] {
+  return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * ROOM_PITCH);
+}
+
+/** Mur du hall le long de x (nord ou sud), percé d'une porte à chaque position. */
+function wallWithDoors(z: number, halfX: number, doors: number[]): Box[] {
+  const zs = { minZ: z - WALL_T / 2, maxZ: z + WALL_T / 2 };
+  const boxes: Box[] = [];
+  let from = -halfX - WALL_T / 2;
+  for (const x of doors) {
+    boxes.push({ minX: from, maxX: x - DOOR_HALF, ...zs });
+    from = x + DOOR_HALF;
   }
+  boxes.push({ minX: from, maxX: halfX + WALL_T / 2, ...zs });
+  return boxes;
+}
 
-  const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };
-  const hallWalls: Box[] = [];
-  const roomLayouts: RoomLayout[] = [];
+function buildLayout(): MuseumLayout {
+  // Toutes les salles de src/data, quel que soit leur nombre : d'abord le mur
+  // nord du hall (de gauche à droite), puis le mur sud.
+  const rooms = getRooms();
+  const northCount = Math.ceil(rooms.length / 2);
+  const north = doorOffsets(northCount);
+  const south = doorOffsets(rooms.length - northCount);
+  const halfX = Math.max(HALL_HALF, (northCount * ROOM_PITCH) / 2);
 
-  SIDES.forEach((side, index) => {
-    const frame = FRAMES[side];
-    const room = rooms[index];
-    if (!room) {
-      hallWalls.push(boxOf(frame, -HALL_HALF - WALL_T / 2, HALL_HALF + WALL_T / 2, -WALL_T / 2, WALL_T / 2));
-      return;
-    }
-    // Mur du hall, percé d'une porte de 3,2 m au centre.
-    hallWalls.push(
-      boxOf(frame, -HALL_HALF - WALL_T / 2, -DOOR_HALF, -WALL_T / 2, WALL_T / 2),
-      boxOf(frame, DOOR_HALF, HALL_HALF + WALL_T / 2, -WALL_T / 2, WALL_T / 2),
-    );
-    roomLayouts.push(buildRoom(room, frame));
+  const roomLayouts = rooms.map((room, index) => {
+    const onNorth = index < northCount;
+    const x = onNorth ? north[index] : south[index - northCount];
+    // `dir` va du hall vers la salle ; `lat` vers la droite de qui y entre.
+    const frame: Frame = onNorth
+      ? { origin: { x, z: -HALL_HALF }, dir: { x: 0, z: -1 }, lat: { x: 1, z: 0 } }
+      : { origin: { x, z: HALL_HALF }, dir: { x: 0, z: 1 }, lat: { x: -1, z: 0 } };
+    return buildRoom(room, frame);
   });
 
+  const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };
+  const hallWalls: Box[] = [
+    ...wallWithDoors(-HALL_HALF, halfX, north),
+    ...wallWithDoors(HALL_HALF, halfX, south),
+    { minX: -halfX - WALL_T / 2, maxX: -halfX + WALL_T / 2, minZ: -HALL_HALF, maxZ: HALL_HALF },
+    { minX: halfX - WALL_T / 2, maxX: halfX + WALL_T / 2, minZ: -HALL_HALF, maxZ: HALL_HALF },
+  ];
+
+  const colliders: Box[] = [
+    ...hallWalls,
+    hallPedestal,
+    ...roomLayouts.flatMap((layout) => [
+      ...layout.walls,
+      ...layout.door.pillars,
+      ...(layout.console ? [layout.console.box] : []),
+    ]),
+  ];
+
   return {
-    hallFloor: { minX: -HALL_HALF, maxX: HALL_HALF, minZ: -HALL_HALF, maxZ: HALL_HALF },
+    hallFloor: { minX: -halfX, maxX: halfX, minZ: -HALL_HALF, maxZ: HALL_HALF },
     hallWalls,
     hallPedestal,
     rooms: roomLayouts,
     doors: roomLayouts.map((layout) => layout.door),
+    colliders,
   };
 }
 

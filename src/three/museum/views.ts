@@ -1,8 +1,9 @@
-import { lookYaw, museumLayout, type RoomLayout, type Vec2 } from "./layout";
+import { PANEL, lookYaw, museumLayout, type RoomLayout, type Vec2 } from "./layout";
 
 /*
- * Points de vue du musée : là où le visiteur s'arrête, et ce qu'il regarde.
- * La visite ne se fait pas en marchant : on passe d'un point de vue à l'autre.
+ * Points de vue et cibles du musée. On s'y déplace librement ; les points de
+ * vue servent de destinations (clic sur une œuvre, Tab, visite guidée) et les
+ * cibles sont ce qu'on peut viser, focuser au clavier et ouvrir.
  * Ce module ne fait que du calcul, à partir du plan (layout.ts).
  */
 
@@ -159,4 +160,87 @@ export function findStop(id: string): { space: Space; index: number; stop: Stop 
 
 export function spaceOf(id: string): Space | undefined {
   return museumSpaces.find((space) => space.id === id);
+}
+
+// ── Cibles ─────────────────────────────────────────────────────────
+
+export type FocusKind = "exhibit" | "quiz" | "door";
+
+/** Ce qu'on peut viser dans un espace : son centre, et le point de vue d'où on le regarde. */
+export type FocusTarget = {
+  id: string;
+  kind: FocusKind;
+  label: string;
+  point: { x: number; y: number; z: number };
+  stopId: string;
+};
+
+const DOOR_TARGET_Y = 1.5;
+const QUIZ_TARGET_Y = 1.5;
+
+function roomTargets(layout: RoomLayout): FocusTarget[] {
+  const { room, door } = layout;
+  const space = spaceOf(room.id);
+  const targets: FocusTarget[] = [];
+  // Même ordre que les points de vue : mur gauche, borne de quiz, mur droit.
+  for (const stop of space?.stops ?? []) {
+    if (stop.kind === "exhibit" && stop.focus) {
+      const slot = layout.slots.find((item) => item.exhibition.id === stop.focus);
+      if (!slot) continue;
+      targets.push({
+        id: stop.focus,
+        kind: "exhibit",
+        label: stop.label,
+        point: { x: slot.panel.pos.x, y: PANEL.y, z: slot.panel.pos.z },
+        stopId: stop.id,
+      });
+    } else if (stop.kind === "quiz" && stop.focus && layout.console) {
+      const screen = layout.console.screen.pos;
+      targets.push({
+        id: stop.focus,
+        kind: "quiz",
+        label: stop.label,
+        point: { x: screen.x, y: QUIZ_TARGET_Y, z: screen.z },
+        stopId: stop.id,
+      });
+    }
+  }
+  targets.push({
+    id: `door:${room.id}`,
+    kind: "door",
+    label: "Hall du musée",
+    point: { x: door.origin.x, y: DOOR_TARGET_Y, z: door.origin.z },
+    stopId: `stop:entry:${room.id}`,
+  });
+  return targets;
+}
+
+function hallTargets(): FocusTarget[] {
+  return museumLayout.doors.map((door) => ({
+    id: `door:${door.room.id}`,
+    kind: "door",
+    label: `Salle ${door.room.name}`,
+    point: { x: door.origin.x, y: DOOR_TARGET_Y, z: door.origin.z },
+    stopId: `stop:door:${door.room.id}`,
+  }));
+}
+
+const targetsBySpace = new Map<string, FocusTarget[]>([
+  [HALL_ID, hallTargets()],
+  ...museumLayout.rooms.map((layout): [string, FocusTarget[]] => [layout.room.id, roomTargets(layout)]),
+]);
+
+/** Les cibles d'un espace, dans l'ordre de Tab. */
+export function targetsOf(spaceId: string): FocusTarget[] {
+  return targetsBySpace.get(spaceId) ?? [];
+}
+
+/** Points de passage d'une porte : côté hall et côté salle, à `distance` m du seuil. */
+export function doorSides(roomId: string, distance = 1.8): { hall: Vec2; room: Vec2 } | null {
+  const door = museumLayout.doors.find((item) => item.room.id === roomId);
+  if (!door) return null;
+  return {
+    hall: shift(door.origin, door.dir, -distance),
+    room: shift(door.origin, door.dir, distance),
+  };
 }

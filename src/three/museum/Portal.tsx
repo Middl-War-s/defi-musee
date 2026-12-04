@@ -16,7 +16,7 @@ const VEIL_SWING = 0.05;
 /**
  * Porte entre le hall et une salle : arche colorée, voile qui respire, et deux
  * plaques (le nom de la salle côté hall, « Retour au hall » côté salle). Le
- * voile se retire quand la porte s'ouvre ; le passage est géré par tour.ts.
+ * voile se retire quand le visiteur approche ; on la franchit en marchant.
  */
 export function Portal({ door }: { door: DoorLayout }) {
   const { room } = door;
@@ -32,7 +32,7 @@ export function Portal({ door }: { door: DoorLayout }) {
         label: `Salle ${room.name}`,
         kind: "door",
         stopId: `stop:door:${room.id}`,
-        activate: () => tour.activate(),
+        activate: () => tour.passDoor(room.id),
       }),
     [room.id, room.name],
   );
