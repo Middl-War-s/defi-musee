@@ -2,6 +2,7 @@
 
 import { useMuseumHud } from "@/src/three/museum/hudStore";
 import { tour, useTour } from "@/src/three/museum/tour";
+import { useGuideStore } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
 import type { TargetKind } from "@/src/three/museum/runtime";
 import "./museum.css";
@@ -46,6 +47,9 @@ export default function MuseumHud() {
   const fade = useTour((state) => state.fade);
   const helpVisible = useTour((state) => state.helpVisible);
   const seen = usePassport((state) => state.seen);
+  // Pendant que le guide parle, son bandeau de sous-titres occupe le bas de l'écran :
+  // la pastille et les boutons remontent au-dessus.
+  const guideSpeaking = useGuideStore((state) => state.subtitle !== null);
 
   const current: Current | null = hover ?? focus;
 
@@ -69,7 +73,8 @@ export default function MuseumHud() {
         >
           <p className="font-display text-lg font-semibold">Flèches pour changer de point de vue, Entrée pour ouvrir</p>
           <p className="text-sm text-muted">
-            Tab passe d&apos;une œuvre ou d&apos;une porte à l&apos;autre. Glissez pour regarder autour de vous.
+            Tab passe d&apos;une œuvre ou d&apos;une porte à l&apos;autre. M coupe ou rétablit la voix du guide. Glissez
+            pour regarder autour de vous.
           </p>
           <button
             type="button"
@@ -81,7 +86,11 @@ export default function MuseumHud() {
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-24 mx-auto w-[min(90vw,34rem)] text-center">
+      <div
+        className={`absolute inset-x-0 mx-auto w-[min(90vw,34rem)] text-center transition-[bottom] duration-200 motion-reduce:transition-none ${
+          guideSpeaking ? "bottom-[28rem] sm:bottom-60" : "bottom-24"
+        }`}
+      >
         {current ? (
           <p className="inline-block rounded-2xl bg-surface/95 px-5 py-2 text-base text-text">
             <span className="text-muted">{verbFor(current, seen)} : </span>
@@ -95,7 +104,9 @@ export default function MuseumHud() {
 
       <nav
         aria-label="Déplacements dans le musée"
-        className="pointer-events-auto absolute inset-x-0 bottom-4 mx-auto flex w-fit gap-2"
+        className={`pointer-events-auto absolute inset-x-0 mx-auto flex w-fit gap-2 transition-[bottom] duration-200 motion-reduce:transition-none ${
+          guideSpeaking ? "bottom-96 sm:bottom-44" : "bottom-4"
+        }`}
       >
         <NavButton label="Point de vue précédent" onClick={() => tour.prev()}>
           ←

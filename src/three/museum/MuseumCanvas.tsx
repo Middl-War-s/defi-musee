@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
+import { GuideVoice } from "./GuideVoice";
 import { Hall } from "./Hall";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
@@ -118,6 +119,7 @@ export default function MuseumCanvas({
               <Ready onReady={markReady} />
             </Suspense>
             <Navigator />
+            <GuideVoice />
           </MuseumRuntimeContext.Provider>
         </Canvas>
       )}
