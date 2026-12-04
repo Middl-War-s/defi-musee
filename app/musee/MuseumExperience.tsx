@@ -14,6 +14,7 @@ import { useEffectiveViewMode } from "@/src/features/viewmode/useCapabilities";
 import { useViewMode, useViewNotice } from "@/src/stores/viewMode";
 import { speakExhibitionOnce } from "@/src/three/museum/GuideVoice";
 import { tour } from "@/src/three/museum/tour";
+import GuideMenu from "./GuideMenu";
 import MuseumHud from "./MuseumHud";
 
 const NOTICE_NO_WEBGL =
@@ -42,6 +43,7 @@ export default function MuseumExperience() {
   const discovery = useDiscovery();
   const [exhibitionId, setExhibitionId] = useState<string | null>(null);
   const [quizRoomId, setQuizRoomId] = useState<string | null>(null);
+  const [guideRoomId, setGuideRoomId] = useState<string | null>(null);
 
   // Mode 3D / Simple (src/features/viewmode) : en mode simple ou sans WebGL,
   // on renvoie vers la version sans 3D avec un message clair.
@@ -62,6 +64,7 @@ export default function MuseumExperience() {
     setExhibitionId(id);
   }, []);
   const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
+  const openGuide = useCallback((roomId: string) => setGuideRoomId(roomId), []);
   const onWebGLLost = useCallback(() => {
     setNotice(NOTICE_LOST);
     router.replace("/liste");
@@ -84,6 +87,7 @@ export default function MuseumExperience() {
               revivingId={discovery.revivingId}
               onOpenExhibition={openExhibition}
               onOpenQuiz={openQuiz}
+              onOpenGuide={openGuide}
               onWebGLLost={onWebGLLost}
             />
             <MuseumHud />
@@ -106,6 +110,7 @@ export default function MuseumExperience() {
       {quizRoomId && (
         <RoomQuiz key={quizRoomId} roomId={quizRoomId} onClose={() => setQuizRoomId(null)} />
       )}
+      <GuideMenu roomId={guideRoomId} onClose={() => setGuideRoomId(null)} />
     </>
   );
 }
