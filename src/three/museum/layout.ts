@@ -67,6 +67,9 @@ export type DoorLayout = {
   roomLabel: Pose;
 };
 
+/** Place du guide de salle : `pos` au sol, `idle` la direction de repos (vers la porte). */
+export type GuideSlot = { pos: Vec2; idle: Vec2 };
+
 export type RoomLayout = {
   room: Room;
   depth: number;
@@ -76,6 +79,7 @@ export type RoomLayout = {
   light: Vec2;
   slots: ExhibitSlot[];
   console: ConsoleSlot | null;
+  guide: GuideSlot;
   door: DoorLayout;
 };
 
@@ -172,6 +176,10 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
     ],
     light: at(frame, 0, depth / 2),
     slots: exhibitions.map((exhibition, index) => exhibitSlot(frame, exhibition, index)),
+    // Côté droit, à 1,6 m de l'axe et 5 m de la porte : dans le champ de vue
+    // depuis le point d'entrée (2,5 m, face à la salle), hors du tapis (±0,8 m)
+    // et entre les rangées d'œuvres.
+    guide: { pos: at(frame, 1.6, 5), idle: opposite(frame.dir) },
     console: hasQuiz
       ? {
           box: boxOf(frame, -0.45, 0.45, consoleV - 0.3, consoleV + 0.3),
