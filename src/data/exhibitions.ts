@@ -766,4 +766,179 @@ export const exhibitions: Exhibition[] = [
         "https://commons.wikimedia.org/wiki/File:Paris_2024_Summer_Olympics_-_Stade_de_France_(Preliminaries_Athletics).jpg",
     },
   },
+
+  // ── Projections imaginées 2027-2046 ─────────────────────────────
+  // Ce ne sont PAS des faits : l'interface les signale toujours comme
+  // « Projection imaginée, pas un fait ». Le résumé raconte l'avenir imaginé ;
+  // `impact` donne la tendance réelle sur laquelle il s'appuie, et `source`
+  // la référence de cette tendance. Illustrations : SVG dessinés pour le musée
+  // (pas de crédit externe, l'interface affiche « Illustration imaginée »).
+
+  // Environnement
+  {
+    id: "aires-protegees-2030",
+    roomId: "environnement",
+    kind: "projection",
+    title: "30 % de la planète protégée",
+    year: 2030,
+    summary:
+      "Imaginons : en 2030, les pays tiennent la promesse de Kunming-Montréal. 30 % des terres et 30 % des océans sont protégés, des forêts tropicales jusqu'à la haute mer.",
+    impact:
+      "Tendance réelle : en 2024, les aires protégées couvrent 17,6 % des terres et 8,4 % des océans, selon le rapport Protected Planet. Pour atteindre 30 % en 2030, il faut encore protéger 12,4 % des terres et 21,6 % des océans.",
+    source:
+      "https://www.unep.org/news-and-stories/press-release/world-must-act-faster-protect-30-planet-2030",
+    image: "/images/projections/aires-protegees-2030.svg",
+    imageAlt:
+      "Illustration imaginée : un globe dont près d'un tiers des terres et des mers est entouré d'un tracé protecteur",
+  },
+  {
+    id: "ozone-retabli",
+    roomId: "environnement",
+    kind: "projection",
+    title: "La couche d'ozone guérie",
+    year: 2040,
+    summary:
+      "Imaginons : en 2040, la couche d'ozone retrouve, presque partout sur la planète, son épaisseur de 1980, d'avant l'apparition du trou. Les rayons ultraviolets dangereux sont de nouveau bien filtrés.",
+    impact:
+      "Tendance réelle : selon l'évaluation scientifique de l'ONU publiée en janvier 2023, si les règles actuelles sont maintenues, l'ozone retrouvera son niveau de 1980 vers 2040 dans la plupart du monde, vers 2045 au-dessus de l'Arctique et vers 2066 au-dessus de l'Antarctique.",
+    source:
+      "https://www.unep.org/news-and-stories/press-release/ozone-layer-recovery-track-helping-avoid-global-warming-05degc",
+    image: "/images/projections/ozone-retabli.svg",
+    imageAlt:
+      "Illustration imaginée : la Terre entourée d'une couche d'ozone continue qui renvoie les rayons du Soleil",
+  },
+
+  // Santé
+  {
+    id: "fin-sida",
+    roomId: "sante",
+    kind: "projection",
+    title: "Le sida n'est plus une menace",
+    year: 2035,
+    summary:
+      "Imaginons : en 2035, grâce aux traitements et aux injections de prévention, les nouvelles infections au VIH deviennent rares. Le sida cesse d'être une menace pour la santé publique mondiale.",
+    impact:
+      "Tendance réelle : selon l'ONUSIDA, il y a encore eu environ 1,3 million de nouvelles infections au VIH en 2023, et le monde n'est pas en voie de mettre fin au sida d'ici à 2030, l'objectif fixé.",
+    source:
+      "https://www.unaids.org/en/resources/presscentre/pressreleaseandstatementarchive/2024/july/20240722_global-aids-update",
+    image: "/images/projections/fin-sida.svg",
+    imageAlt:
+      "Illustration imaginée : un ruban de solidarité dont la courbe des nouvelles infections descend jusqu'à presque zéro",
+  },
+  {
+    id: "cancer-col",
+    roomId: "sante",
+    kind: "projection",
+    title: "Le cancer du col de l'utérus recule partout",
+    year: 2042,
+    summary:
+      "Imaginons : en 2042, grâce au vaccin contre les papillomavirus et au dépistage, de nombreux pays passent sous le seuil d'élimination fixé par l'OMS : moins de 4 cas pour 100 000 femmes.",
+    impact:
+      "Tendance réelle : en 2020, l'OMS a adopté une stratégie pour éliminer ce cancer, avec trois objectifs pour 2030 : 90 % des filles vaccinées avant 15 ans, 70 % des femmes dépistées et 90 % des malades soignées.",
+    source: "https://www.who.int/initiatives/cervical-cancer-elimination-initiative",
+    image: "/images/projections/cancer-col.svg",
+    imageAlt:
+      "Illustration imaginée : trois jauges remplies à 90, 70 et 90 %, à côté d'un bouclier",
+  },
+
+  // Technologie
+  {
+    id: "humanite-connectee",
+    roomId: "technologie",
+    kind: "projection",
+    title: "Toute l'humanité en ligne",
+    year: 2033,
+    summary:
+      "Imaginons : en 2033, les dernières grandes régions sans réseau sont raccordées. Presque chaque personne sur Terre peut accéder à Internet, à l'école, au travail ou chez elle.",
+    impact:
+      "Tendance réelle : selon l'Union internationale des télécommunications, environ 6 milliards de personnes utilisent Internet en 2025, soit trois sur quatre. Environ 2,2 milliards restent hors ligne, surtout dans les pays à faible revenu.",
+    source:
+      "https://www.itu.int/en/mediacentre/Pages/PR-2025-11-17-facts-and-figures.aspx",
+    image: "/images/projections/humanite-connectee.svg",
+    imageAlt:
+      "Illustration imaginée : un réseau de points lumineux relie tous les continents d'un globe",
+  },
+  {
+    id: "iter-fusion",
+    roomId: "technologie",
+    kind: "projection",
+    title: "ITER allume la fusion",
+    year: 2039,
+    summary:
+      "Imaginons : en 2039, le réacteur international ITER, construit en France, réussit ses premières réactions de fusion avec du deutérium et du tritium, le combustible envisagé pour de futures centrales.",
+    impact:
+      "Tendance réelle : selon le calendrier présenté par ITER en 2024, la recherche sur la machine doit commencer en 2034 et les essais avec du deutérium et du tritium en 2039, quatre ans plus tard que prévu auparavant.",
+    source:
+      "https://iter.org/sites/default/files/media/2024-07/baseline_press_conference_summary_july-2024_b.pdf",
+    image: "/images/projections/iter-fusion.svg",
+    imageAlt:
+      "Illustration imaginée : un anneau de plasma brillant à l'intérieur d'un réacteur en forme de tore",
+  },
+
+  // Espace
+  {
+    id: "apophis",
+    roomId: "espace",
+    kind: "projection",
+    title: "Apophis frôle la Terre",
+    year: 2029,
+    summary:
+      "Imaginons : le 13 avril 2029, des millions de personnes lèvent les yeux pour suivre à l'œil nu l'astéroïde Apophis, qui passe plus près de la Terre que certains satellites. Une sonde l'accompagne ensuite pour l'étudier de près.",
+    impact:
+      "Tendance réelle : la NASA a calculé qu'Apophis passera sans danger le 13 avril 2029, à environ 32 000 km de la surface de la Terre. La sonde OSIRIS-APEX doit ensuite l'étudier.",
+    source: "https://science.nasa.gov/solar-system/asteroids/apophis-facts/",
+    image: "/images/projections/apophis.svg",
+    imageAlt:
+      "Illustration imaginée : un astéroïde passe à l'intérieur de l'orbite de satellites, près de la Terre",
+  },
+  {
+    id: "terre-jumelle",
+    roomId: "espace",
+    kind: "projection",
+    title: "Le portrait d'une autre Terre",
+    year: 2046,
+    summary:
+      "Imaginons : en 2046, un télescope spatial photographie pour la première fois une petite planète rocheuse qui tourne autour d'une étoile semblable au Soleil, à une distance où l'eau pourrait rester liquide.",
+    impact:
+      "Tendance réelle : la NASA prépare l'Habitable Worlds Observatory, un télescope conçu pour photographier directement environ 25 planètes potentiellement habitables. Son lancement est envisagé dans les années 2040.",
+    source:
+      "https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/",
+    image: "/images/projections/terre-jumelle.svg",
+    imageAlt:
+      "Illustration imaginée : une étoile masquée par un télescope, et un petit point bleu qui tourne autour",
+  },
+
+  // Culture et société
+  {
+    id: "jo-afrique",
+    roomId: "societe",
+    kind: "projection",
+    title: "Les Jeux olympiques en Afrique",
+    year: 2036,
+    summary:
+      "Imaginons : en 2036, une ville africaine accueille pour la première fois les Jeux olympiques d'été. Athlètes et public du monde entier se retrouvent sur le continent.",
+    impact:
+      "Tendance réelle : du 31 octobre au 13 novembre 2026, Dakar, au Sénégal, a accueilli les Jeux olympiques de la jeunesse, le premier événement olympique organisé en Afrique.",
+    source:
+      "https://www.olympics.com/ioc/news/dakar-2026-youth-olympic-games-open-in-historic-first-for-africa",
+    image: "/images/projections/jo-afrique.svg",
+    imageAlt:
+      "Illustration imaginée : une piste d'athlétisme ovale vue d'en haut, posée sur la silhouette de l'Afrique",
+  },
+  {
+    id: "ecole-pour-tous",
+    roomId: "societe",
+    kind: "projection",
+    title: "Tous les enfants à l'école",
+    year: 2045,
+    summary:
+      "Imaginons : en 2045, pour la première fois, presque tous les enfants et adolescents du monde vont à l'école.",
+    impact:
+      "Tendance réelle : selon l'UNESCO, 272 millions d'enfants et de jeunes n'étaient pas scolarisés en 2023, un chiffre en hausse. L'objectif d'une éducation pour tous en 2030 paraît hors de portée.",
+    source:
+      "https://world-education-blog.org/2025/06/09/the-out-of-school-population-is-higher-than-previously-thought-and-rising/",
+    image: "/images/projections/ecole-pour-tous.svg",
+    imageAlt:
+      "Illustration imaginée : une rangée de pupitres tous occupés, sous un tableau",
+  },
 ];

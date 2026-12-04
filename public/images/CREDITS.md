@@ -51,6 +51,10 @@ Modifications de `alphafold.webp` : seul le panneau d de la figure a été conse
 
 Modifications de `jeux-paris-2024.webp` : recadrage sur les tribunes et le toit du stade, pour écarter l'écran géant et le marquage de la piste.
 
+## Projections imaginées (`projections/`)
+
+Les 10 illustrations SVG des projections 2027-2046 (`aires-protegees-2030.svg`, `ozone-retabli.svg`, `fin-sida.svg`, `cancer-col.svg`, `humanite-connectee.svg`, `iter-fusion.svg`, `apophis.svg`, `terre-jumelle.svg`, `jo-afrique.svg`, `ecole-pour-tous.svg`) ont été dessinées pour HUMANITY 2046. Elles ne reprennent aucune image existante. Sur le site, elles sont créditées « Illustration imaginée » et accompagnées de la mention « Projection imaginée, pas un fait ».
+
 ## Domaines (`salles/`)
 
 | Fichier | Sujet | Auteur | Licence | Source |

@@ -21,6 +21,8 @@ const paths = {
   // Losange : le passeport (souvenirs restaurés).
   diamond: <path d="m10 3 7 7-7 7-7-7Z" />,
   play: <path d="M6.5 4.5v11l9-5.5Z" />,
+  // Cercle en pointillés : une projection imaginée (pas un fait).
+  projection: <circle cx="10" cy="10" r="6.5" strokeDasharray="2.6 2.6" />,
   stop: <rect x="5" y="5" width="10" height="10" rx="1.5" />,
 } as const;
 
