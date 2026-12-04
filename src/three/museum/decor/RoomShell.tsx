@@ -257,10 +257,6 @@ function Skirting({ layout, color }: { layout: RoomLayout; color: string }) {
 export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTheme }) {
   const frame = frameOf(layout);
   const runner = boxOf(frame, -theme.runner.halfWidth, theme.runner.halfWidth, 0, layout.depth);
-  // Une lampe d'ambiance par salle : les spots des œuvres viennent de Lighting.tsx,
-  // et chaque lumière en plus coûte sur tout l'écran.
-  const count = 1;
-  const lamps = Array.from({ length: count }, (_, i) => at(frame, 0, (layout.depth * (i + 0.5)) / count));
 
   return (
     <group>
@@ -283,16 +279,6 @@ export function RoomShell({ layout, theme }: { layout: RoomLayout; theme: RoomTh
       {theme.ceilingPanels && <CeilingPanels layout={layout} />}
       {theme.cableTrays && <CableTrays layout={layout} />}
       {theme.glassRoof && <GlassRoof layout={layout} />}
-      {lamps.map((p, i) => (
-        <pointLight
-          key={i}
-          position={[p.x, theme.lighting.height, p.z]}
-          color={theme.lighting.color}
-          intensity={theme.lighting.intensity}
-          distance={theme.lighting.distance}
-          decay={2}
-        />
-      ))}
     </group>
   );
 }

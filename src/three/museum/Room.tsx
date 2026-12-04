@@ -16,7 +16,6 @@ import { GALLERY } from "./gallery";
 import { Guide } from "./Guide";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
-import { Portal } from "./Portal";
 import { registerTarget } from "./runtime";
 
 type Props = {
@@ -71,7 +70,6 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
         <QuizConsole room={room} station={layout.console} onOpenQuiz={onOpenQuiz} />
       )}
       <Guide room={room} slot={layout.guide} onOpen={onOpenGuide} />
-      <Portal door={layout.door} />
     </group>
   );
 }
