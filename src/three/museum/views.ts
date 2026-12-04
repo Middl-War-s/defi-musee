@@ -13,6 +13,9 @@ export const HALL_OVERVIEW_ID = "stop:hall";
 export const guideTargetId = (roomId: string): string => `guide:${roomId}`;
 /** Point de vue de l'entrée d'une salle : d'où le guide se voit. */
 export const entryStopId = (roomId: string): string => `stop:entry:${roomId}`;
+/** Point de vue d'une œuvre, et point de vue de la porte d'une salle (dans le hall). */
+export const exhibitStopId = (exhibitionId: string): string => `stop:${exhibitionId}`;
+export const doorStopId = (roomId: string): string => `stop:door:${roomId}`;
 
 const HALL_VIEW_Z = 5; // point de vue du hall, au sud, face à la Terre
 const DOOR_VIEW_DISTANCE = 5.5; // à 5,5 m de la porte, dans le hall
@@ -121,7 +124,7 @@ function hallSpace(): Space {
   const doors = museumLayout.doors.map((door): Stop => {
     const roomId = door.room.id;
     return {
-      id: `stop:door:${roomId}`,
+      id: doorStopId(roomId),
       spaceId: HALL_ID,
       kind: "door",
       label: `Salle ${door.room.name}`,

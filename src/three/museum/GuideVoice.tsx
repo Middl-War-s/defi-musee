@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { getExhibition, getRoom } from "@/src/data";
 import { speak, stop } from "@/src/lib/guide";
+import { onGuidedStop } from "./guidedTour";
 import { findStop, HALL_ID } from "./views";
 import { useTour } from "./tour";
 
@@ -43,9 +44,9 @@ export function GuideVoice() {
         if (state.stopId !== previous.stopId) {
           // Arrivée devant une œuvre : on est à moins de 3 m, face au cadre.
           const found = findStop(state.stopId);
-          if (found?.stop.kind === "exhibit" && found.stop.focus) {
-            speakExhibitionOnce(found.stop.focus);
-          }
+          const exhibitionId = found?.stop.kind === "exhibit" ? found.stop.focus : null;
+          // Pendant une visite guidée, c'est elle qui lit le résumé.
+          if (exhibitionId && !onGuidedStop(exhibitionId)) speakExhibitionOnce(exhibitionId);
         }
       }),
     [],

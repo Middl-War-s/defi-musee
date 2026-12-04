@@ -13,6 +13,7 @@ import { home } from "@/src/data/home";
 import { useEffectiveViewMode } from "@/src/features/viewmode/useCapabilities";
 import { useViewMode, useViewNotice } from "@/src/stores/viewMode";
 import { speakExhibitionOnce } from "@/src/three/museum/GuideVoice";
+import { startGuidedTour } from "@/src/three/museum/guidedTour";
 import { tour } from "@/src/three/museum/tour";
 import GuideMenu from "./GuideMenu";
 import MuseumHud from "./MuseumHud";
@@ -65,6 +66,10 @@ export default function MuseumExperience() {
   }, []);
   const openQuiz = useCallback((roomId: string) => setQuizRoomId(roomId), []);
   const openGuide = useCallback((roomId: string) => setGuideRoomId(roomId), []);
+  const startGuide = useCallback((roomId: string) => {
+    setGuideRoomId(null);
+    startGuidedTour(roomId);
+  }, []);
   const onWebGLLost = useCallback(() => {
     setNotice(NOTICE_LOST);
     router.replace("/liste");
@@ -110,7 +115,7 @@ export default function MuseumExperience() {
       {quizRoomId && (
         <RoomQuiz key={quizRoomId} roomId={quizRoomId} onClose={() => setQuizRoomId(null)} />
       )}
-      <GuideMenu roomId={guideRoomId} onClose={() => setGuideRoomId(null)} />
+      <GuideMenu roomId={guideRoomId} onClose={() => setGuideRoomId(null)} onGuide={startGuide} />
     </>
   );
 }

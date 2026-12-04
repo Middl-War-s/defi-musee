@@ -8,14 +8,16 @@ type Props = {
   /** Salle dont le guide est ouvert, ou null quand le menu est fermé. */
   roomId: string | null;
   onClose: () => void;
+  /** Lance la visite guidée de la salle (« Me guider »). Le menu se ferme ensuite. */
+  onGuide: (roomId: string) => void;
 };
 
 /**
  * Menu du guide de salle : réécouter l'introduction, couper ou rétablir le son,
- * et « Me guider » (pas encore disponible). Fenêtre modale native : les flèches
+ * et « Me guider » (visite guidée des œuvres). Fenêtre modale native : les flèches
  * ne déplacent pas la caméra tant qu'elle est ouverte, et Échap la ferme.
  */
-export default function GuideMenu({ roomId, onClose }: Props) {
+export default function GuideMenu({ roomId, onClose, onGuide }: Props) {
   const room = roomId ? getRoom(roomId) : undefined;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -49,12 +51,10 @@ export default function GuideMenu({ roomId, onClose }: Props) {
             srDetail={` : présentation de la salle ${room.name}`}
           />
 
-          {/* TODO (tâche 4) : la visite guidée. Pas encore disponible : bouton désactivé. */}
           <button
             type="button"
-            disabled
-            title="Bientôt disponible"
-            className="min-h-11 rounded-full border border-text/15 px-5 font-semibold text-muted"
+            onClick={() => onGuide(room.id)}
+            className="min-h-11 rounded-full border border-accent px-5 font-semibold text-accent transition-colors hover:bg-accent hover:text-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Me guider
           </button>
