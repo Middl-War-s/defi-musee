@@ -78,17 +78,22 @@ const MAX_PITCH = 1.2;
 const RADIUS = 0.3; // le visiteur est un cercle de 30 cm de rayon
 const FOCUS_DISTANCE = 3; // on vise une œuvre à moins de 3 m
 const FOCUS_COS = Math.cos((28 * Math.PI) / 180); // dans un cône de 28°
-const DOOR_OPEN_DISTANCE = 3.5;
 const FADE_SECONDS = 0.35;
 const MAX_STEP = 0.05; // pas de simulation (s) : collisions et lissages restent stables
 const MAX_FRAME = 0.25; // au-delà (onglet en pause), on ne rattrape pas
 const HELP_KEY = "musee-aide-vue";
 /** Obstacles ronds contournés par la marche automatique (centre, rayon). */
+const centerOf = (box: Box): Vec2 => ({ x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 });
+
 const DETOURS: { c: Vec2; r: number }[] = [
   { c: { x: 0, z: 0 }, r: 2.2 },
+  // Bancs (1,6 m) : un cercle qui les couvre, plus le rayon du visiteur.
+  ...museumLayout.hallBenches.map((box) => ({ c: centerOf(box), r: 1.1 })),
   ...museumLayout.rooms.flatMap((room) => [
     { c: room.guide.pos, r: 0.8 },
     ...(room.console ? [{ c: room.console.center, r: 1.2 }] : []),
+    ...room.benches.map((box) => ({ c: centerOf(box), r: 1.1 })),
+    { c: room.vitrine.center, r: 0.9 },
   ]),
 ];
 
@@ -235,8 +240,6 @@ class Tour {
 
   /** Pose courante de la caméra, lue à chaque frame par le Navigator. */
   pose: View;
-  /** Ouverture de chaque porte (0 fermée, 1 ouverte), lue par les portes. */
-  doorProgress: Record<string, number> = {};
 
   constructor() {
     const start = findStop(HALL_OVERVIEW_ID)?.stop ?? null;
@@ -520,7 +523,6 @@ class Tour {
     if (this.auto) this.checkAuto(dt);
 
     this.updateSpace();
-    this.updateDoors(dt);
     this.pose = this.view();
     this.updateGaze();
   }
@@ -703,15 +705,6 @@ class Tour {
     }
   }
 
-  private updateDoors(dt: number): void {
-    for (const door of museumLayout.doors) {
-      const id = door.room.id;
-      const open = dist(this.pos, door.origin) < DOOR_OPEN_DISTANCE ? 1 : 0;
-      const current = this.doorProgress[id] ?? 0;
-      this.doorProgress[id] = this.reduce ? open : current + (open - current) * smoothing(5, dt);
-    }
-  }
-
   /** Œuvre, borne ou porte regardée à moins de 3 m, dans un cône étroit. */
   private updateGaze(): void {
     const cos = Math.cos(this.pitch);
@@ -760,3 +753,6 @@ class Tour {
 
 /** Le visiteur : une seule instance pour tout le musée. */
 export const tour = new Tour();
+
+// TEMP-TEST-HOOK
+if (typeof window !== "undefined") (window as unknown as { __tour: Tour }).__tour = tour;

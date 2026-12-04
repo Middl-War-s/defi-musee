@@ -1,7 +1,9 @@
 "use client";
 
 import * as THREE from "three";
-import { WALL_H, type Box } from "./layout";
+import { BENCH, WALL_H, type Box } from "./layout";
+import { GALLERY } from "./gallery";
+import { SurfaceBlock, type SurfaceName } from "./surfaces";
 
 type Props = {
   box: Box;
@@ -17,17 +19,25 @@ type Props = {
   castShadow?: boolean;
 };
 
+const PLINTH_HEIGHT = 0.12;
+
+/** La boîte élargie de `d` mètres de chaque côté (plinthes, moulures). */
+export function grow(box: Box, d: number): Box {
+  return { minX: box.minX - d, maxX: box.maxX + d, minZ: box.minZ - d, maxZ: box.maxZ + d };
+}
+
 /**
- * Mur : le pavé, plus une fine bande lumineuse en haut (la couleur du domaine
- * dans une salle) pour que l'architecture se lise dans la pénombre.
+ * Mur de plâtre, avec sa plinthe en bas et une corniche moulurée en haut
+ * (deux ressauts). Plinthe et corniche entourent le pavé : elles se lisent
+ * des deux côtés et aux extrémités.
  */
-export function Wall({ box, color, trim }: { box: Box; color: string; trim?: string }) {
+export function Wall({ box, surface = "wall" }: { box: Box; surface?: SurfaceName }) {
   return (
     <>
-      <Block box={box} color={color} />
-      {trim && (
-        <Block box={box} y0={WALL_H - 0.06} y1={WALL_H} color={trim} emissive={trim} emissiveIntensity={0.35} roughness={0.5} />
-      )}
+      <SurfaceBlock box={box} surface={surface} />
+      <Block box={grow(box, 0.018)} y1={PLINTH_HEIGHT} color={GALLERY.plinth} roughness={0.55} />
+      <Block box={grow(box, 0.025)} y0={WALL_H - 0.22} y1={WALL_H - 0.16} color={GALLERY.molding} roughness={0.7} />
+      <Block box={grow(box, 0.05)} y0={WALL_H - 0.16} y1={WALL_H} color={GALLERY.molding} roughness={0.7} />
     </>
   );
 }
@@ -85,5 +95,26 @@ export function Block({
       receiveShadow
       dispose={null}
     />
+  );
+}
+
+/** Banc de musée : une assise de bois sur deux pieds de métal, le long de la boîte. */
+export function Bench({ box }: { box: Box }) {
+  const alongX = box.maxX - box.minX > box.maxZ - box.minZ;
+  const legs = [0.12, 0.88].map((t): Box => {
+    if (alongX) {
+      const x = box.minX + (box.maxX - box.minX) * t;
+      return { minX: x - 0.03, maxX: x + 0.03, minZ: box.minZ + 0.04, maxZ: box.maxZ - 0.04 };
+    }
+    const z = box.minZ + (box.maxZ - box.minZ) * t;
+    return { minX: box.minX + 0.04, maxX: box.maxX - 0.04, minZ: z - 0.03, maxZ: z + 0.03 };
+  });
+  return (
+    <>
+      <Block box={box} y0={BENCH.seat - 0.06} y1={BENCH.seat} color={GALLERY.bench} roughness={0.45} castShadow />
+      {legs.map((leg, index) => (
+        <Block key={index} box={leg} y1={BENCH.seat - 0.06} color={GALLERY.metal} roughness={0.35} castShadow />
+      ))}
+    </>
   );
 }
