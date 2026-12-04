@@ -12,8 +12,8 @@ import { doorStopId, exhibitStopId } from "./views";
  * plaçant devant chacune, puis propose la salle suivante et l'y conduit.
  *
  * La visite avance quand la lecture se termine (ou après 6 s si la voix est
- * coupée). Un déplacement du visiteur (flèche, Tab, Échap, clic, bouton) la
- * arrête : c'est le signal « je veux me déplacer moi-même ».
+ * coupée). Un déplacement du visiteur (marche, clic, bouton) l'arrête : c'est
+ * le signal « je veux me déplacer moi-même ».
  */
 
 /** Pas de visite quand la voix est coupée : temps donné pour lire le sous-titre. */
@@ -141,6 +141,8 @@ function onTour(state: TourState, previous: TourState): void {
     return;
   }
   if (state.busy && !previous.busy && !ownMove) cancelGuidedTour();
+  // Le visiteur s'éloigne de l'œuvre en marchant (sans déplacement automatique).
+  else if (phase === "reading" && state.stopId !== previous.stopId && !ownMove) cancelGuidedTour();
 }
 
 /** Fin de lecture détectée par le sous-titre, et voix coupée en cours de lecture. */

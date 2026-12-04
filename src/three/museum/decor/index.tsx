@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { DecorKind } from "../roomTheme";
-import type { RoomLayout } from "../layout";
+import { museumLayout, type RoomLayout } from "../layout";
 import { placeDecor, type DecorFootprint, type DecorPlacement } from "./placement";
 import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
 import { RingedPlanet, Rocket, Satellite, Telescope } from "./space";
@@ -62,6 +62,23 @@ export function RoomDecor({ layout, decor }: { layout: RoomLayout; decor: DecorK
     () => placeDecor(layout, decor.map((kind) => FOOTPRINTS[kind])),
     [layout, decor],
   );
+
+  // Les objets posés au sol font obstacle, comme les murs : le visiteur les contourne.
+  // (Les objets plats ou accrochés en hauteur ne gênent pas le passage.)
+  useEffect(() => {
+    const obstacles = placements.flatMap((placement, index) => {
+      const footprint = FOOTPRINTS[decor[index]];
+      const onFloor = footprint.zone === "wall" || footprint.zone === "back";
+      return placement?.box && onFloor && footprint.depth >= 0.2 ? [placement.box] : [];
+    });
+    museumLayout.colliders.push(...obstacles);
+    return () => {
+      for (const box of obstacles) {
+        const at = museumLayout.colliders.indexOf(box);
+        if (at >= 0) museumLayout.colliders.splice(at, 1);
+      }
+    };
+  }, [placements, decor]);
 
   return (
     <group>
