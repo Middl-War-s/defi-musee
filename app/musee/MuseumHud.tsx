@@ -2,6 +2,7 @@
 
 import { useMuseumHud } from "@/src/three/museum/hudStore";
 import { tour, useTour } from "@/src/three/museum/tour";
+import { guideFirstHint } from "@/src/data/guide";
 import { useGuideStore } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
 import type { TargetKind } from "@/src/three/museum/runtime";
@@ -102,7 +103,7 @@ export default function MuseumHud() {
             <strong className="font-semibold">{current.label}</strong>
             <span className="block text-sm text-muted">{hintFor(current.kind)}</span>
             {current.kind === "guide" && !guideHintSeen && (
-              <span className="block text-sm text-accent">Approchez-vous du guide pour l&apos;entendre</span>
+              <span className="block text-sm text-accent">{guideFirstHint}</span>
             )}
           </p>
         ) : (
