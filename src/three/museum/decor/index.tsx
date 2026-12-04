@@ -7,6 +7,7 @@ import { placeDecor, type DecorFootprint, type DecorPlacement } from "./placemen
 import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
 import { RingedPlanet, Rocket, Satellite, Telescope } from "./space";
 import { ServerRack, Workstation } from "./tech";
+import { Bench, InfoPanel, Plant, Planter } from "./nature";
 
 /** Emprise de chaque objet de décor (voir placement.ts). */
 const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
@@ -21,6 +22,10 @@ const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
   ringedPlanet: { zone: "aerial", width: 0, depth: 0 },
   serverRack: { zone: "wall", width: 0.7, depth: 0.72 },
   workstation: { zone: "back", width: 1.6, depth: 0.9 },
+  planter: { zone: "back", width: 1.1, depth: 0.85 },
+  plant: { zone: "wall", width: 0.6, depth: 0.6 },
+  bench: { zone: "wall", width: 1.5, depth: 0.5 },
+  infoPanel: { zone: "wall", width: 0.8, depth: 0.08 },
 };
 
 function DecorItem({
@@ -57,6 +62,14 @@ function DecorItem({
       return <ServerRack placement={placement} accent={accent} />;
     case "workstation":
       return <Workstation placement={placement} variant={index} />;
+    case "planter":
+      return <Planter placement={placement} />;
+    case "plant":
+      return <Plant placement={placement} variant={index} />;
+    case "bench":
+      return <Bench placement={placement} />;
+    case "infoPanel":
+      return <InfoPanel placement={placement} />;
   }
 }
 

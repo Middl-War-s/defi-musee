@@ -95,10 +95,75 @@ function techTiles(): PatternTexture {
   return { texture: new THREE.CanvasTexture(element), meters: 1.2 };
 }
 
+/** Bardage de bois clair : lames verticales de 20 cm, teintes et veines variées. */
+function woodPlanks(): PatternTexture {
+  const size = 512;
+  const [element, ctx] = canvas(size);
+  const random = seeded(31);
+  const plank = size / 8;
+  for (let i = 0; i < 8; i += 1) {
+    const shade = 225 + Math.floor(random() * 30);
+    ctx.fillStyle = `rgb(${shade},${shade - 8},${shade - 22})`;
+    ctx.fillRect(i * plank, 0, plank, size);
+    ctx.strokeStyle = "rgba(120,85,50,0.18)";
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 6; g += 1) {
+      const x = i * plank + 6 + random() * (plank - 12);
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(x + 4, size * 0.3, x - 4, size * 0.7, x + 2, size);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(70,50,30,0.35)";
+    ctx.fillRect(i * plank, 0, 2, size);
+  }
+  return { texture: new THREE.CanvasTexture(element), meters: 1.6 };
+}
+
+/** Dallage de pierre naturelle : dalles rectangulaires décalées, joints clairs. */
+function stone(): PatternTexture {
+  const size = 512;
+  const [element, ctx] = canvas(size);
+  const random = seeded(53);
+  ctx.fillStyle = "#cfcac0";
+  ctx.fillRect(0, 0, size, size);
+  const rowH = size / 4;
+  for (let row = 0; row < 4; row += 1) {
+    let x = row % 2 ? -size / 6 : 0;
+    while (x < size) {
+      const w = size / 4 + random() * (size / 4);
+      const shade = 200 + Math.floor(random() * 50);
+      ctx.fillStyle = `rgb(${shade},${shade - 4},${shade - 12})`;
+      ctx.fillRect(x + 3, row * rowH + 3, w - 6, rowH - 6);
+      x += w;
+    }
+  }
+  speckle(ctx, size, 26, 59);
+  return { texture: new THREE.CanvasTexture(element), meters: 2.4 };
+}
+
+/** Rideau de velours : plis verticaux (ombre et lumière alternées). */
+function curtain(): PatternTexture {
+  const size = 512;
+  const [element, ctx] = canvas(size);
+  const gradient = ctx.createLinearGradient(0, 0, size, 0);
+  const folds = 6;
+  for (let i = 0; i <= folds * 2; i += 1) {
+    gradient.addColorStop(i / (folds * 2), i % 2 ? "#ffffff" : "#9a9a9a");
+  }
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, size, size);
+  speckle(ctx, size, 8, 71);
+  return { texture: new THREE.CanvasTexture(element), meters: 1.5 };
+}
+
 const MAKERS: Record<Exclude<SurfacePattern, "plain">, () => PatternTexture> = {
   vinyl,
   ceilingTiles,
   techTiles,
+  woodPlanks,
+  stone,
+  curtain,
 };
 
 function base(pattern: SurfacePattern): PatternTexture | null {
