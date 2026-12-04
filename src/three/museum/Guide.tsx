@@ -120,7 +120,7 @@ export function Guide({ room, slot, onOpen }: Props) {
       />
       <group ref={bob}>
         <group ref={head} rotation={[0, idleYaw, 0]}>
-          <mesh geometry={parts.body} material={parts.shell} position={[0, 1.15, 0]} />
+          <mesh geometry={parts.body} material={parts.shell} position={[0, 1.15, 0]} castShadow />
           <mesh geometry={parts.ring} position={[0, 1.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <meshStandardMaterial
               ref={band}

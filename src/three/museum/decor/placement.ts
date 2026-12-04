@@ -3,10 +3,10 @@ import { WALL_H, WALL_T, faceYaw, type Box, type RoomLayout, type Vec2 } from ".
 /*
  * Placement du décor d'une salle, sans three (calcul pur).
  *
- * La visite ne se fait pas en marchant : la caméra glisse en ligne droite d'un
- * point de vue à l'autre, au milieu de la salle (à 1,1 m du mur au plus près).
- * Le décor se range donc contre les murs, dans les espaces laissés libres entre
- * les œuvres, et contre le mur du fond de part et d'autre de la borne de quiz.
+ * Le visiteur marche librement, surtout au milieu de la salle. Le décor se
+ * range donc contre les murs, dans les espaces laissés libres entre les œuvres
+ * (cadre et cartel), et contre le mur du fond de part et d'autre de la borne
+ * de quiz. Il fait obstacle comme un mur (voir RoomDecor).
  * Tout est calculé à partir des œuvres réellement accrochées : une salle plus
  * longue reçoit plus de place, sans liste écrite à la main.
  *
@@ -41,8 +41,8 @@ export type DecorPlacement = {
 
 /** Distance de la face intérieure des murs à l'axe. */
 export const ROOM_FACE = 4.5 - WALL_T / 2;
-/** Demi-largeur réservée autour de chaque œuvre (cadre 0,8 m + marge). */
-const SLOT_CLEAR = 0.95;
+/** Demi-largeur réservée autour de chaque œuvre (cadre de 1,56 m, cartel à côté, marge). */
+const SLOT_CLEAR = 1.45;
 /** Couloir où passe la caméra : |u| < LANE (points de vue rapprochés à 1,1 m du mur). */
 const LANE = ROOM_FACE - 0.75;
 /** Profondeur maximale d'un objet posé contre un mur latéral. */
@@ -215,7 +215,7 @@ function checkClearance(layout: RoomLayout, placements: (DecorPlacement | null)[
       const side = Math.sign(u);
       return {
         label: `œuvre « ${slot.exhibition.title} »`,
-        box: boxOf(frame, Math.min(u, side * LANE), Math.max(u, side * LANE), v - 0.85, v + 0.85),
+        box: boxOf(frame, Math.min(u, side * LANE), Math.max(u, side * LANE), v - 1.35, v + 1.35),
       };
     }),
   ];
