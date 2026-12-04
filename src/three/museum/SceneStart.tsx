@@ -10,7 +10,7 @@ export function SceneStart({ progress }: { progress?: number }) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-bg"
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 bg-bg"
     >
       <p className="font-display text-lg text-muted">Chargement du musée…</p>
       <div
