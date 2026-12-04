@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Stars, useProgress } from "@react-three/drei";
+import { Environment, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { GuideVoice } from "./GuideVoice";
@@ -57,16 +57,25 @@ export default function MuseumCanvas({
 }: Props) {
   const coarse = usePointerCoarse();
   const { progress } = useProgress();
+  // Affichage monotone : la barre ne revient pas en arrière entre deux lots, et ne montre 100 % qu'à l'ouverture.
+  const [peak, setPeak] = useState(0);
+  const current = Math.min(99, Math.round(progress));
+  if (current > peak) setPeak(current); // mis à jour pendant le rendu, sans effet
+  const shownProgress = Math.max(peak, current);
   const [fontsReady, setFontsReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const markReady = useCallback(() => setSceneReady(true), []);
 
-  const runtime = useMemo<MuseumRuntime>(
-    () => ({
-      reduceMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    }),
-    [],
-  );
+  // Préférence « réduire les animations » : suivie en direct, si le système la change pendant la visite.
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduceMotion(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  const runtime = useMemo<MuseumRuntime>(() => ({ reduceMotion }), [reduceMotion]);
 
   // Les textures des plaques sont dessinées sur canvas : on attend les polices.
   useEffect(() => {
@@ -88,8 +97,8 @@ export default function MuseumCanvas({
           dpr={coarse ? [1, 1.25] : [1, 1.5]}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
-          performance={{ min: 0.6 }}
           shadows="percentage"
+          performance={{ min: 0.6 }}
           onCreated={({ gl }) => {
             // La scène ne bouge pas : les ombres sont recalculées à la demande.
             gl.shadowMap.autoUpdate = false;
@@ -115,6 +124,8 @@ export default function MuseumCanvas({
               speed={runtime.reduceMotion ? 0 : 0.4}
             />
             <Suspense fallback={null}>
+              {/* Carte d'environnement (HDRI d'un musée, CC0) : elle éclaire les matières par réflexion. */}
+              <Environment files="/textures/hall/interieur-musee.hdr" background={false} environmentIntensity={0.4} />
               <SurfacesProvider>
                 <Hall />
                 {museumLayout.rooms.map((layout) => (
@@ -143,12 +154,19 @@ export default function MuseumCanvas({
           className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-bg"
         >
           <p className="font-display text-lg text-muted">Chargement du musée…</p>
-          <div className="h-1 w-56 overflow-hidden rounded-full bg-surface">
-            <div
-              className="h-full bg-accent transition-[width] duration-300"
-              style={{ width: `${Math.round(progress)}%` }}
-            />
+          <div
+            role="progressbar"
+            aria-label="Chargement du musée"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={shownProgress}
+            className="h-1 w-56 overflow-hidden rounded-full bg-surface"
+          >
+            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${shownProgress}%` }} />
           </div>
+          <p aria-hidden="true" className="font-display text-sm text-muted tabular-nums">
+            {shownProgress} %
+          </p>
         </div>
       )}
     </div>

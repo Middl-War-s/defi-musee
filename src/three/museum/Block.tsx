@@ -1,5 +1,6 @@
 "use client";
 
+import * as THREE from "three";
 import { BENCH, WALL_H, type Box } from "./layout";
 import { GALLERY } from "./gallery";
 import { SurfaceBlock, type SurfaceName } from "./surfaces";
@@ -41,6 +42,38 @@ export function Wall({ box, surface = "wall" }: { box: Box; surface?: SurfaceNam
   );
 }
 
+// Géométries et matériaux partagés : deux pavés de mêmes dimensions (ou de même couleur)
+// utilisent le même objet, donc un seul envoi au GPU. Ils ne sont jamais libérés (le musée
+// n'en a qu'une poignée), et le mesh ne les libère pas non plus (dispose={null}).
+const boxes = new Map<string, THREE.BoxGeometry>();
+const materials = new Map<string, THREE.MeshStandardMaterial>();
+
+function sharedBox(width: number, height: number, depth: number): THREE.BoxGeometry {
+  const key = [width, height, depth].map((value) => value.toFixed(3)).join("|");
+  let geometry = boxes.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    boxes.set(key, geometry);
+  }
+  return geometry;
+}
+
+function sharedMaterial(
+  color: string,
+  roughness: number,
+  emissive: string,
+  emissiveIntensity: number,
+  envMapIntensity: number,
+) {
+  const key = [color, roughness, emissive, emissiveIntensity, envMapIntensity].join("|");
+  let material = materials.get(key);
+  if (!material) {
+    material = new THREE.MeshStandardMaterial({ color, roughness, emissive, emissiveIntensity, envMapIntensity });
+    materials.set(key, material);
+  }
+  return material;
+}
+
 /** Pavé posé sur le plan : murs, socles, piliers, sols. */
 export function Block({
   box,
@@ -56,18 +89,12 @@ export function Block({
   return (
     <mesh
       position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}
+      geometry={sharedBox(box.maxX - box.minX, y1 - y0, box.maxZ - box.minZ)}
+      material={sharedMaterial(color, roughness, emissive, emissiveIntensity, envMapIntensity)}
       castShadow={castShadow}
       receiveShadow
-    >
-      <boxGeometry args={[box.maxX - box.minX, y1 - y0, box.maxZ - box.minZ]} />
-      <meshStandardMaterial
-        color={color}
-        roughness={roughness}
-        emissive={emissive}
-        emissiveIntensity={emissiveIntensity}
-        envMapIntensity={envMapIntensity}
-      />
-    </mesh>
+      dispose={null}
+    />
   );
 }
 
