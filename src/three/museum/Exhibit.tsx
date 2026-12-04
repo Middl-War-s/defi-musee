@@ -26,6 +26,8 @@ const REVEAL_SECONDS = 1;
 const UNSEEN_OPACITY = 0.85;
 const REVIVE_MS = 1000;
 const HALO_RADIUS = 0.7;
+/** Lueur propre de l'image (part de l'éclairage qui ne dépend pas du spot). */
+const ARTWORK_GLOW = 0.3;
 
 type Props = {
   slot: ExhibitSlot;
@@ -74,7 +76,6 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
         width={CARTEL.width}
         height={CARTEL.height}
       />
-      <SpotWash panel={slot.panel} />
       <PictureFrame panel={slot.panel} />
       {exhibition.image ? (
         <>
@@ -178,9 +179,9 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
     [maps],
   );
 
-  const duotoneMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const duotoneMaterial = useRef<THREE.MeshStandardMaterial>(null);
   const colorMesh = useRef<THREE.Mesh>(null);
-  const colorMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const colorMaterial = useRef<THREE.MeshStandardMaterial>(null);
   const reveal = useRef(-1);
   const reviveAt = useRef(-Infinity);
   // Le composant n'est monté qu'une fois l'image arrivée : son fondu d'entrée part de là.
@@ -218,14 +219,18 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
 
   return (
     <>
-      <mesh position={[panel.pos.x, PANEL.y, panel.pos.z]} rotation={[0, yaw, 0]}>
+      {/* Tirage mat, éclairé par le spot ; une légère lueur propre le garde lisible hors du faisceau. */}
+      <mesh position={[panel.pos.x, PANEL.y, panel.pos.z]} rotation={[0, yaw, 0]} receiveShadow>
         <planeGeometry args={[PANEL.width, PANEL.height]} />
-        <meshBasicMaterial
+        <meshStandardMaterial
           ref={duotoneMaterial}
           map={maps.duotone}
+          emissive="#FFFFFF"
+          emissiveMap={maps.duotone}
+          emissiveIntensity={ARTWORK_GLOW}
+          roughness={0.75}
           transparent
           opacity={UNSEEN_OPACITY}
-          toneMapped={false}
         />
       </mesh>
       <mesh
@@ -236,15 +241,19 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
           panel.pos.z + panel.facing.z * 0.004,
         ]}
         rotation={[0, yaw, 0]}
+        receiveShadow
       >
         <planeGeometry args={[PANEL.width, PANEL.height]} />
-        <meshBasicMaterial
+        <meshStandardMaterial
           ref={colorMaterial}
           map={maps.color}
+          emissive="#FFFFFF"
+          emissiveMap={maps.color}
+          emissiveIntensity={ARTWORK_GLOW}
+          roughness={0.75}
           transparent
           opacity={0}
           depthWrite={false}
-          toneMapped={false}
         />
       </mesh>
     </>
@@ -298,51 +307,7 @@ function PictureFrame({ panel }: { panel: Pose }) {
       dispose={null}
       position={[panel.pos.x + panel.facing.x * offset, PANEL.y, panel.pos.z + panel.facing.z * offset]}
       rotation={[0, yaw, 0]}
+      castShadow
     />
-  );
-}
-
-let washTexture: THREE.CanvasTexture | null = null;
-
-/** Tache de lumière d'un spot, dessinée une fois : un dégradé radial chaud. */
-function getWash(): THREE.CanvasTexture {
-  if (!washTexture) {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
-      gradient.addColorStop(0, "rgba(255, 241, 220, 1)");
-      gradient.addColorStop(1, "rgba(255, 241, 220, 0)");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 256, 256);
-    }
-    washTexture = toTexture(canvas);
-  }
-  return washTexture;
-}
-
-/**
- * Éclairage d'accrochage : une tache douce sur le mur, au-dessus du tableau.
- * Simule un spot de plafond sans ajouter de lumière dynamique.
- */
-function SpotWash({ panel }: { panel: Pose }) {
-  const yaw = faceYaw(panel.facing);
-  return (
-    <mesh
-      position={[panel.pos.x + panel.facing.x * 0.01, 2.9, panel.pos.z + panel.facing.z * 0.01]}
-      rotation={[0, yaw, 0]}
-    >
-      <planeGeometry args={[2.2, 1.6]} />
-      <meshBasicMaterial
-        map={getWash()}
-        transparent
-        opacity={0.15}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-        toneMapped={false}
-      />
-    </mesh>
   );
 }
