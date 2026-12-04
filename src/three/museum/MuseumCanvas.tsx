@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, Stars, useProgress } from "@react-three/drei";
+import { Environment, PerformanceMonitor, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { GuideVoice } from "./GuideVoice";
@@ -64,6 +64,12 @@ export default function MuseumCanvas({
   const shownProgress = Math.max(peak, current);
   const [fontsReady, setFontsReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  // Qualité réduite : sur écran tactile d'emblée, ou dès que les images par
+  // seconde chutent (PC modeste). On baisse alors la résolution, le nombre de
+  // spots et d'ombres, une seule fois (pas d'aller-retour).
+  const [lowQuality, setLowQuality] = useState(false);
+  const reduced = coarse || lowQuality;
+  const lowerQuality = useCallback(() => setLowQuality(true), []);
   const markReady = useCallback(() => setSceneReady(true), []);
 
   // Préférence « réduire les animations » : suivie en direct, si le système la change pendant la visite.
@@ -94,7 +100,7 @@ export default function MuseumCanvas({
     <div role="region" aria-label="Visite 3D du musée" className="absolute inset-0">
       {fontsReady && (
         <Canvas
-          dpr={coarse ? [1, 1.25] : [1, 1.5]}
+          dpr={lowQuality ? 1 : coarse ? [1, 1.25] : [1, 1.5]}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
           shadows="percentage"
@@ -113,7 +119,9 @@ export default function MuseumCanvas({
           <MuseumRuntimeContext.Provider value={runtime}>
             <color attach="background" args={[colors.bg]} />
             <fog attach="fog" args={[colors.bg, 14, 48]} />
-            <MuseumLighting {...(coarse ? SPOTS.touch : SPOTS.desktop)} />
+            <PerformanceMonitor onDecline={lowerQuality} />
+            {/* La clé recrée proprement le pool de spots quand la qualité baisse. */}
+            <MuseumLighting key={reduced ? "low" : "high"} {...(reduced ? SPOTS.touch : SPOTS.desktop)} />
             <Stars
               radius={80}
               depth={40}
