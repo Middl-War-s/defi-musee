@@ -27,6 +27,8 @@ export function Plaque({ kicker, title, meta, accent, x, y, z, yaw, width, heigh
     const colors = palette();
     return toTexture(
       drawPlaque({
+        // Résolution proportionnée à la taille réelle : une petite plaque n'a pas besoin de 1 024 px.
+        width: Math.round(Math.min(1024, Math.max(512, width * 640))),
         kicker,
         title,
         meta,
