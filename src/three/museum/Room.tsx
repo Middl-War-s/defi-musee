@@ -33,7 +33,8 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
 
   return (
     <group>
-      <Block box={layout.floor} y1={0.02} color={GALLERY.floor} roughness={0.35} />
+      {/* Parquet vitrifié : lisse, il reflète doucement les lumières. */}
+      <Block box={layout.floor} y1={0.02} color={GALLERY.floor} roughness={0.2} envMapIntensity={1.6} />
       <Block
         box={layout.runner}
         y0={0.02}
@@ -45,13 +46,6 @@ export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpe
         <Wall key={index} box={box} color={GALLERY.wall} />
       ))}
       <Block box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} color={GALLERY.ceiling} roughness={0.9} />
-      <pointLight
-        position={[layout.light.x, 3.4, layout.light.z]}
-        color={GALLERY.light}
-        intensity={5}
-        distance={16}
-        decay={2}
-      />
       {layout.slots.map((slot) => (
         <Exhibit
           key={slot.exhibition.id}
@@ -98,7 +92,7 @@ function QuizConsole({
 
   return (
     <group ref={group}>
-      <Block box={station.box} y1={2} color={GALLERY.frame} roughness={0.6} />
+      <Block box={station.box} y1={2} color={GALLERY.frame} roughness={0.6} castShadow />
       {/* L'écran est à hauteur des yeux : on le vise sans avoir à regarder vers le bas. */}
       <Plaque
         kicker={room.name}

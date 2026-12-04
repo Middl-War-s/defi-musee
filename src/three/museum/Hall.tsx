@@ -20,8 +20,9 @@ export function Hall() {
 
   return (
     <group>
-      <Block box={museumLayout.hallFloor} y1={0.02} color={colors.surface} roughness={0.95} />
-      <Block box={museumLayout.hallPedestal} y1={0.6} color={colors.surface} roughness={0.7} />
+      {/* Pierre polie : le hall reflète la Terre et les portes. */}
+      <Block box={museumLayout.hallFloor} y1={0.02} color={colors.surface} roughness={0.32} />
+      <Block box={museumLayout.hallPedestal} y1={0.6} color={colors.surface} roughness={0.5} castShadow />
       <group ref={orb} position={[0, 2.1, 0]}>
         <mesh>
           <icosahedronGeometry args={[0.95, 2]} />

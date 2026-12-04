@@ -10,6 +10,10 @@ type Props = {
   roughness?: number;
   emissive?: string;
   emissiveIntensity?: number;
+  /** Reflets de la carte d'environnement (1 par défaut). */
+  envMapIntensity?: number;
+  /** Porte une ombre (socles, bornes). Toutes les surfaces en reçoivent. */
+  castShadow?: boolean;
 };
 
 /**
@@ -36,15 +40,22 @@ export function Block({
   roughness = 0.9,
   emissive = "#000000",
   emissiveIntensity = 0,
+  envMapIntensity = 1,
+  castShadow = false,
 }: Props) {
   return (
-    <mesh position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}>
+    <mesh
+      position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}
+      castShadow={castShadow}
+      receiveShadow
+    >
       <boxGeometry args={[box.maxX - box.minX, y1 - y0, box.maxZ - box.minZ]} />
       <meshStandardMaterial
         color={color}
         roughness={roughness}
         emissive={emissive}
         emissiveIntensity={emissiveIntensity}
+        envMapIntensity={envMapIntensity}
       />
     </mesh>
   );

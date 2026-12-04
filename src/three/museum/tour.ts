@@ -250,6 +250,16 @@ class Tour {
     return this.currentStop()?.id ?? "";
   }
 
+  /** Position du visiteur au sol (lecture seule, pour l'éclairage). */
+  get position(): Readonly<Vec2> {
+    return this.pos;
+  }
+
+  /** Espace où se tient le visiteur : "hall" ou l'id d'une salle. */
+  get space(): string {
+    return this.spaceId;
+  }
+
   get busy(): boolean {
     return this.auto !== null || this.fadeAnim !== null;
   }

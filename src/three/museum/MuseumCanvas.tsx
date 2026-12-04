@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { GuideVoice } from "./GuideVoice";
 import { Hall } from "./Hall";
+import { MuseumLighting } from "./Lighting";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
@@ -24,8 +25,14 @@ type Props = {
 
 const RENDER_OPTIONS = {
   powerPreference: "high-performance",
-  toneMapping: THREE.NoToneMapping,
+  // Tone mapping filmique : les zones très éclairées gardent leurs nuances.
+  toneMapping: THREE.ACESFilmicToneMapping,
+  toneMappingExposure: 1,
+  outputColorSpace: THREE.SRGBColorSpace,
 } as const;
+
+/** Spots du pool d'éclairage, et ceux qui portent une ombre (voir Lighting.tsx). */
+const SPOTS = { desktop: { spots: 10, shadows: 5 }, touch: { spots: 6, shadows: 2 } };
 
 /** Signale la fin du premier rendu, une fois les textures chargées (Suspense résolu). */
 function Ready({ onReady }: { onReady: () => void }) {
@@ -81,7 +88,11 @@ export default function MuseumCanvas({
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
           performance={{ min: 0.6 }}
+          shadows="percentage"
           onCreated={({ gl }) => {
+            // La scène ne bouge pas : les ombres sont recalculées à la demande.
+            gl.shadowMap.autoUpdate = false;
+            gl.shadowMap.needsUpdate = true;
             gl.domElement.style.touchAction = "none";
             gl.domElement.addEventListener("webglcontextlost", (event: Event) => {
               event.preventDefault();
@@ -91,10 +102,8 @@ export default function MuseumCanvas({
         >
           <MuseumRuntimeContext.Provider value={runtime}>
             <color attach="background" args={[colors.bg]} />
-            <fog attach="fog" args={[colors.bg, 22, 62]} />
-            <ambientLight intensity={0.9} />
-            <hemisphereLight args={[colors.muted, colors.bg, 1.1]} />
-            <directionalLight position={[6, 14, 8]} intensity={0.9} />
+            <fog attach="fog" args={[colors.bg, 14, 48]} />
+            <MuseumLighting {...(coarse ? SPOTS.touch : SPOTS.desktop)} />
             <Stars
               radius={80}
               depth={40}
