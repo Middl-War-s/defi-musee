@@ -20,6 +20,8 @@ type Props = {
 const DOOR_PREFIX = "door:";
 /** Délai entre deux salles préchargées : le hall reste fluide pendant le chargement. */
 const PRELOAD_STEP_MS = 400;
+/** Les salles attendent les premières images du hall : elles ne se chargent pas pendant son premier rendu. */
+const PRELOAD_DELAY_MS = 1500;
 /** Une salle visitée puis quittée est déchargée après ce délai (images, géométries). */
 const LEAVE_MS = 20000;
 
@@ -63,7 +65,7 @@ export function Rooms({ ready, isDiscovered, revivingId, onOpenExhibition, onOpe
       mount(rooms[next++].room.id);
       timer = window.setTimeout(step, PRELOAD_STEP_MS);
     };
-    timer = window.setTimeout(step, 0);
+    timer = window.setTimeout(step, PRELOAD_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [ready, mount]);
 

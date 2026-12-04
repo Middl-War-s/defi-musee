@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 
 PROBE = """
 (() => {
-  const perf = { frames: 0, draws: 0, tris: 0, texUploads: 0, texBytes: 0, geoUploads: 0, viewChanges: 0, viewSum: null };
+  const perf = { frames: 0, draws: 0, tris: 0, texUploads: 0, texBytes: 0, geoUploads: 0, viewChanges: 0, viewSum: null, programmes: 0, compilationMs: 0 };
   window.__perf = perf;
   const TRIANGLE_MODES = [4, 5, 6];
   const wrap = (proto) => {
@@ -92,6 +92,22 @@ PROBE = """
     }
     return uniformMatrix4fv.apply(this, arguments);
   };
+  // Compilation des programmes de shaders : nombre, et temps passé dans le navigateur à les lier.
+  const linkProgram = WebGL2RenderingContext.prototype.linkProgram;
+  WebGL2RenderingContext.prototype.linkProgram = function () {
+    perf.programmes++;
+    const start = performance.now();
+    const result = linkProgram.apply(this, arguments);
+    perf.compilationMs += performance.now() - start;
+    return result;
+  };
+  const getProgramParameter = WebGL2RenderingContext.prototype.getProgramParameter;
+  WebGL2RenderingContext.prototype.getProgramParameter = function (program, pname) {
+    const start = performance.now();
+    const result = getProgramParameter.apply(this, arguments);
+    if (pname === 0x8b82) perf.compilationMs += performance.now() - start; // LINK_STATUS
+    return result;
+  };
   wrap(WebGL2RenderingContext.prototype);
   const tick = () => { perf.frames++; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
@@ -109,6 +125,12 @@ VIEW_CHANGES_JS = "() => window.__perf.viewChanges"
 
 def now() -> float:
     return time.perf_counter()
+
+
+def compile_snapshot(page) -> dict:
+    """Programmes de shaders compilés et temps passé à les lier, depuis le chargement de la page."""
+    snap = page.evaluate(SNAP_JS)
+    return {"programmes": snap["programmes"], "temps_compilation_ms": round(snap["compilationMs"])}
 
 
 def stats(page, seconds: float) -> dict:
@@ -204,10 +226,12 @@ def cold_load(browser, url: str, files: list[dict], errors: list[str]) -> dict:
     page.goto(url + "/musee", wait_until="load")
     a = wait_for(page, REGION_JS, 300)
     b = wait_for(page, HALL_READY_JS, 300)
+    compilation = compile_snapshot(page) if b else None
     page.context.close()
     return {
         "chargement_direct_a_premier_affichage_s": round(a - t0, 2) if a else None,
         "chargement_direct_b_hall_visible_s": round(b - t0, 2) if b else None,
+        "chargement_direct_compilation_jusqu_hall_visible": compilation,
     }
 
 
@@ -231,6 +255,7 @@ def run(url: str, out_path: str) -> dict:
         result["a_premier_affichage_s"] = round(a - t0, 2) if a else None
         result["b_hall_visible_s"] = round(b - t0, 2) if b else None
         if b:
+            result["compilation_jusqu_hall_visible"] = compile_snapshot(page)
             dismiss_help(page)
             moved = movement_after_arrow(page, 60)
             if moved:

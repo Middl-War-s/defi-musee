@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { Environment, Stars, useProgress } from "@react-three/drei";
+import { Canvas, useStore } from "@react-three/fiber";
+import { Environment, PerformanceMonitor, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT } from "./layout";
 import { GuideVoice } from "./GuideVoice";
@@ -38,6 +38,32 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null;
 }
 
+/** Délai entre le premier rendu et l'allumage des ombres (appareils qui le permettent). */
+const SHADOW_DELAY_MS = 1500;
+
+/**
+ * Ombres : les programmes de shaders avec ombres sont compilés tout de suite, pendant l'écran de démarrage.
+ * Les ombres s'allument ensuite après SHADOW_DELAY_MS : rien n'est recompilé en cours de visite.
+ */
+function Shadows({ enabled }: { enabled: boolean }) {
+  const store = useStore();
+
+  useEffect(() => {
+    const { gl, scene, camera } = store.getState();
+    gl.shadowMap.type = THREE.PCFShadowMap;
+    if (!enabled) return;
+    gl.shadowMap.enabled = true;
+    gl.compile(scene, camera);
+    gl.shadowMap.enabled = false;
+    const timer = window.setTimeout(() => {
+      gl.shadowMap.enabled = true;
+    }, SHADOW_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [enabled, store]);
+
+  return null;
+}
+
 /**
  * La scène 3D du musée : éclairage, ciel étoilé, hall, salles et visiteur.
  * Chargée côté client uniquement (voir MuseumExperience).
@@ -51,6 +77,8 @@ export default function MuseumCanvas({
   onWebGLLost,
 }: Props) {
   const coarse = usePointerCoarse();
+  // Résolution : 1 au départ, puis le maximum si le rendu tient la cadence (voir PerformanceMonitor).
+  const [sharp, setSharp] = useState(false);
   const { progress } = useProgress();
   // Affichage monotone : la barre ne revient pas en arrière entre deux lots, et ne montre 100 % qu'à l'ouverture.
   const [peak, setPeak] = useState(0);
@@ -89,11 +117,9 @@ export default function MuseumCanvas({
     <div role="region" aria-label="Visite 3D du musée" className="absolute inset-0">
       {fontsReady && (
         <Canvas
-          dpr={coarse ? [1, 1.25] : [1, 1.5]}
+          dpr={sharp ? (coarse ? 1.25 : 1.5) : 1}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
-          shadows="percentage"
-          performance={{ min: 0.6 }}
           onCreated={({ gl }) => {
             gl.domElement.style.touchAction = "none";
             gl.domElement.addEventListener("webglcontextlost", (event: Event) => {
@@ -129,8 +155,10 @@ export default function MuseumCanvas({
                 onOpenGuide={onOpenGuide}
               />
               <Waypoints />
+              <Shadows enabled={!coarse} />
               <Ready onReady={markReady} />
             </Suspense>
+            <PerformanceMonitor factor={0} onChange={({ factor }) => setSharp(factor >= 0.5)} />
             <Navigator />
             <GuideVoice />
           </MuseumRuntimeContext.Provider>
