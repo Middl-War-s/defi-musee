@@ -3,7 +3,6 @@
 import * as THREE from "three";
 import { BENCH, WALL_H, type Box } from "./layout";
 import { GALLERY } from "./gallery";
-import { SurfaceBlock, type SurfaceName } from "./surfaces";
 
 type Props = {
   box: Box;
@@ -19,27 +18,9 @@ type Props = {
   castShadow?: boolean;
 };
 
-const PLINTH_HEIGHT = 0.12;
-
 /** La boîte élargie de `d` mètres de chaque côté (plinthes, moulures). */
 export function grow(box: Box, d: number): Box {
   return { minX: box.minX - d, maxX: box.maxX + d, minZ: box.minZ - d, maxZ: box.maxZ + d };
-}
-
-/**
- * Mur de plâtre, avec sa plinthe en bas et une corniche moulurée en haut
- * (deux ressauts). Plinthe et corniche entourent le pavé : elles se lisent
- * des deux côtés et aux extrémités.
- */
-export function Wall({ box, surface = "wall" }: { box: Box; surface?: SurfaceName }) {
-  return (
-    <>
-      <SurfaceBlock box={box} surface={surface} />
-      <Block box={grow(box, 0.018)} y1={PLINTH_HEIGHT} color={GALLERY.plinth} roughness={0.55} />
-      <Block box={grow(box, 0.025)} y0={WALL_H - 0.22} y1={WALL_H - 0.16} color={GALLERY.molding} roughness={0.7} />
-      <Block box={grow(box, 0.05)} y0={WALL_H - 0.16} y1={WALL_H} color={GALLERY.molding} roughness={0.7} />
-    </>
-  );
 }
 
 // Géométries et matériaux partagés : deux pavés de mêmes dimensions (ou de même couleur)
