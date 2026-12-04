@@ -1,5 +1,6 @@
 "use client";
 
+import * as THREE from "three";
 import { BENCH, WALL_H, type Box } from "./layout";
 import { GALLERY } from "./gallery";
 import { SurfaceBlock, type SurfaceName } from "./surfaces";
@@ -41,6 +42,29 @@ export function Wall({ box, surface = "wall" }: { box: Box; surface?: SurfaceNam
   );
 }
 
+/**
+ * Matériaux des pavés, partagés : des centaines de pavés (plinthes, corniches,
+ * socles…) n'utilisent qu'une poignée de teintes. Un matériau par réglage,
+ * créé une fois pour toute la visite (jamais libéré : l'ensemble est petit).
+ */
+const materials = new Map<string, THREE.MeshStandardMaterial>();
+
+function blockMaterial(
+  color: string,
+  roughness: number,
+  emissive: string,
+  emissiveIntensity: number,
+  envMapIntensity: number,
+): THREE.MeshStandardMaterial {
+  const key = `${color}|${roughness}|${emissive}|${emissiveIntensity}|${envMapIntensity}`;
+  let material = materials.get(key);
+  if (!material) {
+    material = new THREE.MeshStandardMaterial({ color, roughness, emissive, emissiveIntensity, envMapIntensity });
+    materials.set(key, material);
+  }
+  return material;
+}
+
 /** Pavé posé sur le plan : murs, socles, piliers, sols. */
 export function Block({
   box,
@@ -58,15 +82,9 @@ export function Block({
       position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}
       castShadow={castShadow}
       receiveShadow
+      material={blockMaterial(color, roughness, emissive, emissiveIntensity, envMapIntensity)}
     >
       <boxGeometry args={[box.maxX - box.minX, y1 - y0, box.maxZ - box.minZ]} />
-      <meshStandardMaterial
-        color={color}
-        roughness={roughness}
-        emissive={emissive}
-        emissiveIntensity={emissiveIntensity}
-        envMapIntensity={envMapIntensity}
-      />
     </mesh>
   );
 }

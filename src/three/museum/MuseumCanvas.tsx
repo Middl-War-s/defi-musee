@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Stars, useProgress } from "@react-three/drei";
+import { PerformanceMonitor, Stars, useProgress } from "@react-three/drei";
 import * as THREE from "three";
 import { EYE_HEIGHT, museumLayout } from "./layout";
 import { GuideVoice } from "./GuideVoice";
@@ -59,6 +59,13 @@ export default function MuseumCanvas({
   const { progress } = useProgress();
   const [fontsReady, setFontsReady] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
+  // Qualité réduite : sur écran tactile d'emblée, ou dès que les images par
+  // seconde chutent (PC modeste). On baisse alors la résolution, le nombre de
+  // spots et d'ombres, une seule fois (pas d'aller-retour).
+  const [lowQuality, setLowQuality] = useState(false);
+  const reduced = coarse || lowQuality;
+  const lowerQuality = useCallback(() => setLowQuality(true), []);
+  const percent = Math.round(progress);
   const markReady = useCallback(() => setSceneReady(true), []);
 
   const runtime = useMemo<MuseumRuntime>(
@@ -85,7 +92,7 @@ export default function MuseumCanvas({
     <div role="region" aria-label="Visite 3D du musée" className="absolute inset-0">
       {fontsReady && (
         <Canvas
-          dpr={coarse ? [1, 1.25] : [1, 1.5]}
+          dpr={lowQuality ? 1 : coarse ? [1, 1.25] : [1, 1.5]}
           gl={{ ...RENDER_OPTIONS, antialias: !coarse }}
           camera={{ fov: 68, near: 0.05, far: 120, position: [0, EYE_HEIGHT, 5] }}
           performance={{ min: 0.6 }}
@@ -104,7 +111,9 @@ export default function MuseumCanvas({
           <MuseumRuntimeContext.Provider value={runtime}>
             <color attach="background" args={[colors.bg]} />
             <fog attach="fog" args={[colors.bg, 14, 48]} />
-            <MuseumLighting {...(coarse ? SPOTS.touch : SPOTS.desktop)} />
+            <PerformanceMonitor onDecline={lowerQuality} />
+            {/* La clé recrée proprement le pool de spots quand la qualité baisse. */}
+            <MuseumLighting key={reduced ? "low" : "high"} {...(reduced ? SPOTS.touch : SPOTS.desktop)} />
             <Stars
               radius={80}
               depth={40}
@@ -143,12 +152,17 @@ export default function MuseumCanvas({
           className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-bg"
         >
           <p className="font-display text-lg text-muted">Chargement du musée…</p>
-          <div className="h-1 w-56 overflow-hidden rounded-full bg-surface">
-            <div
-              className="h-full bg-accent transition-[width] duration-300"
-              style={{ width: `${Math.round(progress)}%` }}
-            />
+          <div
+            role="progressbar"
+            aria-label="Chargement du musée"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="h-1 w-56 overflow-hidden rounded-full bg-surface"
+          >
+            <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${percent}%` }} />
           </div>
+          <p className="text-sm tabular-nums text-muted">{percent} %</p>
         </div>
       )}
     </div>
