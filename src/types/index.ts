@@ -9,7 +9,14 @@ export type Exhibition = {
   image?: string; // chemin dans public/, ex. "/images/expositions/alphafold.webp"
   imageAlt?: string; // description de l'image (accessibilité)
   imageCredit?: ImageCredit;
+  /**
+   * « fait » : événement réel et sourcé (valeur par défaut si absent).
+   * « projection » : avenir imaginé, toujours signalé comme fictif.
+   */
+  kind?: ExhibitionKind;
 };
+
+export type ExhibitionKind = "fait" | "projection";
 
 export type Room = {
   id: string;

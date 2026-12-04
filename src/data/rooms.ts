@@ -7,8 +7,11 @@ export const rooms: Room[] = [
     color: "#34D399",
     exhibitionIds: [
       "accord-de-paris",
+      "amendement-kigali",
       "kunming-montreal",
+      "droit-environnement-sain",
       "couche-ozone",
+      "renouvelables-charbon",
       "traite-haute-mer",
     ],
     guideName: "Gaïa",
@@ -30,9 +33,12 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "vaccin-hpv",
       "crispr-cas9",
+      "hepatite-c",
+      "vaccin-ebola",
       "polio-afrique",
       "vaccins-arnm",
       "vaccin-paludisme",
+      "lenacapavir",
     ],
     guideName: "Hygie",
     guideIntro:
@@ -53,9 +59,12 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "cellules-ips",
       "boson-de-higgs",
+      "alphago",
+      "internet-moitie",
       "alphafold",
       "fusion-nucleaire",
       "genome-complet",
+      "reglement-ia",
     ],
     guideName: "Ada",
     guideIntro:
@@ -76,10 +85,13 @@ export const rooms: Room[] = [
     exhibitionIds: [
       "eau-mars",
       "kepler",
+      "rosetta-philae",
       "ondes-gravitationnelles",
       "trou-noir",
       "ingenuity",
       "james-webb",
+      "dart",
+      "chandrayaan-3",
     ],
     guideName: "Véga",
     guideIntro:
@@ -93,5 +105,21 @@ export const rooms: Room[] = [
       source:
         "https://commons.wikimedia.org/wiki/File:Webb%27s_First_Deep_Field.jpg",
     },
+  },
+  {
+    // Sport, cinéma et politique. Image de salle : phase 2 (visuel de
+    // secours en attendant).
+    id: "societe",
+    name: "Culture et société",
+    color: "#F472B6",
+    exhibitionIds: [
+      "record-100-metres",
+      "objectifs-developpement-durable",
+      "parasite-oscars",
+      "jeux-paris-2024",
+    ],
+    guideName: "Clio",
+    guideIntro:
+      "Bienvenue dans la salle Culture et société, je suis Clio. Ici, on se souvient des moments que le monde a partagés : de grandes compétitions, un film qui a traversé les frontières et des engagements pris ensemble. Ouvrez chaque souvenir pour le faire revivre.",
   },
 ];

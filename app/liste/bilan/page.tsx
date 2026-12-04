@@ -9,6 +9,7 @@ import {
   getExhibitions,
   getExhibitionsByRoom,
   getListe,
+  getQuizByRoom,
   getRooms,
 } from "@/src/data";
 import HelpButton from "@/src/features/help/HelpButton";
@@ -144,14 +145,16 @@ export default function BilanPage() {
                 </ul>
 
                 <div className="flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setQuizRoomId(room.id)}
-                    className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
-                  >
-                    Quiz<span className="sr-only"> de la salle {room.name}</span>
-                    <span aria-hidden="true">?</span>
-                  </button>
+                  {getQuizByRoom(room.id).length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setQuizRoomId(room.id)}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-bg transition-colors hover:bg-accent/85 ${focusRing}`}
+                    >
+                      Quiz<span className="sr-only"> de la salle {room.name}</span>
+                      <span aria-hidden="true">?</span>
+                    </button>
+                  )}
                   <Link
                     href={nextId ? `/liste/${room.id}#expo-${nextId}` : `/liste/${room.id}`}
                     className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-accent px-5 text-base text-accent transition-colors hover:bg-accent hover:text-bg ${focusRing}`}

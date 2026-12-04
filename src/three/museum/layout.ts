@@ -196,9 +196,18 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
 }
 
 function buildLayout(): MuseumLayout {
-  const rooms = getRooms();
-  if (rooms.length > SIDES.length) {
-    throw new Error(`Le plan du musée prévoit ${SIDES.length} salles au plus.`);
+  // Le plan a une salle par côté du hall. Les salles en trop (ex. « Culture
+  // et société ») restent visibles dans la version sans 3D, en attendant une
+  // nouvelle aile.
+  const allRooms = getRooms();
+  const rooms = allRooms.slice(0, SIDES.length);
+  if (allRooms.length > rooms.length) {
+    console.warn(
+      `Le plan 3D prévoit ${SIDES.length} salles au plus : ${allRooms
+        .slice(SIDES.length)
+        .map((room) => room.id)
+        .join(", ")} non affichée(s) en 3D.`,
+    );
   }
 
   const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };

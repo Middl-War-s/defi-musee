@@ -5,28 +5,56 @@ import { getExhibitionsByRoom, getRooms } from "@/src/data";
 
 const rooms = getRooms();
 
-// Repère du SVG : un carré de 400 × 400, une case de 200 × 200 par salle.
-const SIZE = 400;
+// Repère du SVG : 2 colonnes de cases de 200 × 200, une case par salle. La
+// hauteur dépend du nombre de salles ; une salle seule sur la dernière ligne
+// est centrée.
 const CELL = 200;
+const COLUMNS = 2;
+const WIDTH = COLUMNS * CELL;
+const HEIGHT = Math.max(1, Math.ceil(rooms.length / COLUMNS)) * CELL;
+
+type Point = readonly [number, number];
 
 // Positions des étoiles dans une case (dessins un peu différents par salle),
-// jusqu'à 6 étoiles par salle. Deux étoiles sont toujours à plus de 50 unités
+// pour 6 étoiles au plus. Deux étoiles sont toujours à plus de 50 unités
 // l'une de l'autre, pour que leurs zones cliquables ne se chevauchent pas.
-const PATTERNS: [number, number][][] = [
+const PATTERNS: Point[][] = [
   [[40, 55], [100, 35], [160, 60], [150, 125], [95, 160], [40, 130]],
   [[45, 45], [115, 40], [160, 95], [125, 155], [60, 150], [90, 95]],
   [[35, 110], [80, 50], [145, 45], [160, 115], [110, 160], [90, 105]],
   [[50, 50], [140, 40], [160, 110], [105, 100], [55, 145], [130, 165]],
 ];
 
-type Point = readonly [number, number];
+// Au-delà de 6 étoiles : grille de 3 × 3 (9 étoiles au plus) parcourue en
+// zigzag, légèrement décalée selon la salle. Pas de 65 et décalage de 7 au
+// plus : les étoiles restent à plus de 50 unités les unes des autres.
+const GRID = [35, 100, 165];
+const JITTER = 7;
 
-// Position de chaque étoile : une case par salle (2 colonnes).
+function gridPattern(r: number): Point[] {
+  const points: Point[] = [];
+  GRID.forEach((y, row) => {
+    const xs = row % 2 === 0 ? GRID : [...GRID].reverse();
+    xs.forEach((x, col) => {
+      // Décalage fixe (pas de hasard : même rendu serveur et client).
+      const dx = Math.round(Math.sin(r * 7 + row * 3 + col) * JITTER);
+      const dy = Math.round(Math.cos(r * 5 + col * 3 + row) * JITTER);
+      // Une salle sur deux : zigzag vertical plutôt qu'horizontal.
+      points.push(r % 2 === 0 ? [x + dx, y + dy] : [y + dy, x + dx]);
+    });
+  });
+  return points;
+}
+
+// Position de chaque étoile : une case par salle.
 const layout = rooms.map((room, r) => {
   const exhibitions = getExhibitionsByRoom(room.id);
-  const pattern = PATTERNS[r % PATTERNS.length];
-  const ox = (r % 2) * CELL;
-  const oy = Math.floor(r / 2) * CELL;
+  const pattern =
+    exhibitions.length > PATTERNS[0].length ? gridPattern(r) : PATTERNS[r % PATTERNS.length];
+  const row = Math.floor(r / COLUMNS);
+  const inRow = Math.min(COLUMNS, rooms.length - row * COLUMNS);
+  const ox = (r % COLUMNS) * CELL + ((COLUMNS - inRow) * CELL) / 2;
+  const oy = row * CELL;
   const points: Point[] = exhibitions.map((_, i) => {
     const [x, y] = pattern[i % pattern.length];
     return [ox + x, oy + y];
@@ -40,13 +68,15 @@ const layout = rooms.map((room, r) => {
  * étoiles les plus proches.
  */
 const groupLinks: [Point, Point][] = (() => {
-  const center = SIZE / 2;
   const ordered = layout
     .filter((group) => group.points.length > 0)
     .map((group) => {
       const cx = group.points.reduce((s, p) => s + p[0], 0) / group.points.length;
       const cy = group.points.reduce((s, p) => s + p[1], 0) / group.points.length;
-      return { points: group.points, angle: Math.atan2(cy - center, cx - center) };
+      return {
+        points: group.points,
+        angle: Math.atan2(cy - HEIGHT / 2, cx - WIDTH / 2),
+      };
     })
     .sort((a, b) => a.angle - b.angle);
   if (ordered.length < 2) return [];
@@ -88,7 +118,7 @@ type Props = {
 export default function Constellation({ isDiscovered, revivingId, onOpen }: Props) {
   return (
     <svg
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       className="mx-auto block w-full max-w-xl"
       role="group"
       aria-label="Constellation des expositions"
@@ -100,7 +130,7 @@ export default function Constellation({ isDiscovered, revivingId, onOpen }: Prop
         </filter>
       </defs>
 
-      {/* Fines lignes qui relient les 4 groupes entre eux. */}
+      {/* Fines lignes qui relient les groupes (un par salle) entre eux. */}
       <g aria-hidden="true">
         {groupLinks.map(([a, b], i) => (
           <line
