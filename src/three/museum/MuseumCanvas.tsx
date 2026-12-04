@@ -9,7 +9,6 @@ import { GuideVoice } from "./GuideVoice";
 import { Hall } from "./Hall";
 import { Navigator } from "./Navigator";
 import { Room } from "./Room";
-import { Waypoints } from "./Waypoints";
 import { MuseumRuntimeContext, type MuseumRuntime } from "./runtime";
 import { usePointerCoarse } from "./support";
 import { palette } from "./theme";
@@ -130,7 +129,6 @@ export default function MuseumCanvas({
                   onOpenGuide={onOpenGuide}
                 />
               ))}
-              <Waypoints />
               <Ready onReady={markReady} />
             </Suspense>
             <Navigator />

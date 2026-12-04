@@ -110,6 +110,8 @@ export type MuseumLayout = {
   hallCounter: Box;
   rooms: RoomLayout[];
   doors: DoorLayout[];
+  /** Volumes que le visiteur ne traverse pas (murs, colonnes, mobilier, socles, bornes). */
+  colliders: Box[];
 };
 
 /** Repère d'un côté du hall : origine sur le mur, `dir` vers la salle, `lat` le long du mur. */
@@ -276,24 +278,55 @@ function buildLayout(): MuseumLayout {
     ),
   );
 
+  const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };
+  const hallColumns: Vec2[] = [
+    { x: -COLUMN_AT, z: -COLUMN_AT },
+    { x: COLUMN_AT, z: -COLUMN_AT },
+    { x: -COLUMN_AT, z: COLUMN_AT },
+    { x: COLUMN_AT, z: COLUMN_AT },
+  ];
+  // Dos au mur, face au centre : 0,6 m de profondeur, 2 m de long.
+  const hallBenches: Box[] = [
+    { minX: -WALL_FACE_HALL, maxX: -WALL_FACE_HALL + 0.6, minZ: 2.6, maxZ: 4.6 },
+    { minX: WALL_FACE_HALL - 0.6, maxX: WALL_FACE_HALL, minZ: 2.6, maxZ: 4.6 },
+  ];
+  const hallCounter: Box = { minX: 3, maxX: 6, minZ: WALL_FACE_HALL - 1.1, maxZ: WALL_FACE_HALL - 0.3 };
+
+  const colliders: Box[] = [
+    ...hallWalls,
+    hallPedestal,
+    ...hallColumns.map((c) => ({
+      minX: c.x - COLUMN_R,
+      maxX: c.x + COLUMN_R,
+      minZ: c.z - COLUMN_R,
+      maxZ: c.z + COLUMN_R,
+    })),
+    ...hallBenches,
+    hallCounter,
+    ...roomLayouts.flatMap((layout) => [
+      ...layout.walls,
+      ...layout.door.pillars,
+      ...(layout.console ? [layout.console.box] : []),
+      // Le guide se tient debout dans la salle : on ne le traverse pas.
+      {
+        minX: layout.guide.pos.x - 0.25,
+        maxX: layout.guide.pos.x + 0.25,
+        minZ: layout.guide.pos.z - 0.25,
+        maxZ: layout.guide.pos.z + 0.25,
+      },
+    ]),
+  ];
+
   return {
     hallFloor: { minX: -HALL_HALF, maxX: HALL_HALF, minZ: -HALL_HALF, maxZ: HALL_HALF },
     hallWalls,
-    hallPedestal: { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 },
-    hallColumns: [
-      { x: -COLUMN_AT, z: -COLUMN_AT },
-      { x: COLUMN_AT, z: -COLUMN_AT },
-      { x: -COLUMN_AT, z: COLUMN_AT },
-      { x: COLUMN_AT, z: COLUMN_AT },
-    ],
-    // Dos au mur, face au centre : 0,6 m de profondeur, 2 m de long.
-    hallBenches: [
-      { minX: -WALL_FACE_HALL, maxX: -WALL_FACE_HALL + 0.6, minZ: 2.6, maxZ: 4.6 },
-      { minX: WALL_FACE_HALL - 0.6, maxX: WALL_FACE_HALL, minZ: 2.6, maxZ: 4.6 },
-    ],
-    hallCounter: { minX: 3, maxX: 6, minZ: WALL_FACE_HALL - 1.1, maxZ: WALL_FACE_HALL - 0.3 },
+    hallPedestal,
+    hallColumns,
+    hallBenches,
+    hallCounter,
     rooms: roomLayouts,
     doors: roomLayouts.map((layout) => layout.door),
+    colliders,
   };
 }
 
