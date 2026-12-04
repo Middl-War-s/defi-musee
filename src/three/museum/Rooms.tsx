@@ -1,10 +1,10 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { GALLERY } from "./gallery";
 import { museumLayout } from "./layout";
 import { Portal } from "./Portal";
 import { Room } from "./Room";
+import { roomTheme } from "./roomTheme";
 import { useTour } from "./tour";
 
 type Props = {
@@ -116,14 +116,8 @@ export function Rooms({ ready, isDiscovered, revivingId, onOpenExhibition, onOpe
     <>
       {rooms.map((layout) => (
         <group key={layout.room.id}>
-          {/* Lumière et porte toujours montées : le nombre de lumières ne change pas, pas de recompilation. */}
-          <pointLight
-            position={[layout.light.x, 3.4, layout.light.z]}
-            color={GALLERY.light}
-            intensity={5}
-            distance={16}
-            decay={2}
-          />
+          {/* Lampe d'ambiance du thème et porte toujours montées : le nombre de lumières ne change pas, pas de recompilation. */}
+          <RoomLamp layout={layout} />
           <Portal door={layout.door} />
           <Suspense fallback={null}>
             {mounted.has(layout.room.id) && (
@@ -140,5 +134,19 @@ export function Rooms({ ready, isDiscovered, revivingId, onOpenExhibition, onOpe
         </group>
       ))}
     </>
+  );
+}
+
+/** Lampe d'ambiance d'une salle, aux couleurs de son thème (roomTheme.ts). */
+function RoomLamp({ layout }: { layout: (typeof rooms)[number] }) {
+  const { lighting } = roomTheme(layout.room);
+  return (
+    <pointLight
+      position={[layout.light.x, lighting.height, layout.light.z]}
+      color={lighting.color}
+      intensity={lighting.intensity}
+      distance={lighting.distance}
+      decay={2}
+    />
   );
 }

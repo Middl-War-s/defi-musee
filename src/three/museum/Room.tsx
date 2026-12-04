@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Room as RoomData } from "@/src/types";
 import { WALL_H, faceYaw, type ConsoleSlot, type RoomLayout } from "./layout";
-import { Block, Wall } from "./Block";
+import { Bench, Block, grow } from "./Block";
+import { RoomDecor } from "./decor";
+import { RoomShell } from "./decor/RoomShell";
+import { SpotRails } from "./Fixtures";
+import { roomTheme } from "./roomTheme";
+import { Vitrine } from "./Vitrine";
 import { Exhibit } from "./Exhibit";
 import { FocusFrame } from "./FocusFrame";
-import { GALLERY, mixHex } from "./gallery";
+import { GALLERY } from "./gallery";
 import { Guide } from "./Guide";
 import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
@@ -23,27 +28,34 @@ type Props = {
 };
 
 /**
- * Une salle de musée : sol de bois, tapis de la couleur du domaine, murs clairs
- * et plafond sombre, une lampe au centre, les œuvres accrochées aux murs, la
- * borne de quiz au fond, le guide et la porte.
+ * Une salle de musée : l'enveloppe et le décor de son thème (roomTheme.ts),
+ * les rails de spots, bancs et vitrine, les œuvres accrochées aux murs, la
+ * borne de quiz au fond, le guide et la porte. Un filet lumineux à la couleur
+ * du domaine court sous le plafond du mur du fond.
  */
 export function Room({ layout, isDiscovered, revivingId, onOpenExhibition, onOpenQuiz, onOpenGuide }: Props) {
   const { room } = layout;
+  const theme = useMemo(() => roomTheme(room), [room]);
 
   return (
     <group>
-      <Block box={layout.floor} y1={0.02} color={GALLERY.floor} roughness={0.35} />
+      <RoomShell layout={layout} theme={theme} />
+      <RoomDecor layout={layout} decor={theme.decor} />
+      {/* Filet à la couleur du domaine, en haut du mur du fond. */}
       <Block
-        box={layout.runner}
-        y0={0.02}
-        y1={0.03}
-        color={mixHex(room.color, GALLERY.floor, 0.6)}
-        roughness={0.95}
+        box={grow(layout.walls[2], 0.03)}
+        y0={WALL_H - 0.34}
+        y1={WALL_H - 0.3}
+        color={room.color}
+        emissive={room.color}
+        emissiveIntensity={0.9}
+        roughness={0.5}
       />
-      {layout.walls.map((box, index) => (
-        <Wall key={index} box={box} color={GALLERY.wall} />
+      <SpotRails layout={layout} />
+      {layout.benches.map((box, index) => (
+        <Bench key={index} box={box} />
       ))}
-      <Block box={layout.floor} y0={WALL_H} y1={WALL_H + 0.05} color={GALLERY.ceiling} roughness={0.9} />
+      <Vitrine room={room} slot={layout.vitrine} />
       {layout.slots.map((slot) => (
         <Exhibit
           key={slot.exhibition.id}
@@ -89,7 +101,7 @@ function QuizConsole({
 
   return (
     <group ref={group}>
-      <Block box={station.box} y1={2} color={GALLERY.frame} roughness={0.6} />
+      <Block box={station.box} y1={2} color={GALLERY.frame} roughness={0.6} castShadow />
       {/* L'écran est à hauteur des yeux : on le vise sans avoir à regarder vers le bas. */}
       <Plaque
         kicker={room.name}
