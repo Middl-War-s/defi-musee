@@ -36,10 +36,12 @@ type Props = {
   y1?: number;
   finish: Finish;
   materials: Finishes;
+  /** Projette une ombre : seuls les volumes qui font une ombre utile le font (voir Hall.tsx). */
+  casts?: boolean;
 };
 
 /** Pavé de matière (marbre, plâtre ou chêne). Le matériau est partagé : voir useFinishes. */
-export function Surface({ box, y0 = 0, y1 = HALL_H, finish, materials }: Props) {
+export function Surface({ box, y0 = 0, y1 = HALL_H, finish, materials, casts = false }: Props) {
   const width = box.maxX - box.minX;
   const height = y1 - y0;
   const depth = box.maxZ - box.minZ;
@@ -51,7 +53,7 @@ export function Surface({ box, y0 = 0, y1 = HALL_H, finish, materials }: Props) 
     <mesh
       geometry={geometry}
       material={materials[finish]}
-      castShadow
+      castShadow={casts}
       receiveShadow
       position={[(box.minX + box.maxX) / 2, (y0 + y1) / 2, (box.minZ + box.maxZ) / 2]}
     />

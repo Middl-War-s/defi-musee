@@ -159,7 +159,7 @@ export function Hall() {
     <group>
       <Surface box={museumLayout.hallFloor} y1={0.02} finish="sol" materials={finishes} />
       {CEILING.map((box, index) => (
-        <Surface key={index} box={box} y0={HALL_H} y1={HALL_H + 0.05} finish="platre" materials={finishes} />
+        <Surface key={index} box={box} y0={HALL_H} y1={HALL_H + 0.05} finish="platre" materials={finishes} casts />
       ))}
 
       {/* Verrière : la lumière du ciel passe par le centre du plafond. */}
@@ -244,7 +244,7 @@ export function Hall() {
         <Column key={index} at={at} shaft={columnShaft} materials={finishes} />
       ))}
 
-      <Surface box={museumLayout.hallPedestal} y1={0.6} finish="marbre" materials={finishes} />
+      <Surface box={museumLayout.hallPedestal} y1={0.6} finish="marbre" materials={finishes} casts />
       <Plaque
         kicker={hallText.centre.kicker}
         title={hallText.centre.title}
@@ -282,20 +282,21 @@ export function Hall() {
         const wallSide = box.minX < 0 ? box.minX : box.maxX - BENCH_BACK;
         return (
           <group key={index}>
-            <Surface box={box} y0={BENCH_H - 0.08} y1={BENCH_H} finish="chene" materials={finishes} />
+            <Surface box={box} y0={BENCH_H - 0.08} y1={BENCH_H} finish="chene" materials={finishes} casts />
             <Surface
               box={{ ...box, minX: wallSide, maxX: wallSide + BENCH_BACK }}
               y0={BENCH_H}
               y1={BENCH_H + 0.45}
               finish="chene"
               materials={finishes}
+              casts
             />
           </group>
         );
       })}
 
-      <Surface box={museumLayout.hallCounter} y1={COUNTER_H - 0.04} finish="platre" materials={finishes} />
-      <Surface box={museumLayout.hallCounter} y0={COUNTER_H - 0.04} y1={COUNTER_H} finish="chene" materials={finishes} />
+      <Surface box={museumLayout.hallCounter} y1={COUNTER_H - 0.04} finish="platre" materials={finishes} casts />
+      <Surface box={museumLayout.hallCounter} y0={COUNTER_H - 0.04} y1={COUNTER_H} finish="chene" materials={finishes} casts />
     </group>
   );
 }
