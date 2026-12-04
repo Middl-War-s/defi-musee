@@ -1,9 +1,10 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { getArchiveLabel } from "@/src/data";
 import { CARTEL, FRAME, PANEL, faceYaw, type ExhibitSlot, type Pose } from "./layout";
 import { GALLERY } from "./gallery";
@@ -12,9 +13,14 @@ import { Halo } from "./Halo";
 import { Plaque } from "./Plaque";
 import { registerTarget, useMuseumRuntime } from "./runtime";
 import { palette } from "./theme";
-import { applyCrop, coverCrop, hexToRgb, makeDuotone, mixRgb, toTexture } from "./textures";
+import { coverCanvas, coverCrop, hexToRgb, makeDuotone, mixRgb, toTexture, type Crop } from "./textures";
 
 const ASPECT = PANEL.width / PANEL.height;
+/** Largeur de la copie de l'image sur le panneau, en pixels : assez pour 1,5 m à l'écran. */
+const PICTURE_WIDTH = 768;
+const WHOLE: Crop = { sx: 0, sy: 0, sw: 1, sh: 1 };
+/** Fondu d'arrivée d'une image qui se charge après l'ouverture du musée. */
+const ARRIVE_SECONDS = 0.6;
 const REVEAL_SECONDS = 1;
 /** Opacité de l'image effacée : un peu transparente, le mur se devine dessous. */
 const UNSEEN_OPACITY = 0.85;
@@ -72,13 +78,29 @@ export const Exhibit = memo(function Exhibit({ slot, color, discovered, reviving
       />
       <PictureFrame panel={slot.panel} />
       {exhibition.image ? (
-        <Artwork
-          src={exhibition.image}
-          panel={slot.panel}
-          color={color}
-          discovered={discovered}
-          reviving={reviving}
-        />
+        <>
+          {/* Le panneau est là dès l'ouverture ; l'image arrive sans bloquer le reste du musée. */}
+          <mesh
+            position={[
+              slot.panel.pos.x - slot.panel.facing.x * 0.003,
+              PANEL.y,
+              slot.panel.pos.z - slot.panel.facing.z * 0.003,
+            ]}
+            rotation={[0, faceYaw(slot.panel.facing), 0]}
+          >
+            <planeGeometry args={[PANEL.width, PANEL.height]} />
+            <meshBasicMaterial color={palette().surface} toneMapped={false} />
+          </mesh>
+          <Suspense fallback={null}>
+            <Artwork
+              src={exhibition.image}
+              panel={slot.panel}
+              color={color}
+              discovered={discovered}
+              reviving={reviving}
+            />
+          </Suspense>
+        </>
       ) : (
         <Plaque
           kicker={archive}
@@ -125,21 +147,19 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
 
   const maps = useMemo(() => {
     const colors = palette();
-    // Copie : la texture partagée de drei reste intacte.
-    const colorMap = texture.clone();
-    const image = colorMap.image as HTMLImageElement;
+    const image = texture.image as HTMLImageElement;
     const width = image.naturalWidth || image.width;
     const height = image.naturalHeight || image.height;
     const crop = coverCrop(width, height, ASPECT);
-    colorMap.colorSpace = THREE.SRGBColorSpace;
-    applyCrop(colorMap, crop);
+    // Copie réduite et recadrée : la carte de couleur ne monte pas l'image pleine taille au GPU.
+    const picture = coverCanvas(image, crop, width, height, PICTURE_WIDTH, ASPECT);
 
     const duotone = toTexture(
       makeDuotone({
-        image,
-        width,
-        height,
-        crop,
+        image: picture,
+        width: picture.width,
+        height: picture.height,
+        crop: WHOLE,
         aspect: ASPECT,
         shadow: hexToRgb(colors.bg),
         // Teinte adoucie vers le gris-bleu : le souvenir est pâle, pas saturé.
@@ -148,7 +168,7 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
         veilAmount: 0.4,
       }),
     );
-    return { color: colorMap, duotone };
+    return { color: toTexture(picture), duotone };
   }, [texture, color]);
 
   useEffect(
@@ -164,6 +184,8 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
   const colorMaterial = useRef<THREE.MeshStandardMaterial>(null);
   const reveal = useRef(-1);
   const reviveAt = useRef(-Infinity);
+  // Le composant n'est monté qu'une fois l'image arrivée : son fondu d'entrée part de là.
+  const arrival = useRef(0);
 
   useEffect(() => {
     if (reviving) reviveAt.current = performance.now();
@@ -178,17 +200,18 @@ function Artwork({ src, panel, color, discovered, reviving }: ArtworkProps) {
       const gap = target - reveal.current;
       reveal.current += Math.sign(gap) * Math.min(Math.abs(gap), step);
     }
+    arrival.current = reduceMotion ? 1 : Math.min(1, arrival.current + delta / ARRIVE_SECONDS);
 
     const eased = reveal.current * reveal.current * (3 - 2 * reveal.current);
     const elapsed = performance.now() - reviveAt.current;
     const pulse = !reduceMotion && elapsed < REVIVE_MS ? Math.sin((Math.PI * elapsed) / REVIVE_MS) : 0;
 
     const effaced = duotoneMaterial.current;
-    if (effaced) effaced.opacity = UNSEEN_OPACITY + (1 - UNSEEN_OPACITY) * eased;
+    if (effaced) effaced.opacity = (UNSEEN_OPACITY + (1 - UNSEEN_OPACITY) * eased) * arrival.current;
 
     const material = colorMaterial.current;
     if (material) {
-      material.opacity = eased;
+      material.opacity = eased * arrival.current;
       material.color.setScalar(1 + 0.4 * pulse);
     }
     if (colorMesh.current) colorMesh.current.visible = eased > 0.002;
@@ -246,34 +269,45 @@ function sourceHost(url: string): string {
   }
 }
 
+// Le cadre a toujours les mêmes dimensions : ses quatre baguettes sont fondues en une seule
+// géométrie, créée une fois, et un seul matériau. Chaque cadre est donc un seul appel de dessin.
+let frameGeometry: THREE.BufferGeometry | null = null;
+let frameMaterial: THREE.MeshStandardMaterial | null = null;
+
+function getFrameGeometry(): THREE.BufferGeometry {
+  if (!frameGeometry) {
+    const bar = FRAME.width;
+    const horizontal = PANEL.width + 2 * bar;
+    const vertical = PANEL.height + 2 * bar;
+    const parts = [
+      new THREE.BoxGeometry(horizontal, bar, FRAME.depth).translate(0, PANEL.height / 2 + bar / 2, 0),
+      new THREE.BoxGeometry(horizontal, bar, FRAME.depth).translate(0, -(PANEL.height / 2 + bar / 2), 0),
+      new THREE.BoxGeometry(bar, vertical, FRAME.depth).translate(-(PANEL.width / 2 + bar / 2), 0, 0),
+      new THREE.BoxGeometry(bar, vertical, FRAME.depth).translate(PANEL.width / 2 + bar / 2, 0, 0),
+    ];
+    frameGeometry = mergeGeometries(parts);
+    parts.forEach((part) => part.dispose());
+  }
+  return frameGeometry;
+}
+
+function getFrameMaterial(): THREE.MeshStandardMaterial {
+  if (!frameMaterial) frameMaterial = new THREE.MeshStandardMaterial({ color: GALLERY.frame, roughness: 0.5 });
+  return frameMaterial;
+}
+
 /** Cadre en bois : quatre baguettes autour du tableau, côté salle. */
 function PictureFrame({ panel }: { panel: Pose }) {
   const yaw = faceYaw(panel.facing);
   const offset = FRAME.depth / 2 - 0.005;
-  const bar = FRAME.width;
-  const horizontal = PANEL.width + 2 * bar;
-  const vertical = PANEL.height + 2 * bar;
   return (
-    <group
+    <mesh
+      geometry={getFrameGeometry()}
+      material={getFrameMaterial()}
+      dispose={null}
       position={[panel.pos.x + panel.facing.x * offset, PANEL.y, panel.pos.z + panel.facing.z * offset]}
       rotation={[0, yaw, 0]}
-    >
-      <mesh position={[0, PANEL.height / 2 + bar / 2, 0]} castShadow>
-        <boxGeometry args={[horizontal, bar, FRAME.depth]} />
-        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
-      </mesh>
-      <mesh position={[0, -(PANEL.height / 2 + bar / 2), 0]} castShadow>
-        <boxGeometry args={[horizontal, bar, FRAME.depth]} />
-        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
-      </mesh>
-      <mesh position={[-(PANEL.width / 2 + bar / 2), 0, 0]} castShadow>
-        <boxGeometry args={[bar, vertical, FRAME.depth]} />
-        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
-      </mesh>
-      <mesh position={[PANEL.width / 2 + bar / 2, 0, 0]} castShadow>
-        <boxGeometry args={[bar, vertical, FRAME.depth]} />
-        <meshStandardMaterial color={GALLERY.frame} roughness={0.5} />
-      </mesh>
-    </group>
+      castShadow
+    />
   );
 }

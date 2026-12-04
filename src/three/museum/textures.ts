@@ -37,6 +37,40 @@ export function toTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return texture;
 }
 
+/**
+ * Copie recadrée et réduite d'une image (« object-fit: cover »), à `width` px de large.
+ * Les tableaux sont affichés sur un panneau de quelques dizaines de centimètres : inutile
+ * d'envoyer 1 600 px au GPU pour cela.
+ */
+export function coverCanvas(
+  image: CanvasImageSource,
+  crop: Crop,
+  sourceWidth: number,
+  sourceHeight: number,
+  width: number,
+  aspect: number,
+): HTMLCanvasElement {
+  const height = Math.round(width / aspect);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.drawImage(
+      image,
+      crop.sx * sourceWidth,
+      crop.sy * sourceHeight,
+      crop.sw * sourceWidth,
+      crop.sh * sourceHeight,
+      0,
+      0,
+      width,
+      height,
+    );
+  }
+  return canvas;
+}
+
 /** Applique un recadrage à une texture image (UV de three, origine en bas à gauche). */
 export function applyCrop(texture: THREE.Texture, crop: Crop): void {
   texture.repeat.set(crop.sw, crop.sh);
@@ -100,6 +134,8 @@ export function makeDuotone(source: DuotoneSource): HTMLCanvasElement {
 }
 
 export type PlaqueOptions = {
+  /** Largeur de la texture en pixels (1 024 par défaut). */
+  width?: number;
   kicker?: string;
   title: string;
   /** Ligne discrète en bas (la source d'un cartel). */
@@ -137,7 +173,7 @@ function wrapWords(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
  * reste net quel que soit l'éclairage.
  */
 export function drawPlaque(options: PlaqueOptions): HTMLCanvasElement {
-  const width = 1024;
+  const width = options.width ?? 1024;
   const height = Math.round(width / options.aspect);
   const canvas = document.createElement("canvas");
   canvas.width = width;

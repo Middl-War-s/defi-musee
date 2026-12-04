@@ -2,7 +2,6 @@
 
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { PANEL, WALL_H, museumLayout, type RoomLayout } from "./layout";
 import { GALLERY } from "./gallery";
@@ -11,8 +10,7 @@ import { HALL_ID } from "./views";
 
 /*
  * Éclairage de musée :
- * - une carte d'environnement légère, faite de panneaux lumineux (drei
- *   Lightformer) : les surfaces lisses ont des reflets, sans fichier HDR ;
+ * - les reflets viennent de la carte d'environnement du hall (HDRI, MuseumCanvas) ;
  * - une ambiance faible, une lumière douce par salle et une dans le hall ;
  * - des spots de plafond dirigés sur les œuvres.
  *
@@ -180,31 +178,6 @@ export function MuseumLighting({ spots, shadows }: Props) {
 
   return (
     <>
-      <Environment resolution={64} frames={1} environmentIntensity={0.45}>
-        {/* Panneaux de plafond et murs clairs : ce que reflètent sols et cadres. */}
-        <color attach="background" args={["#0d0f14"]} />
-        {[-6, -2, 2, 6].map((z) => (
-          <Lightformer
-            key={z}
-            form="rect"
-            intensity={2.2}
-            color={GALLERY.light}
-            position={[0, 5, z]}
-            rotation-x={Math.PI / 2}
-            scale={[12, 0.8, 1]}
-          />
-        ))}
-        <Lightformer form="rect" intensity={0.5} color={GALLERY.wall} position={[0, 2, -10]} scale={[20, 4, 1]} />
-        <Lightformer
-          form="rect"
-          intensity={0.5}
-          color={GALLERY.wall}
-          position={[0, 2, 10]}
-          rotation-y={Math.PI}
-          scale={[20, 4, 1]}
-        />
-      </Environment>
-
       <ambientLight intensity={0.08} />
       <hemisphereLight args={["#FFF4E6", "#1A1410", 0.3]} />
       {/* Lumière douce de la salle active, et celle du hall. */}

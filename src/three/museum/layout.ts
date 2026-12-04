@@ -6,11 +6,9 @@ import type { Exhibition, Room } from "@/src/types";
  * Ce fichier ne fait que du calcul, sans three : la scène et les points de vue
  * (views.ts) s'appuient tous sur lui.
  *
- * - Le hall est un rectangle de 18 m de profondeur (nord-sud), avec la Terre
- *   au centre. Sa longueur (est-ouest) grandit avec le nombre de salles.
- * - Les salles s'ouvrent sur les murs nord et sud du hall, chacune par une
- *   porte : d'abord au nord, puis au sud. Toutes les salles de getRooms() ont
- *   leur place, quel que soit leur nombre.
+ * - Le hall est un carré de 18 m de côté, haut de 7 m, avec la Terre au centre.
+ * - Chaque salle a sa porte dans le hall : une par côté, sauf au Nord où deux
+ *   salles de 9 m tiennent côte à côte (voir OPENINGS).
  * - Une salle fait 9 m de large : les œuvres sont accrochées aux deux murs
  *   latéraux, chacune avec son cartel. La profondeur dépend du nombre
  *   d'œuvres.
@@ -19,11 +17,18 @@ import type { Exhibition, Room } from "@/src/types";
  */
 
 export const HALL_HALF = 9;
+export const HALL_H = 7;
 export const WALL_T = 0.4;
 export const WALL_H = 4.2;
 export const DOOR_HALF = 1.6;
+/** Largeur de l'encadrement de pierre, de chaque côté de la baie. */
+export const DOOR_JAMB = 0.22;
 export const PILLAR_HEIGHT = 3;
-/** Hauteur des yeux du visiteur. */
+/** Rayon du fût des colonnes du hall. */
+export const COLUMN_R = 0.35;
+export const BENCH_H = 0.45;
+export const COUNTER_H = 1.05;
+/** Hauteur des yeux du visiteur : 1,65 m, une taille d'adulte moyenne. */
 export const EYE_HEIGHT = 1.65;
 export const PANEL = { width: 1.5, height: 0.94, y: 1.6 };
 /** Cadre en bois autour de chaque œuvre. */
@@ -38,11 +43,13 @@ const SLOT_START = 3.6; // distance de l'entrée au premier rang
 const SLOT_STEP = 3.4; // espacement entre deux rangs
 const PICTURE_GAP = 0.06; // le cadre se tient à 6 cm du mur
 const CONSOLE_INSET = 1.7; // la borne de quiz est à 1,7 m du mur du fond
-const PILLAR_WIDTH = 0.16;
+const JAMB_PROUD = WALL_T / 2 + 0.06; // l'encadrement déborde de 6 cm de chaque côté du mur
 const RUNNER_HALF = 0.8; // largeur du tapis central (1,6 m)
 const FLOOR_VIEW = 0.8; // le point au sol de référence est à 0,8 m du mur
-const ROOM_PITCH = 2 * ROOM_HALF_WIDTH + WALL_T + 1.2; // deux portes voisines sont à 10,6 m
+const WALL_FACE_HALL = HALL_HALF - WALL_T / 2; // face intérieure des murs du hall
+const COLUMN_AT = 6; // colonnes d'angle, à 3 m des murs du hall
 
+export type Side = "N" | "E" | "S" | "W";
 export type Vec2 = { x: number; z: number };
 export type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
 /** Une position, et la direction vers laquelle la face avant est tournée. */
@@ -64,8 +71,12 @@ export type DoorLayout = {
   room: Room;
   origin: Vec2;
   dir: Vec2;
+  /** Les deux montants de l'encadrement, dans la baie. */
   pillars: Box[];
+  /** Le linteau, au-dessus de la baie. */
   beam: Box;
+  /** La bande de couleur de la salle, juste sous le linteau. */
+  inlay: Box;
   veil: Vec2;
   hallLabel: Pose;
   roomLabel: Pose;
@@ -91,14 +102,39 @@ export type MuseumLayout = {
   hallFloor: Box;
   hallWalls: Box[];
   hallPedestal: Box;
+  /** Centres des colonnes du hall (rayon COLUMN_R). */
+  hallColumns: Vec2[];
+  /** Bancs le long des murs Est et Ouest. */
+  hallBenches: Box[];
+  /** Comptoir d'accueil, contre le mur Sud. */
+  hallCounter: Box;
   rooms: RoomLayout[];
   doors: DoorLayout[];
-  /** Volumes que le visiteur ne traverse pas (murs, piliers, socles, bornes). */
+  /** Volumes que le visiteur ne traverse pas (murs, colonnes, mobilier, socles, bornes). */
   colliders: Box[];
 };
 
 /** Repère d'un côté du hall : origine sur le mur, `dir` vers la salle, `lat` le long du mur. */
 type Frame = { origin: Vec2; dir: Vec2; lat: Vec2 };
+
+const SIDES: readonly Side[] = ["N", "E", "S", "W"];
+
+const FRAMES: Record<Side, Frame> = {
+  N: { origin: { x: 0, z: -HALL_HALF }, dir: { x: 0, z: -1 }, lat: { x: 1, z: 0 } },
+  E: { origin: { x: HALL_HALF, z: 0 }, dir: { x: 1, z: 0 }, lat: { x: 0, z: 1 } },
+  S: { origin: { x: 0, z: HALL_HALF }, dir: { x: 0, z: 1 }, lat: { x: -1, z: 0 } },
+  W: { origin: { x: -HALL_HALF, z: 0 }, dir: { x: -1, z: 0 }, lat: { x: 0, z: -1 } },
+};
+
+/** Ouvertures du hall, une par salle, dans l'ordre de getRooms(). */
+const TWIN_U = HALL_HALF / 2; // deux salles de 9 m côte à côte sur le mur Nord
+const OPENINGS: readonly { side: Side; u: number }[] = [
+  { side: "N", u: -TWIN_U },
+  { side: "N", u: TWIN_U },
+  { side: "E", u: 0 },
+  { side: "S", u: 0 },
+  { side: "W", u: 0 },
+];
 
 /** Point de coordonnées (u le long du mur, v vers la salle) dans le repère. */
 function at(frame: Frame, u: number, v: number): Vec2 {
@@ -119,6 +155,18 @@ function boxOf(frame: Frame, u0: number, u1: number, v0: number, v1: number): Bo
     minZ: Math.min(...zs),
     maxZ: Math.max(...zs),
   };
+}
+
+/** Un côté du hall, percé d'une baie de 3,2 m à chaque position `openings` (triées). */
+function hallWallBoxes(frame: Frame, openings: number[]): Box[] {
+  const edges = [-HALL_HALF - WALL_T / 2];
+  for (const u of openings) edges.push(u - DOOR_HALF, u + DOOR_HALF);
+  edges.push(HALL_HALF + WALL_T / 2);
+  const boxes: Box[] = [];
+  for (let i = 0; i < edges.length; i += 2) {
+    boxes.push(boxOf(frame, edges[i], edges[i + 1], -WALL_T / 2, WALL_T / 2));
+  }
+  return boxes;
 }
 
 const opposite = (d: Vec2): Vec2 => ({ x: -d.x, z: -d.z });
@@ -189,10 +237,11 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
       origin: frame.origin,
       dir: frame.dir,
       pillars: [
-        boxOf(frame, DOOR_HALF - PILLAR_WIDTH, DOOR_HALF, -WALL_T / 2, WALL_T / 2),
-        boxOf(frame, -DOOR_HALF, -DOOR_HALF + PILLAR_WIDTH, -WALL_T / 2, WALL_T / 2),
+        boxOf(frame, DOOR_HALF - DOOR_JAMB, DOOR_HALF, -JAMB_PROUD, JAMB_PROUD),
+        boxOf(frame, -DOOR_HALF, -DOOR_HALF + DOOR_JAMB, -JAMB_PROUD, JAMB_PROUD),
       ],
-      beam: boxOf(frame, -DOOR_HALF, DOOR_HALF, -WALL_T / 2, WALL_T / 2),
+      beam: boxOf(frame, -DOOR_HALF, DOOR_HALF, -JAMB_PROUD, JAMB_PROUD),
+      inlay: boxOf(frame, -DOOR_HALF + DOOR_JAMB, DOOR_HALF - DOOR_JAMB, -WALL_T / 2, WALL_T / 2),
       veil: at(frame, 0, 0),
       hallLabel: { pos: at(frame, 0, -0.3), facing: opposite(frame.dir) },
       roomLabel: { pos: at(frame, 0, 0.3), facing: frame.dir },
@@ -200,54 +249,60 @@ function buildRoom(room: Room, frame: Frame): RoomLayout {
   };
 }
 
-/** Positions des portes le long d'un mur du hall, centrées sur x = 0. */
-function doorOffsets(count: number): number[] {
-  return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * ROOM_PITCH);
-}
-
-/** Mur du hall le long de x (nord ou sud), percé d'une porte à chaque position. */
-function wallWithDoors(z: number, halfX: number, doors: number[]): Box[] {
-  const zs = { minZ: z - WALL_T / 2, maxZ: z + WALL_T / 2 };
-  const boxes: Box[] = [];
-  let from = -halfX - WALL_T / 2;
-  for (const x of doors) {
-    boxes.push({ minX: from, maxX: x - DOOR_HALF, ...zs });
-    from = x + DOOR_HALF;
-  }
-  boxes.push({ minX: from, maxX: halfX + WALL_T / 2, ...zs });
-  return boxes;
-}
-
 function buildLayout(): MuseumLayout {
-  // Toutes les salles de src/data, quel que soit leur nombre : d'abord le mur
-  // nord du hall (de gauche à droite), puis le mur sud.
-  const rooms = getRooms();
-  const northCount = Math.ceil(rooms.length / 2);
-  const north = doorOffsets(northCount);
-  const south = doorOffsets(rooms.length - northCount);
-  const halfX = Math.max(HALL_HALF, (northCount * ROOM_PITCH) / 2);
+  // Une porte par salle. Les salles en trop (au-delà de OPENINGS) restent
+  // visibles dans la version sans 3D, en attendant une nouvelle aile.
+  const allRooms = getRooms();
+  const rooms = allRooms.slice(0, OPENINGS.length);
+  if (allRooms.length > rooms.length) {
+    console.warn(
+      `Le plan 3D prévoit ${OPENINGS.length} salles au plus : ${allRooms
+        .slice(OPENINGS.length)
+        .map((room) => room.id)
+        .join(", ")} non affichée(s) en 3D.`,
+    );
+  }
 
-  const roomLayouts = rooms.map((room, index) => {
-    const onNorth = index < northCount;
-    const x = onNorth ? north[index] : south[index - northCount];
-    // `dir` va du hall vers la salle ; `lat` vers la droite de qui y entre.
-    const frame: Frame = onNorth
-      ? { origin: { x, z: -HALL_HALF }, dir: { x: 0, z: -1 }, lat: { x: 1, z: 0 } }
-      : { origin: { x, z: HALL_HALF }, dir: { x: 0, z: 1 }, lat: { x: -1, z: 0 } };
-    return buildRoom(room, frame);
+  const roomLayouts: RoomLayout[] = rooms.map((room, index) => {
+    const opening = OPENINGS[index];
+    const base = FRAMES[opening.side];
+    return buildRoom(room, { ...base, origin: at(base, opening.u, 0) });
   });
 
+  const hallWalls = SIDES.flatMap((side) =>
+    hallWallBoxes(
+      FRAMES[side],
+      OPENINGS.slice(0, rooms.length)
+        .filter((opening) => opening.side === side)
+        .map((opening) => opening.u),
+    ),
+  );
+
   const hallPedestal: Box = { minX: -1.2, maxX: 1.2, minZ: -1.2, maxZ: 1.2 };
-  const hallWalls: Box[] = [
-    ...wallWithDoors(-HALL_HALF, halfX, north),
-    ...wallWithDoors(HALL_HALF, halfX, south),
-    { minX: -halfX - WALL_T / 2, maxX: -halfX + WALL_T / 2, minZ: -HALL_HALF, maxZ: HALL_HALF },
-    { minX: halfX - WALL_T / 2, maxX: halfX + WALL_T / 2, minZ: -HALL_HALF, maxZ: HALL_HALF },
+  const hallColumns: Vec2[] = [
+    { x: -COLUMN_AT, z: -COLUMN_AT },
+    { x: COLUMN_AT, z: -COLUMN_AT },
+    { x: -COLUMN_AT, z: COLUMN_AT },
+    { x: COLUMN_AT, z: COLUMN_AT },
   ];
+  // Dos au mur, face au centre : 0,6 m de profondeur, 2 m de long.
+  const hallBenches: Box[] = [
+    { minX: -WALL_FACE_HALL, maxX: -WALL_FACE_HALL + 0.6, minZ: 2.6, maxZ: 4.6 },
+    { minX: WALL_FACE_HALL - 0.6, maxX: WALL_FACE_HALL, minZ: 2.6, maxZ: 4.6 },
+  ];
+  const hallCounter: Box = { minX: 3, maxX: 6, minZ: WALL_FACE_HALL - 1.1, maxZ: WALL_FACE_HALL - 0.3 };
 
   const colliders: Box[] = [
     ...hallWalls,
     hallPedestal,
+    ...hallColumns.map((c) => ({
+      minX: c.x - COLUMN_R,
+      maxX: c.x + COLUMN_R,
+      minZ: c.z - COLUMN_R,
+      maxZ: c.z + COLUMN_R,
+    })),
+    ...hallBenches,
+    hallCounter,
     ...roomLayouts.flatMap((layout) => [
       ...layout.walls,
       ...layout.door.pillars,
@@ -263,9 +318,12 @@ function buildLayout(): MuseumLayout {
   ];
 
   return {
-    hallFloor: { minX: -halfX, maxX: halfX, minZ: -HALL_HALF, maxZ: HALL_HALF },
+    hallFloor: { minX: -HALL_HALF, maxX: HALL_HALF, minZ: -HALL_HALF, maxZ: HALL_HALF },
     hallWalls,
     hallPedestal,
+    hallColumns,
+    hallBenches,
+    hallCounter,
     rooms: roomLayouts,
     doors: roomLayouts.map((layout) => layout.door),
     colliders,
