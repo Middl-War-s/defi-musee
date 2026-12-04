@@ -29,7 +29,13 @@ const NOTICE_LOST =
 // La 3D n'existe que dans le navigateur : pas de rendu serveur pour la scène.
 const MuseumCanvas = dynamic(() => import("@/src/three/museum/MuseumCanvas"), {
   ssr: false,
-  loading: () => <div aria-hidden="true" className="absolute inset-0 bg-bg" />,
+  // Affiché le temps que le code de la scène arrive ; ensuite MuseumCanvas
+  // prend le relais avec la barre de progression des textures.
+  loading: () => (
+    <div role="status" className="absolute inset-0 flex items-center justify-center bg-bg">
+      <p className="font-display text-lg text-muted">Chargement du musée…</p>
+    </div>
+  ),
 });
 
 /** Sortie de la 3D, vers la version sans 3D. */
