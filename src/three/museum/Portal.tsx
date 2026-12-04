@@ -7,8 +7,9 @@ import { DOOR_HALF, PILLAR_HEIGHT, faceYaw, type DoorLayout } from "./layout";
 import { Block } from "./Block";
 import { FocusFrame } from "./FocusFrame";
 import { Plaque } from "./Plaque";
+import { useFinishes } from "./finishes";
 import { registerTarget, useMuseumRuntime } from "./runtime";
-import { palette } from "./theme";
+import { Surface } from "./Surface";
 import { tour } from "./tour";
 
 const VEIL_BASE = 0.12;
@@ -23,7 +24,7 @@ const VEIL_SWING = 0.05;
 export function Portal({ door }: { door: DoorLayout }) {
   const { room } = door;
   const { reduceMotion } = useMuseumRuntime();
-  const stone = palette().muted;
+  const finishes = useFinishes();
   const root = useRef<Group>(null);
   const veilMaterial = useRef<MeshBasicMaterial>(null);
   const veilMesh = useRef<Mesh>(null);
@@ -50,11 +51,11 @@ export function Portal({ door }: { door: DoorLayout }) {
 
   return (
     <group ref={root}>
-      {/* Encadrement de pierre, dans l'épaisseur du mur : la couleur reste sur la plaque. */}
+      {/* Encadrement de marbre, dans l'épaisseur du mur : la couleur reste sur la plaque. */}
       {door.pillars.map((box, index) => (
-        <Block key={index} box={box} y1={PILLAR_HEIGHT} color={stone} roughness={0.7} />
+        <Surface key={index} box={box} y1={PILLAR_HEIGHT} finish="marbre" materials={finishes} />
       ))}
-      <Block box={door.beam} y0={PILLAR_HEIGHT} y1={PILLAR_HEIGHT + 0.3} color={stone} roughness={0.7} />
+      <Surface box={door.beam} y0={PILLAR_HEIGHT} y1={PILLAR_HEIGHT + 0.3} finish="marbre" materials={finishes} />
       {/* Une seule touche vive : la bande de la salle, juste sous le linteau. */}
       <Block
         box={door.inlay}
