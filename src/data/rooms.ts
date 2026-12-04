@@ -107,8 +107,7 @@ export const rooms: Room[] = [
     },
   },
   {
-    // Sport, cinéma et politique. Image de salle : phase 2 (visuel de
-    // secours en attendant).
+    // Sport, cinéma et politique.
     id: "societe",
     name: "Culture et société",
     color: "#F472B6",
@@ -121,5 +120,14 @@ export const rooms: Room[] = [
     guideName: "Clio",
     guideIntro:
       "Bienvenue dans la salle Culture et société, je suis Clio. Ici, on se souvient des moments que le monde a partagés : de grandes compétitions, un film qui a traversé les frontières et des engagements pris ensemble. Ouvrez chaque souvenir pour le faire revivre.",
+    image: "/images/salles/societe.webp",
+    imageAlt:
+      "Le théâtre antique de Dionysos, au pied de l'Acropole d'Athènes",
+    imageCredit: {
+      author: "Jorge Láscar",
+      license: "CC BY 2.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Lascar_Theatre_of_Dionysus_(4517764326).jpg",
+    },
   },
 ];

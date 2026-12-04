@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import "./effects.css";
 
@@ -25,6 +28,8 @@ type Props = {
  * domaine, flou et voile pâle tant que l'exposition n'est pas découverte ;
  * vraies couleurs ensuite. Grain léger et dégradé vers le bas dans tous les
  * cas. Le parent fixe la taille (hauteur ou ratio) via `className`.
+ * Si l'image ne se charge pas, le visuel de secours (dégradé + pictogramme)
+ * prend sa place.
  */
 export default function MemoryImage({
   src,
@@ -37,6 +42,10 @@ export default function MemoryImage({
   priority = false,
   className,
 }: Props) {
+  // Chemin de l'image qui n'a pas pu se charger (fichier absent, réseau…).
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imageSrc = src !== failedSrc ? src : undefined;
+
   const classes = [
     "fx-memory",
     discovered && "fx-discovered",
@@ -48,19 +57,20 @@ export default function MemoryImage({
 
   return (
     <div className={classes} style={{ "--domain": color } as CSSProperties}>
-      {src ? (
+      {imageSrc ? (
         <>
           <Image
-            src={src}
+            src={imageSrc}
             alt={alt}
             fill
             sizes={sizes}
             priority={priority}
+            onError={() => setFailedSrc(imageSrc)}
             className="fx-colorImg"
           />
           <div aria-hidden="true" className="fx-duotone">
             <Image
-              src={src}
+              src={imageSrc}
               alt=""
               fill
               sizes={sizes}

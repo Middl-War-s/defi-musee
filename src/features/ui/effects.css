@@ -198,7 +198,8 @@ html {
     color-mix(in oklab, var(--color-bg) 12%, transparent);
 }
 
-/* Visuel en code quand il n'y a pas d'image : dégradé + pictogramme. */
+/* Visuel en code quand il n'y a pas d'image (ou qu'elle ne se charge pas) :
+   dégradé + pictogramme. */
 .fx-fallback {
   position: absolute;
   inset: 0;
