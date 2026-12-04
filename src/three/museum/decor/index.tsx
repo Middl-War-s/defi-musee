@@ -1,0 +1,63 @@
+"use client";
+
+import { useMemo } from "react";
+import type { DecorKind } from "../roomTheme";
+import type { RoomLayout } from "../layout";
+import { placeDecor, type DecorFootprint, type DecorPlacement } from "./placement";
+import { IvStand, Lightbox, MedicalSign, Sink, Vitrine } from "./medical";
+
+/** Emprise de chaque objet de décor (voir placement.ts). */
+const FOOTPRINTS: Record<DecorKind, DecorFootprint> = {
+  lightbox: { zone: "wall", width: 1.1, depth: 0.08 },
+  vitrine: { zone: "wall", width: 1.2, depth: 0.5 },
+  ivStand: { zone: "wall", width: 0.5, depth: 0.5 },
+  sink: { zone: "back", width: 1.8, depth: 0.62 },
+  medicalSign: { zone: "backTop", width: 0.7, depth: 0.06 },
+};
+
+function DecorItem({
+  kind,
+  placement,
+  index,
+  accent,
+}: {
+  kind: DecorKind;
+  placement: DecorPlacement;
+  index: number;
+  accent: string;
+}) {
+  switch (kind) {
+    case "lightbox":
+      return <Lightbox placement={placement} variant={index} />;
+    case "vitrine":
+      return <Vitrine placement={placement} accent={accent} />;
+    case "ivStand":
+      return <IvStand placement={placement} />;
+    case "sink":
+      return <Sink placement={placement} />;
+    case "medicalSign":
+      return <MedicalSign placement={placement} />;
+  }
+}
+
+/**
+ * Le décor d'une salle, rangé dans les espaces libres le long des murs : il
+ * ne coupe jamais le trajet de la caméra et ne cache aucune œuvre.
+ */
+export function RoomDecor({ layout, decor }: { layout: RoomLayout; decor: DecorKind[] }) {
+  const placements = useMemo(
+    () => placeDecor(layout, decor.map((kind) => FOOTPRINTS[kind])),
+    [layout, decor],
+  );
+
+  return (
+    <group>
+      {decor.map((kind, index) => {
+        const placement = placements[index];
+        return placement ? (
+          <DecorItem key={index} kind={kind} placement={placement} index={index} accent={layout.room.color} />
+        ) : null;
+      })}
+    </group>
+  );
+}
