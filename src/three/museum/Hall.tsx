@@ -22,6 +22,15 @@ const POOL_RADIUS = 1.7;
 /** Intensités du soleil de la verrière et du spot sur la sphère (à régler à l'œil). */
 const SUN = 1.8;
 const SPOT_GLOBE = 70;
+/** Sculpture centrale : la sphère flotte doucement, un anneau tourne autour, la poussière dérive. Très lent. */
+const GLOBE_Y = 2.6;
+const GLOBE_R = 0.7;
+const RING_R = 1.0;
+const RING_TILT = 0.5; // rad, écart à l'horizontale
+const BOB_M = 0.05; // amplitude du flottement, en mètres
+const BOB_PERIOD_S = 14;
+const RING_SPEED = 0.15; // rad/s
+const DUST_SPIN = 0.02; // rad/s
 
 /** Les objets de lumière et de poussière ne reçoivent pas les clics. */
 const noRaycast = () => {};
@@ -122,6 +131,8 @@ export function Hall() {
   const colors = palette();
   const finishes = useFinishes();
   const globe = useRef<Group>(null);
+  const orbit = useRef<Group>(null);
+  const dustRef = useRef<THREE.Points>(null);
 
   const columnShaft = useMemo(() => columnShaftGeometry(), []);
   const beam = useMemo(() => new THREE.CylinderGeometry(1.8, 3.2, HALL_H, 12, 1, true), []);
@@ -134,8 +145,14 @@ export function Hall() {
   useEffect(() => () => dust.dispose(), [dust]);
   useEffect(() => () => glow.dispose(), [glow]);
 
-  useFrame((_, delta) => {
-    if (globe.current && !reduceMotion) globe.current.rotation.y += delta * 0.15;
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+    if (globe.current) {
+      globe.current.position.y = GLOBE_Y + (reduceMotion ? 0 : Math.sin((2 * Math.PI * t) / BOB_PERIOD_S) * BOB_M);
+    }
+    if (reduceMotion) return;
+    if (orbit.current) orbit.current.rotation.y += delta * RING_SPEED;
+    if (dustRef.current) dustRef.current.rotation.y += delta * DUST_SPIN;
   });
 
   return (
@@ -163,7 +180,7 @@ export function Hall() {
           toneMapped={false}
         />
       </mesh>
-      <points geometry={dust} raycast={noRaycast}>
+      <points ref={dustRef} geometry={dust} raycast={noRaycast}>
         <pointsMaterial color="#fff1d6" size={0.04} transparent opacity={0.5} depthWrite={false} toneMapped={false} />
       </points>
 
@@ -240,10 +257,10 @@ export function Hall() {
         height={0.4}
       />
 
-      {/* La sphère reste au-dessus des yeux (1,6 m) : on passe dessous sans la traverser. */}
-      <group ref={globe} position={[0, 2.6, 0]}>
+      {/* La sphère reste au-dessus des yeux (1,65 m) : même avec le flottement, on passe dessous sans la traverser. */}
+      <group ref={globe} position={[0, GLOBE_Y, 0]}>
         <mesh castShadow>
-          <sphereGeometry args={[0.7, 48, 32]} />
+          <sphereGeometry args={[GLOBE_R, 48, 32]} />
           <meshStandardMaterial
             color={colors.surface}
             roughness={0.55}
@@ -251,6 +268,13 @@ export function Hall() {
             emissiveIntensity={0.12}
           />
         </mesh>
+        {/* Anneau incliné qui tourne très lentement autour de la sphère. Sans ombre, pour rester léger. */}
+        <group ref={orbit}>
+          <mesh rotation={[Math.PI / 2 - RING_TILT, 0, 0]} raycast={noRaycast}>
+            <torusGeometry args={[RING_R, 0.009, 8, 128]} />
+            <meshStandardMaterial color={colors.muted} emissive={colors.muted} emissiveIntensity={0.1} roughness={0.35} metalness={0.6} />
+          </mesh>
+        </group>
       </group>
       <Block box={{ minX: -0.012, maxX: 0.012, minZ: -0.012, maxZ: 0.012 }} y0={3.3} y1={HALL_H} color={colors.muted} roughness={0.5} />
 
