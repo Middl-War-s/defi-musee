@@ -114,7 +114,7 @@ export default function HomeConstellation() {
               src={earth.image}
               alt=""
               fill
-              priority
+              preload
               sizes="(min-width: 768px) 260px, 32vw"
               className="object-cover"
             />

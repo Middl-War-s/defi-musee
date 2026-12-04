@@ -71,7 +71,7 @@ export default function HallPage() {
             src={ambiance.image}
             alt=""
             fill
-            priority
+            preload
             sizes="100vw"
             className="fx-kenburns"
           />

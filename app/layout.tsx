@@ -4,14 +4,18 @@ import GuideSubtitles from "@/src/features/guide/GuideSubtitles";
 import ViewModeSwitch from "@/src/features/viewmode/ViewModeSwitch";
 import "./globals.css";
 
+// Polices variables (un seul fichier par police, toutes graisses comprises),
+// texte affiché tout de suite avec une police de repli (swap).
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {

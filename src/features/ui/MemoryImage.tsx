@@ -68,7 +68,7 @@ export default function MemoryImage({
             alt={alt}
             fill
             sizes={sizes}
-            priority={priority}
+            preload={priority}
             onError={() => setFailedSrc(imageSrc)}
             className="fx-colorImg"
           />
@@ -78,7 +78,7 @@ export default function MemoryImage({
               alt=""
               fill
               sizes={sizes}
-              priority={priority}
+              preload={priority}
               className="fx-duotoneImg"
             />
           </div>

@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { getExhibitions, getRooms } from "@/src/data";
+// Import direct des salles : le badge (présent sur presque toutes les pages)
+// n'embarque pas les textes des expositions dans le JavaScript du navigateur.
+import { rooms } from "@/src/data/rooms";
 import { usePassport } from "@/src/stores/passport";
 import { useHydrated } from "@/src/stores/useHydrated";
 import Icon from "@/src/features/ui/Icon";
 import "@/src/features/ui/effects.css";
 
-const rooms = getRooms();
-const total = getExhibitions().length;
+/** Total des expositions : chacune appartient à une salle. */
+const total = rooms.reduce((sum, room) => sum + room.exhibitionIds.length, 0);
 
 function countSeen(ids: string[], seen: string[]): number {
   return ids.filter((id) => seen.includes(id)).length;
