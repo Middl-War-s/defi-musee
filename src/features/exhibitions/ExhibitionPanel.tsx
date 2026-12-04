@@ -2,12 +2,16 @@
 
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, SyntheticEvent } from "react";
-import { getArchiveNumber, getExhibition, getRoom } from "@/src/data";
+import { getArchiveNumber, getExhibition, getExhibitionKind, getRoom } from "@/src/data";
 import { useIsSpeaking } from "@/src/stores/guide";
 import { usePassport } from "@/src/stores/passport";
 import GuideControls from "@/src/features/guide/GuideControls";
 import Icon from "@/src/features/ui/Icon";
 import MemoryImage from "@/src/features/ui/MemoryImage";
+import ProjectionLabel, {
+  PROJECTION_CREDIT,
+  PROJECTION_LABEL,
+} from "@/src/features/ui/ProjectionLabel";
 import { useAnimatedClose } from "@/src/features/ui/useAnimatedClose";
 
 type Props = { exhibitionId: string | null; onClose: () => void };
@@ -80,6 +84,9 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
   const hasSource = exhibition.source.startsWith("http");
   const color = room?.color ?? "currentColor";
   const archive = getArchiveNumber(exhibition.id);
+  // Projection imaginée : étiquette, crédit « Illustration imaginée » et
+  // `impact` présenté comme la tendance réelle qui la fonde.
+  const projection = getExhibitionKind(exhibition) === "projection";
 
   return (
     <dialog
@@ -95,7 +102,11 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
       >
         {/* Image en vraies couleurs : ouvrir la fiche restaure le souvenir. */}
         <figure>
-          <div ref={imageRef} className="relative overflow-hidden">
+          <div
+            ref={imageRef}
+            className={`relative overflow-hidden ${projection ? "border-b-2 border-dashed" : ""}`}
+            style={projection ? { borderColor: color } : undefined}
+          >
           <MemoryImage
             src={exhibition.image}
             alt={exhibition.imageAlt ?? exhibition.title}
@@ -138,7 +149,11 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
           </p>
           </div>
 
-          {exhibition.imageCredit && (
+          {projection ? (
+            <figcaption className="px-6 pt-2 text-sm text-muted">
+              Image : {PROJECTION_CREDIT}, dessinée pour le musée
+            </figcaption>
+          ) : exhibition.imageCredit && (
             <figcaption className="px-6 pt-2 text-sm text-muted">
               Image : {exhibition.imageCredit.author} ·{" "}
               {exhibition.imageCredit.license} ·{" "}
@@ -170,8 +185,11 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
               Souvenir restauré
             </span>
           </p>
+          {projection && <ProjectionLabel color={color} className="mb-3" />}
           <h2 id={titleId} className="text-3xl leading-tight font-bold">
             {exhibition.title}
+            {/* Nom de la fenêtre : la mention fait partie de ce qui est annoncé. */}
+            {projection && <span className="sr-only"> ({PROJECTION_LABEL.toLowerCase()})</span>}
           </h2>
 
           {/* Le guide lit le résumé (au clic seulement). Le bandeau global de
@@ -193,7 +211,7 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
           </p>
 
           <h3 className="mt-8 text-lg font-semibold">
-            Pourquoi c&apos;est important
+            {projection ? "Sur quoi repose cette projection" : "Pourquoi c'est important"}
           </h3>
           <p className="mt-2 text-base leading-relaxed text-muted">
             {exhibition.impact}
@@ -207,7 +225,7 @@ export default function ExhibitionPanel({ exhibitionId, onClose }: Props) {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-2 text-base text-accent underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                Source
+                {projection ? "Source de la tendance" : "Source"}
                 <Icon name="arrow-up-right" className="size-4" />
                 <span className="sr-only">(s&apos;ouvre dans un nouvel onglet)</span>
               </a>

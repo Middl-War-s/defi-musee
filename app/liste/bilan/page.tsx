@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  getExhibitionKind,
   getExhibitions,
   getExhibitionsByRoom,
   getListe,
@@ -16,6 +17,7 @@ import HelpButton from "@/src/features/help/HelpButton";
 import PassportBadge from "@/src/features/passport/PassportBadge";
 import RoomQuiz from "@/src/features/quiz/RoomQuiz";
 import Icon from "@/src/features/ui/Icon";
+import { PROJECTION_LABEL } from "@/src/features/ui/ProjectionLabel";
 import { useDiscovery } from "@/src/features/rooms/useDiscovery";
 import Starfield from "@/src/features/ui/Starfield";
 
@@ -136,6 +138,11 @@ export default function BilanPage() {
                         {done ? (<Icon name="check" className="mt-0.5 size-4" style={{ color: room.color }} />) : (<span aria-hidden="true" className="mt-1.5 ml-1 size-2 shrink-0 rounded-full border border-muted" />)}
                         <span>
                           {exhibition.title}
+                          {getExhibitionKind(exhibition) === "projection" && (
+                            <span className="block text-sm text-muted italic">
+                              {PROJECTION_LABEL}
+                            </span>
+                          )}
                           <span className="sr-only">
                             {done ? " (découverte)" : " (pas encore découverte)"}
                           </span>

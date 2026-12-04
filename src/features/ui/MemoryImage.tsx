@@ -17,6 +17,8 @@ type Props = {
   discovered: boolean;
   /** Joue l'éclat de « reprise de vie » (au moment de la découverte). */
   revive?: boolean;
+  /** Projection imaginée : effacement plus marqué tant qu'elle est effacée. */
+  projection?: boolean;
   /** Attribut `sizes` de next/image (largeur affichée selon l'écran). */
   sizes: string;
   priority?: boolean;
@@ -38,6 +40,7 @@ export default function MemoryImage({
   roomId,
   discovered,
   revive = false,
+  projection = false,
   sizes,
   priority = false,
   className,
@@ -50,6 +53,7 @@ export default function MemoryImage({
     "fx-memory",
     discovered && "fx-discovered",
     revive && "fx-revive",
+    projection && "fx-projection",
     className,
   ]
     .filter(Boolean)

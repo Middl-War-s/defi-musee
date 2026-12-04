@@ -1,17 +1,28 @@
 "use client";
 
 import type { KeyboardEvent } from "react";
-import { getExhibitionsByRoom, getRooms } from "@/src/data";
+import { getExhibitionKind, getExhibitionsByRoom, getRooms } from "@/src/data";
+import { PROJECTION_LABEL } from "@/src/features/ui/ProjectionLabel";
 
 const rooms = getRooms();
 
-// Repère du SVG : 2 colonnes de cases de 200 × 200, une case par salle. La
-// hauteur dépend du nombre de salles ; une salle seule sur la dernière ligne
-// est centrée.
+// Au-delà de 6 étoiles : grille de 3 colonnes (pas de 65), avec autant de
+// rangées que nécessaire. Pas de 65 et décalage de 7 au plus : les étoiles
+// restent à plus de 50 unités les unes des autres.
+const GRID = [35, 100, 165];
+const STEP = 65;
+const JITTER = 7;
+const maxStars = Math.max(0, ...rooms.map((room) => getExhibitionsByRoom(room.id).length));
+const gridRows = (count: number) => Math.max(1, Math.ceil(count / GRID.length));
+
+// Repère du SVG : 2 colonnes de cases, une case par salle. Les cases font
+// 200 × 200, plus hautes si une salle a plus de 9 étoiles. La hauteur dépend
+// du nombre de salles ; une salle seule sur la dernière ligne est centrée.
 const CELL = 200;
+const CELL_H = Math.max(CELL, 2 * GRID[0] + (gridRows(maxStars) - 1) * STEP);
 const COLUMNS = 2;
 const WIDTH = COLUMNS * CELL;
-const HEIGHT = Math.max(1, Math.ceil(rooms.length / COLUMNS)) * CELL;
+const HEIGHT = Math.max(1, Math.ceil(rooms.length / COLUMNS)) * CELL_H;
 
 type Point = readonly [number, number];
 
@@ -25,36 +36,45 @@ const PATTERNS: Point[][] = [
   [[50, 50], [140, 40], [160, 110], [105, 100], [55, 145], [130, 165]],
 ];
 
-// Au-delà de 6 étoiles : grille de 3 × 3 (9 étoiles au plus) parcourue en
-// zigzag, légèrement décalée selon la salle. Pas de 65 et décalage de 7 au
-// plus : les étoiles restent à plus de 50 unités les unes des autres.
-const GRID = [35, 100, 165];
-const JITTER = 7;
-
-function gridPattern(r: number): Point[] {
-  const points: Point[] = [];
-  GRID.forEach((y, row) => {
-    const xs = row % 2 === 0 ? GRID : [...GRID].reverse();
-    xs.forEach((x, col) => {
-      // Décalage fixe (pas de hasard : même rendu serveur et client).
-      const dx = Math.round(Math.sin(r * 7 + row * 3 + col) * JITTER);
-      const dy = Math.round(Math.cos(r * 5 + col * 3 + row) * JITTER);
-      // Une salle sur deux : zigzag vertical plutôt qu'horizontal.
-      points.push(r % 2 === 0 ? [x + dx, y + dy] : [y + dy, x + dx]);
+// Grille parcourue en zigzag, centrée en hauteur dans la case et légèrement
+// décalée selon la salle.
+function gridPattern(r: number, count: number): Point[] {
+  const rows = gridRows(count);
+  const top = (CELL_H - (rows - 1) * STEP) / 2;
+  const ys = Array.from({ length: rows }, (_, row) => top + row * STEP);
+  const cells: [number, number][] = [];
+  if (r % 2 === 0) {
+    // Zigzag horizontal : rangée par rangée.
+    ys.forEach((_, row) =>
+      (row % 2 === 0 ? [0, 1, 2] : [2, 1, 0]).forEach((col) => cells.push([row, col])),
+    );
+  } else {
+    // Une salle sur deux : zigzag vertical, colonne par colonne.
+    GRID.forEach((_, col) => {
+      const order = ys.map((__, row) => row);
+      (col % 2 === 0 ? order : order.reverse()).forEach((row) => cells.push([row, col]));
     });
+  }
+  return cells.map(([row, col]) => {
+    // Décalage fixe (pas de hasard : même rendu serveur et client).
+    const dx = Math.round(Math.sin(r * 7 + row * 3 + col) * JITTER);
+    const dy = Math.round(Math.cos(r * 5 + col * 3 + row) * JITTER);
+    return [GRID[col] + dx, ys[row] + dy];
   });
-  return points;
 }
 
 // Position de chaque étoile : une case par salle.
 const layout = rooms.map((room, r) => {
   const exhibitions = getExhibitionsByRoom(room.id);
-  const pattern =
-    exhibitions.length > PATTERNS[0].length ? gridPattern(r) : PATTERNS[r % PATTERNS.length];
+  const useGrid = exhibitions.length > PATTERNS[0].length;
+  const pattern = useGrid
+    ? gridPattern(r, exhibitions.length)
+    : PATTERNS[r % PATTERNS.length];
   const row = Math.floor(r / COLUMNS);
   const inRow = Math.min(COLUMNS, rooms.length - row * COLUMNS);
   const ox = (r % COLUMNS) * CELL + ((COLUMNS - inRow) * CELL) / 2;
-  const oy = row * CELL;
+  // Les dessins de 200 × 200 sont centrés en hauteur dans la case.
+  const oy = row * CELL_H + (useGrid ? 0 : (CELL_H - CELL) / 2);
   const points: Point[] = exhibitions.map((_, i) => {
     const [x, y] = pattern[i % pattern.length];
     return [ox + x, oy + y];
@@ -164,9 +184,10 @@ export default function Constellation({ isDiscovered, revivingId, onOpen }: Prop
               const [cx, cy] = points[i];
               const on = isDiscovered(exhibition.id);
               const igniting = revivingId === exhibition.id;
+              const projection = getExhibitionKind(exhibition) === "projection";
               const label = `${exhibition.title} (${exhibition.year}), salle ${room.name}, ${
-                on ? "souvenir restauré" : "souvenir effacé"
-              }. Ouvrir la fiche.`;
+                projection ? `${PROJECTION_LABEL.toLowerCase()}, ` : ""
+              }${on ? "souvenir restauré" : "souvenir effacé"}. Ouvrir la fiche.`;
 
               function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
                 if (event.key === "Enter" || event.key === " ") {
@@ -187,18 +208,34 @@ export default function Constellation({ isDiscovered, revivingId, onOpen }: Prop
                     igniting ? "fx-star-igniting" : ""
                   }`}
                 >
-                  <title>{`${exhibition.title} (${exhibition.year})`}</title>
+                  <title>{`${exhibition.title} (${exhibition.year})${
+                    projection ? ` · ${PROJECTION_LABEL}` : ""
+                  }`}</title>
                   {/* Zone cliquable assez grande pour le doigt. */}
                   <circle cx={cx} cy={cy} r={26} fill="transparent" />
                   <circle className="fx-star-glow" cx={cx} cy={cy} r={16} fill={room.color} />
                   <circle
-                    className="fx-star-core"
+                    className={`fx-star-core ${projection ? "fx-star-projection" : ""}`}
                     cx={cx}
                     cy={cy}
                     r={on ? 8 : 7}
                     fill={room.color}
                     filter={on ? undefined : "url(#fx-star-blur)"}
                   />
+                  {/* Projection imaginée : cercle en pointillés autour de l'étoile. */}
+                  {projection && (
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={13}
+                      fill="none"
+                      stroke={room.color}
+                      strokeOpacity={on ? 0.8 : 0.4}
+                      strokeWidth={1.5}
+                      strokeDasharray="3 3"
+                      aria-hidden="true"
+                    />
+                  )}
                   <circle className="fx-star-ring" cx={cx} cy={cy} r={10} stroke={room.color} />
                   <circle className="fx-star-focus" cx={cx} cy={cy} r={18} />
                 </g>

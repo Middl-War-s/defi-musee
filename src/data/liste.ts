@@ -4,7 +4,7 @@ export const liste: ListeContent = {
   eyebrow: "Version sans 3D",
   title: "Les souvenirs de l'humanité",
   tagline:
-    "Nous sommes en 2046 et les archives du musée s'effacent peu à peu. Chaque exposition raconte une réussite de l'humanité entre 2006 et 2026. Restaurez-les une à une, puis testez votre mémoire avec le quiz de chaque salle.",
+    "Nous sommes en 2046 et les archives du musée s'effacent peu à peu. Elles couvrent les années 2006 – 2046 : des réussites réelles de l'humanité jusqu'en 2026, puis des projections imaginées, signalées comme telles. Restaurez-les une à une, puis testez votre mémoire avec le quiz de chaque salle.",
   start: "Commencer la visite",
   continue: "Continuer la visite",
   restart: "Revoir les expositions",

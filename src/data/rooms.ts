@@ -13,6 +13,9 @@ export const rooms: Room[] = [
       "couche-ozone",
       "renouvelables-charbon",
       "traite-haute-mer",
+      // Projections imaginées (pas des faits)
+      "aires-protegees-2030",
+      "ozone-retabli",
     ],
     guideName: "Gaïa",
     guideIntro:
@@ -39,6 +42,9 @@ export const rooms: Room[] = [
       "vaccins-arnm",
       "vaccin-paludisme",
       "lenacapavir",
+      // Projections imaginées (pas des faits)
+      "fin-sida",
+      "cancer-col",
     ],
     guideName: "Hygie",
     guideIntro:
@@ -65,6 +71,9 @@ export const rooms: Room[] = [
       "fusion-nucleaire",
       "genome-complet",
       "reglement-ia",
+      // Projections imaginées (pas des faits)
+      "humanite-connectee",
+      "iter-fusion",
     ],
     guideName: "Ada",
     guideIntro:
@@ -92,6 +101,9 @@ export const rooms: Room[] = [
       "james-webb",
       "dart",
       "chandrayaan-3",
+      // Projections imaginées (pas des faits)
+      "apophis",
+      "terre-jumelle",
     ],
     guideName: "Véga",
     guideIntro:
@@ -116,6 +128,9 @@ export const rooms: Room[] = [
       "objectifs-developpement-durable",
       "parasite-oscars",
       "jeux-paris-2024",
+      // Projections imaginées (pas des faits)
+      "jo-afrique",
+      "ecole-pour-tous",
     ],
     guideName: "Clio",
     guideIntro:

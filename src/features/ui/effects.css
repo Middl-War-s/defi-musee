@@ -184,6 +184,20 @@ html {
   opacity: 0;
 }
 
+/* Projection imaginée : c'est elle qui s'efface le plus (voile plus épais,
+   image floue), tant qu'elle n'est pas restaurée. */
+.fx-projection:not(.fx-discovered) .fx-duotone::before {
+  background: color-mix(in oklab, var(--color-bg) 62%, transparent);
+}
+
+.fx-projection:not(.fx-discovered) .fx-duotoneImg {
+  filter: grayscale(1) contrast(0.9) blur(3px);
+}
+
+.fx-projection:not(.fx-discovered) .fx-fallback {
+  opacity: 0.45;
+}
+
 .fx-veil {
   position: absolute;
   inset: 0;
@@ -556,6 +570,11 @@ html {
 /* Étoile éteinte : pâle (le flou vient d'un filtre SVG léger). */
 .fx-star-off .fx-star-core {
   opacity: 0.35;
+}
+
+/* Projection imaginée effacée : l'étoile la plus pâle. */
+.fx-star-off .fx-star-projection {
+  opacity: 0.2;
 }
 
 .fx-star-glow {
