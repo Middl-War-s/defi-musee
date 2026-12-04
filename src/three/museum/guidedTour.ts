@@ -1,4 +1,5 @@
 import { getExhibition, getExhibitionsByRoom, getRoom, getRooms } from "@/src/data";
+import { guideVisit } from "@/src/data/guide";
 import type { Exhibition } from "@/src/types";
 import { speak, stop } from "@/src/lib/guide";
 import { useGuideStore } from "@/src/stores/guide";
@@ -17,8 +18,6 @@ import { doorStopId, exhibitStopId } from "./views";
 
 /** Pas de visite quand la voix est coupée : temps donné pour lire le sous-titre. */
 const MUTED_STEP_MS = 6000;
-const NOTICE_TITLE = "Visite guidée";
-const NOTICE_TEXT = "Le guide présente les œuvres, par année. Une flèche ou Échap arrête la visite.";
 
 type Phase = "idle" | "walking" | "reading" | "leaving";
 type GuideState = ReturnType<typeof useGuideStore.getState>;
@@ -58,7 +57,7 @@ export function startGuidedTour(id: string): void {
   nextRoomName = next?.name ?? "";
   phase = "walking";
   unsubscribe = [useTour.subscribe(onTour), useGuideStore.subscribe(onGuide)];
-  useMuseumHud.getState().showNotice(NOTICE_TITLE, NOTICE_TEXT);
+  useMuseumHud.getState().showNotice(guideVisit.noticeTitle, guideVisit.noticeText);
   visit();
 }
 
@@ -118,7 +117,7 @@ function advance(): void {
     return;
   }
   closing = true;
-  speak(nextRoomId ? closingText(roomName, nextRoomName) : endText(roomName));
+  speak(nextRoomId ? guideVisit.closing(roomName, nextRoomName) : guideVisit.end(roomName));
   armIfMuted();
 }
 
@@ -186,12 +185,4 @@ function move(action: () => void): void {
   } finally {
     ownMove = false;
   }
-}
-
-function closingText(room: string, next: string): string {
-  return `Fin de la salle ${room}. La salle suivante est ${next}. Je vous y conduis.`;
-}
-
-function endText(room: string): string {
-  return `Fin de la salle ${room}. Merci pour votre visite.`;
 }
